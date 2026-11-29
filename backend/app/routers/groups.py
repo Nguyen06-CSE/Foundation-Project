@@ -43,7 +43,11 @@ from app.schemas.group import (
     WorkspaceOut,
 )
 from app.schemas.tag import TagCreate, TagOut, TagUpdate
-from app.services.document_service import create_document_from_upload, log_activity as _log_activity
+from app.services.document_service import (
+    create_document_from_upload,
+    log_activity as _log_activity,
+    permanently_delete_document,
+)
 from app.constants.activity_actions import ActivityAction
 from app.services.file_service import (
     checksum_for_file,
@@ -1403,6 +1407,55 @@ async def restore_group_document(
         _log_activity, db, document_id, current_user.id,
         ActivityAction.RESTORED, "group", group_id, None, 0,
     )
+
+
+@router.delete("/groups/{group_id}/trash/empty")
+async def empty_group_trash(
+    group_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    await require_owner(db, group_id, current_user.id)
+    result = await db.execute(
+        select(Document).where(
+            Document.workspace_id == group_id,
+            Document.is_deleted == True,
+        )
+    )
+    documents = list(result.scalars().all())
+    documents.sort(key=lambda document: document.bundle_parent_id is not None)
+
+    deleted_ids = set()
+    for document in documents:
+        if document.id not in deleted_ids:
+            deleted_ids.update(await permanently_delete_document(db, document))
+
+    await db.commit()
+    return {"deleted_count": len(deleted_ids)}
+
+
+@router.delete(
+    "/groups/{group_id}/trash/{document_id}/purge",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def permanently_delete_group_document(
+    group_id: int,
+    document_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    await require_owner(db, group_id, current_user.id)
+    document = await db.get(Document, document_id)
+    if (
+        not document
+        or document.workspace_id != group_id
+        or not document.is_deleted
+    ):
+        raise HTTPException(status_code=404, detail="Không tìm thấy tài liệu trong thùng rác")
+
+    await permanently_delete_document(db, document)
+    await db.commit()
+
 
 # ==========================================
 # 1. API XÓA THƯ MỤC (Bọc cả 2 route)

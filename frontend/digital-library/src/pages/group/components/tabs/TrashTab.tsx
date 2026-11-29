@@ -97,18 +97,9 @@ export default function TrashTab({ documents = [], groupId }: TrashTabProps) {
   // Mutation: Xóa vĩnh viễn tài liệu khỏi nhóm
   const permanentDeleteMutation = useMutation({
     mutationFn: async (docIds: number[]) => {
-      // Hỗ trợ cả 2 tên hàm thường dùng trong groupService
-      const deleteFn =
-        (groupService as any).deletePermanentFromTrash ||
-        (groupService as any).deleteFromTrash;
-
-      if (typeof deleteFn === "function") {
-        await Promise.all(docIds.map((id) => deleteFn(groupId, id)));
-      } else {
-        await Promise.all(
-          docIds.map((id) => (groupService as any).deleteDocument?.(groupId, id))
-        );
-      }
+      await Promise.all(
+        docIds.map((id) => groupService.permanentDeleteFromTrash(groupId, id))
+      );
     },
     onSuccess: (_, deletedIds) => {
       queryClient.invalidateQueries({ queryKey: ["group-trash", groupId] });
@@ -121,17 +112,7 @@ export default function TrashTab({ documents = [], groupId }: TrashTabProps) {
 
   // Mutation: Dọn sạch toàn bộ thùng rác nhóm
   const emptyTrashMutation = useMutation({
-    mutationFn: async () => {
-      if (typeof (groupService as any).emptyTrash === "function") {
-        await (groupService as any).emptyTrash(groupId);
-      } else {
-        const allDocIds = documents.map((doc) => doc.id);
-        const deleteFn =
-          (groupService as any).deletePermanentFromTrash ||
-          (groupService as any).deleteFromTrash;
-        await Promise.all(allDocIds.map((id) => deleteFn(groupId, id)));
-      }
-    },
+    mutationFn: () => groupService.emptyTrash(groupId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["group-trash", groupId] });
       setSelectedDocIds([]);

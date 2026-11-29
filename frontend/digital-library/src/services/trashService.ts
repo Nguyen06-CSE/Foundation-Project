@@ -13,6 +13,11 @@ export const trashService = {
     return response.data
   },
 
+  // Xóa vĩnh viễn một tài liệu trong thùng rác
+  permanentDelete: async (id: number) => {
+    await api.delete(`/trash/${id}/purge`)
+  },
+
   // Xóa vĩnh viễn toàn bộ thùng rác
   emptyTrash: async () => {
     await api.delete("/trash/empty")

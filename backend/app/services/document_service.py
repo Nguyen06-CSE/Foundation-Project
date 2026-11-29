@@ -13,9 +13,31 @@ from app.models.document_version import DocumentVersion
 from app.models.download_log import DownloadLog
 from app.models.tag import Tag
 from app.constants.activity_actions import ActivityAction
-from app.services.file_service import checksum_for_file, save_upload_file
+from app.services.file_service import (
+    checksum_for_file,
+    remove_file_if_unreferenced,
+    save_upload_file,
+)
 
 UTC = timezone.utc
+
+
+async def permanently_delete_document(db: AsyncSession, document: Document) -> set[int]:
+    excluded_ids = {document.id}
+    children = []
+    if document.is_bundle:
+        result = await db.execute(
+            select(Document).where(Document.bundle_parent_id == document.id)
+        )
+        children = list(result.scalars().all())
+        excluded_ids.update(child.id for child in children)
+
+    for item in [*children, document]:
+        for path in (item.file_path, item.thumbnail_path, item.markdown_path):
+            await remove_file_if_unreferenced(db, path, exclude_doc_ids=excluded_ids)
+        await db.delete(item)
+
+    return excluded_ids
 
 
 async def create_document_from_upload(

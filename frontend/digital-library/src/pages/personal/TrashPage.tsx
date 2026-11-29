@@ -98,16 +98,7 @@ export default function TrashPage() {
   // Mutation: Xóa vĩnh viễn các tài liệu được chọn
   const permanentDeleteMutation = useMutation({
     mutationFn: async (docIds: number[]) => {
-      if (typeof (trashService as any).permanentDelete === "function") {
-        await Promise.all(
-          docIds.map((id) => (trashService as any).permanentDelete(id))
-        );
-      } else {
-        // Fallback nếu service dùng tên hàm delete
-        await Promise.all(
-          docIds.map((id) => (trashService as any).delete?.(id))
-        );
-      }
+      await Promise.all(docIds.map((id) => trashService.permanentDelete(id)));
     },
     onSuccess: (_, deletedIds) => {
       queryClient.invalidateQueries({ queryKey: ["trash"] });

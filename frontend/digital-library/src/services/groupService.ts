@@ -148,6 +148,12 @@ export const groupService = {
   restoreFromTrash: (groupId: number, docId: number) =>
     api.post(`/groups/${groupId}/trash/${docId}/restore`),
 
+  permanentDeleteFromTrash: (groupId: number, docId: number) =>
+    api.delete(`/groups/${groupId}/trash/${docId}/purge`),
+
+  emptyTrash: (groupId: number) =>
+    api.delete(`/groups/${groupId}/trash/empty`),
+
   addTagsToGroup: (groupId: number, tagIds: number[]) =>
     api.post(`/workspaces/${groupId}/tags/bulk`, { tag_ids: tagIds }).then((r) => r.data),
 

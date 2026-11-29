@@ -1610,6 +1610,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /trash/empty:
+    delete:
+      tags:
+      - trash
+      summary: Empty Trash
+      operationId: empty_trash_trash_empty_delete
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      security:
+      - OAuth2PasswordBearer: []
   /trash/{document_id}/purge:
     delete:
       tags:
@@ -3247,6 +3261,63 @@ paths:
                 items:
                   $ref: '#/components/schemas/DocumentOut'
                 title: Response List Group Trash Groups  Group Id  Trash  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /groups/{group_id}/trash/empty:
+    delete:
+      tags:
+      - groups
+      summary: Empty Group Trash
+      operationId: empty_group_trash_groups__group_id__trash_empty_delete
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: group_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Group Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /groups/{group_id}/trash/{document_id}/purge:
+    delete:
+      tags:
+      - groups
+      summary: Permanently Delete Group Document
+      operationId: permanently_delete_group_document_groups__group_id__trash__document_id__purge_delete
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: group_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Group Id
+      - name: document_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Document Id
+      responses:
+        '204':
+          description: Successful Response
         '422':
           description: Validation Error
           content:

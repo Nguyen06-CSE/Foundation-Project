@@ -10,8 +10,10 @@ from app.core.database import get_db
 from app.core.dependencies import get_current_user
 from app.models.document import Document
 from app.models.user import User
-from app.services.file_service import remove_file_if_unreferenced, safe_remove as _safe_remove
-from app.services.document_service import log_activity as _log_activity
+from app.services.document_service import (
+    log_activity as _log_activity,
+    permanently_delete_document,
+)
 from app.constants.activity_actions import ActivityAction
 
 router = APIRouter(prefix="/trash", tags=["trash"])
@@ -32,6 +34,39 @@ async def list_trash(
     return result.scalars().all()
 
 
+@router.delete("/empty")
+async def empty_trash(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    result = await db.execute(
+        select(Document).where(
+            Document.owner_id == current_user.id,
+            Document.workspace_id.is_(None),
+            Document.is_deleted == True,
+        )
+    )
+    documents = list(result.scalars().all())
+    documents.sort(key=lambda document: document.bundle_parent_id is not None)
+
+    from app.core.roles import is_admin
+    if any(document.is_public for document in documents) and not (
+        is_admin(current_user.role) or current_user.role in ["admin", "superadmin"]
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Chỉ quản trị viên mới có thể xóa tài liệu trong kho cộng đồng",
+        )
+
+    deleted_ids = set()
+    for document in documents:
+        if document.id not in deleted_ids:
+            deleted_ids.update(await permanently_delete_document(db, document))
+
+    await db.commit()
+    return {"deleted_count": len(deleted_ids)}
+
+
 @router.post("/{document_id}/restore")
 async def restore_document(
     document_id: int,
@@ -43,6 +78,7 @@ async def restore_document(
         select(Document).where(
             Document.id == document_id,
             Document.owner_id == current_user.id,
+            Document.workspace_id.is_(None),
             Document.is_deleted == True
         )
     )
@@ -70,6 +106,7 @@ async def hard_delete_document(
         select(Document).where(
             Document.id == document_id,
             Document.owner_id == current_user.id,
+            Document.workspace_id.is_(None),
             Document.is_deleted == True
         )
     )
@@ -82,25 +119,5 @@ async def hard_delete_document(
     if document.is_public and not (is_admin(current_user.role) or current_user.role in ["admin", "superadmin"]):
         raise HTTPException(status_code=403, detail="Chỉ quản trị viên mới có thể xóa tài liệu trong kho cộng đồng")
 
-    exclude_ids = {document.id}
-    children = []
-    if document.is_bundle:
-        children_result = await db.execute(
-            select(Document).where(Document.bundle_parent_id == document.id)
-        )
-        children = list(children_result.scalars().all())
-        exclude_ids.update(c.id for c in children)
-
-    # Nếu document là bundle (is_bundle=True), xóa file của children trước (nếu không còn ai tham chiếu):
-    for child in children:
-        await remove_file_if_unreferenced(db, child.file_path, exclude_doc_ids=exclude_ids)
-        await remove_file_if_unreferenced(db, child.thumbnail_path, exclude_doc_ids=exclude_ids)
-        await remove_file_if_unreferenced(db, child.markdown_path, exclude_doc_ids=exclude_ids)
-        await db.delete(child)
-
-    await remove_file_if_unreferenced(db, document.file_path, exclude_doc_ids=exclude_ids)
-    await remove_file_if_unreferenced(db, document.thumbnail_path, exclude_doc_ids=exclude_ids)
-    await remove_file_if_unreferenced(db, document.markdown_path, exclude_doc_ids=exclude_ids)
-
-    await db.delete(document)
+    await permanently_delete_document(db, document)
     await db.commit()

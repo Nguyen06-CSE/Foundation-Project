@@ -9,7 +9,7 @@ sidebar_position: 11
 
 Khi chủ tài liệu cá nhân hoặc thành viên có quyền quản lý tài liệu nhóm chọn **Xóa**, hệ thống đặt `is_deleted = true` và ghi `deleted_at`. Với gói tài liệu, các mục con đang hoạt động cũng được đánh dấu. Bản ghi bị ẩn khỏi kho đang hoạt động và kết quả tìm kiếm. Tệp gốc, ảnh bìa và Markdown vẫn còn trên Storage.
 
-Khi khôi phục, hệ thống bỏ cờ xóa và xóa mốc thời gian trên bản ghi được khôi phục. Tác vụ dọn thùng rác hằng ngày chọn các bản ghi đã xóa **quá 30 ngày** ở cả hai loại kho. Vì tác vụ chạy theo lịch, thời điểm dọn là lượt quét sau khi hết hạn. Kho cá nhân còn hỗ trợ xóa vĩnh viễn thủ công từ thùng rác.
+Khi khôi phục, hệ thống bỏ cờ xóa và xóa mốc thời gian trên bản ghi được khôi phục. Tác vụ dọn thùng rác hằng ngày chọn các bản ghi đã xóa **quá 30 ngày** ở cả hai loại kho. Vì tác vụ chạy theo lịch, thời điểm dọn là lượt quét sau khi hết hạn. Chủ tài liệu có thể xóa vĩnh viễn từng tài liệu hoặc dọn toàn bộ thùng rác cá nhân; chủ nhóm có thể làm tương tự trong thùng rác nhóm.
 
 Với từng đường dẫn gốc, thumbnail và Markdown, hệ thống đếm các bản ghi khác còn trỏ tới đường dẫn đó, kể cả bản trong thùng rác. Nếu còn tham chiếu, hệ thống giữ tệp. Nếu hết tham chiếu ngoài tập bản ghi sắp xóa, hệ thống xóa tệp rồi commit việc xóa bản ghi. [Luồng xóa vĩnh viễn](../requirements/use-cases/UC05_TRASH_LIFECYCLE_AND_PURGE.md)
 

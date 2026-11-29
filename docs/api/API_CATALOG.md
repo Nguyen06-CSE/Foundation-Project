@@ -141,6 +141,8 @@ Router `groups` cung cấp 48 endpoints phục vụ làm việc nhóm, trao đ�
 | `POST` | `/groups/{group_id}/folders` | Tạo thư mục nhóm (`create_group_folder`) | Member (Write) | Implemented |
 | `GET` | `/groups/{group_id}/trash` | Thùng rác của nhóm (`list_group_trash`) | Member / Bearer | Implemented |
 | `POST` | `/groups/{group_id}/trash/{document_id}/restore` | Khôi phục tài liệu nhóm (`restore_group_document`) | Admin/Owner | Implemented |
+| `DELETE` | `/groups/{group_id}/trash/{document_id}/purge` | Xóa vĩnh viễn tài liệu nhóm (`permanently_delete_group_document`) | Group Owner | Implemented |
+| `DELETE` | `/groups/{group_id}/trash/empty` | Dọn toàn bộ thùng rác nhóm (`empty_group_trash`) | Group Owner | Implemented |
 | `GET` | `/groups/{group_id}/tags` | Thẻ tag của nhóm (`list_group_tags`) | Member / Bearer | Implemented |
 | `POST` | `/groups/{group_id}/tags` | Tạo tag nhóm (`create_group_tag`) | Member / Bearer | Implemented |
 
@@ -212,6 +214,7 @@ Router `groups` cung cấp 48 endpoints phục vụ làm việc nhóm, trao đ�
 | `GET` | `/trash/` | Danh sách tài liệu cá nhân trong thùng rác (`list_trash`) | Bearer Token | Implemented |
 | `POST` | `/trash/{document_id}/restore` | Khôi phục tài liệu về kho cá nhân (`restore_document`) | Owner / Bearer | Implemented |
 | `DELETE` | `/trash/{document_id}/purge` | Xóa vĩnh viễn tài liệu và tệp lưu trữ R2 (`hard_delete_document`) | Owner / Bearer | Implemented |
+| `DELETE` | `/trash/empty` | Dọn toàn bộ thùng rác cá nhân (`empty_trash`) | Owner / Bearer | Implemented |
 | `GET` | `/notifications/` | Danh sách thông báo (`list_notifications`) | Bearer Token | Implemented |
 | `GET` | `/notifications/unread-count` | Số lượng thông báo chưa đọc (`get_unread_count`) | Bearer Token | Implemented |
 | `POST` | `/notifications/mark-all-read` | Đánh dấu tất cả thông báo là đã đọc (`mark_all_as_read`) | Bearer Token | Implemented |
