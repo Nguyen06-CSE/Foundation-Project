@@ -275,6 +275,7 @@ export function usePersonalDocuments(
         view_count: doc.view_count ?? 0,
         personal_view_count: doc.personal_view_count ?? 0,
         trending_score: doc.trending_score ?? 0,
+        index_status: doc.index_status ?? null,
         share_count: doc.share_count ?? 0,
         metadata: meta,
 

@@ -69,6 +69,7 @@ class DocumentListOut(DocumentBase):
     download_count: int = 0
     share_count: int = 0
     personal_view_count: int = 0
+    index_status: Optional[str] = None
     created_at: datetime
     updated_at: Optional[datetime] = None
     tags: list[TagOut] = Field(default_factory=list)

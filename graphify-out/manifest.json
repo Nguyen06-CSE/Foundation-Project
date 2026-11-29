@@ -1,21 +1,21 @@
 {
   "alembic/env.py": {
-    "mtime": 1795493385.850937,
-    "seen": 1795494026.8812711,
+    "mtime": 1795697360.3142934,
+    "seen": 1795792274.732588,
     "ast_hash": "0f547ca2abfaa48aad9d76810083be26",
     "semantic_hash": ""
   },
   "alembic/versions/45ab664fbe54_restore_fts_search_vector_trigger.py": {
-    "mtime": 1791636018.5558555,
-    "seen": 1793849166.5977159,
-    "ast_hash": "c2c3ac28d36f8872fb376d98277c30ba",
-    "semantic_hash": "c2c3ac28d36f8872fb376d98277c30ba"
+    "mtime": 1795697360.3152134,
+    "seen": 1795792274.7325902,
+    "ast_hash": "9caf3b81baef1b0e4a93ca584b009238",
+    "semantic_hash": ""
   },
   "alembic/versions/93f46eb359df_add_workspace_tags_table.py": {
-    "mtime": 1791170670.4142299,
-    "seen": 1793849166.5977652,
-    "ast_hash": "411c21f9df4786049aee64aa0fc8b7ca",
-    "semantic_hash": "411c21f9df4786049aee64aa0fc8b7ca"
+    "mtime": 1795697360.315772,
+    "seen": 1795792274.732594,
+    "ast_hash": "2d6085f73670bce64199179f74f716b9",
+    "semantic_hash": ""
   },
   "alembic/versions/a1b2c3d4e5f6_add_notifications_link_and_user_todos.py": {
     "mtime": 1793675176.4056017,
@@ -36,10 +36,10 @@
     "semantic_hash": "d4a1366a7fe85a22885138f59a744131"
   },
   "alembic/versions/f844331e6c1e_add_is_dissolving_and_dissolve_at_to_.py": {
-    "mtime": 1791170670.41498,
-    "seen": 1793849166.597909,
-    "ast_hash": "ce6bd2d7fc1ccee413b1dc4a9501d4a5",
-    "semantic_hash": "ce6bd2d7fc1ccee413b1dc4a9501d4a5"
+    "mtime": 1795697360.3181548,
+    "seen": 1795792274.732717,
+    "ast_hash": "5f61f0cb7eb248852cfcc1aabb7b1f62",
+    "semantic_hash": ""
   },
   "backend/app/__init__.py": {
     "mtime": 1791170670.4152722,
@@ -72,16 +72,16 @@
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "backend/app/core/config.py": {
-    "mtime": 1793501637.4740484,
-    "seen": 1793849166.5981371,
-    "ast_hash": "1567be2672640195a56023b4a20a4416",
-    "semantic_hash": "1567be2672640195a56023b4a20a4416"
+    "mtime": 1795769386.8880439,
+    "seen": 1795792274.732853,
+    "ast_hash": "4a662d8bc603eecae23f8599f96b8d50",
+    "semantic_hash": ""
   },
   "backend/app/core/database.py": {
-    "mtime": 1791170670.4158573,
-    "seen": 1793849166.5981781,
-    "ast_hash": "d14b960fa3b1df612bb9abff80129e6c",
-    "semantic_hash": "d14b960fa3b1df612bb9abff80129e6c"
+    "mtime": 1795769334.9042685,
+    "seen": 1795792274.7328541,
+    "ast_hash": "407e488904846fa32c7afee60aa48e78",
+    "semantic_hash": ""
   },
   "backend/app/core/dependencies.py": {
     "mtime": 1793674866.9456992,
@@ -108,20 +108,20 @@
     "semantic_hash": "68b329da9893e34099c7d8ad5cb9c940"
   },
   "backend/app/jobs/scheduler.py": {
-    "mtime": 1795572427.7592332,
-    "seen": 1795572883.678242,
-    "ast_hash": "95672df055531a8ea54e6351ff762cf2",
+    "mtime": 1795697360.318423,
+    "seen": 1795792274.732957,
+    "ast_hash": "dab65aa51d88ce804fd0f0c27ac61ae0",
     "semantic_hash": ""
   },
   "backend/app/main.py": {
-    "mtime": 1795440066.8115437,
-    "seen": 1795440200.0004292,
-    "ast_hash": "5fa6b62acd3f50426a9a2237d451112e",
+    "mtime": 1795744674.38532,
+    "seen": 1795792274.732957,
+    "ast_hash": "9c12ac8e085edd67d1ffaf9cd0e39b46",
     "semantic_hash": ""
   },
   "backend/app/models/__init__.py": {
-    "mtime": 1795493382.0111885,
-    "seen": 1795494026.882014,
+    "mtime": 1795697360.318888,
+    "seen": 1795792274.7329578,
     "ast_hash": "baf14fcd83f5a1c0a03397f7dff01a12",
     "semantic_hash": ""
   },
@@ -150,8 +150,8 @@
     "semantic_hash": "e2f9ac82fa22190aa26aa306d1c01390"
   },
   "backend/app/models/document.py": {
-    "mtime": 1795493373.8788595,
-    "seen": 1795494026.882124,
+    "mtime": 1795697360.3191063,
+    "seen": 1795792274.733065,
     "ast_hash": "987cc837bf30d1f6d8fbb1c4e7f571d7",
     "semantic_hash": ""
   },
@@ -162,8 +162,8 @@
     "semantic_hash": "996aa6c16846975939b4293b75352012"
   },
   "backend/app/models/document_share.py": {
-    "mtime": 1795572313.6449442,
-    "seen": 1795572883.6784441,
+    "mtime": 1795697360.3192878,
+    "seen": 1795792274.733091,
     "ast_hash": "5d3c6c78890b11ace6ff0d15125aa5e3",
     "semantic_hash": ""
   },
@@ -222,14 +222,14 @@
     "semantic_hash": "63a38e8cb4d46a9047a3cf55555f3d1e"
   },
   "backend/app/models/notification.py": {
-    "mtime": 1795438911.4098313,
-    "seen": 1795439371.3142378,
+    "mtime": 1795697360.319451,
+    "seen": 1795792274.733322,
     "ast_hash": "d98711128aada850af6b65e14cf7348b",
     "semantic_hash": ""
   },
   "backend/app/models/processing_job.py": {
-    "mtime": 1795493305.3558764,
-    "seen": 1795494026.882431,
+    "mtime": 1795697360.3196065,
+    "seen": 1795792274.733323,
     "ast_hash": "e49a0684b2dd70d0aa5c2777444afda8",
     "semantic_hash": ""
   },
@@ -252,20 +252,20 @@
     "semantic_hash": "a2b4eb52819d3685ffc6c4b66ef89774"
   },
   "backend/app/models/trash_batch.py": {
-    "mtime": 1795493280.4338205,
-    "seen": 1795494026.8825128,
+    "mtime": 1795697360.319755,
+    "seen": 1795792274.733404,
     "ast_hash": "739a2168a0a041e384d01711c5e8851e",
     "semantic_hash": ""
   },
   "backend/app/models/user.py": {
-    "mtime": 1795493315.9730077,
-    "seen": 1795494026.882514,
+    "mtime": 1795697360.3199716,
+    "seen": 1795792274.7334049,
     "ast_hash": "53927169d00e2578d2e757415bf60342",
     "semantic_hash": ""
   },
   "backend/app/models/workspace.py": {
-    "mtime": 1795493325.8486464,
-    "seen": 1795494026.882515,
+    "mtime": 1795697360.3201432,
+    "seen": 1795792274.7334049,
     "ast_hash": "2f79d24f35875108ec68b3754ed343a3",
     "semantic_hash": ""
   },
@@ -300,10 +300,10 @@
     "semantic_hash": "ec1a8e15cc104ced31ac9252034ce1bb"
   },
   "backend/app/routers/auth.py": {
-    "mtime": 1791170670.42398,
-    "seen": 1793849166.599513,
-    "ast_hash": "233af33544722e1599a7c81951afb20c",
-    "semantic_hash": "233af33544722e1599a7c81951afb20c"
+    "mtime": 1795697360.3204904,
+    "seen": 1795792274.733532,
+    "ast_hash": "0e4bd0bcd6b579d69385ed2af637e28e",
+    "semantic_hash": ""
   },
   "backend/app/routers/categories.py": {
     "mtime": 1791170670.4240618,
@@ -324,9 +324,9 @@
     "semantic_hash": "40776b4ba50e2b21aa62282848c289eb"
   },
   "backend/app/routers/documents.py": {
-    "mtime": 1795426346.1871083,
-    "seen": 1795427804.111786,
-    "ast_hash": "e1765c56266c4c2336cc4eb07b1dc800",
+    "mtime": 1795746305.370287,
+    "seen": 1795792274.7336042,
+    "ast_hash": "3e559901f20c8df35d3606f712a3d1e1",
     "semantic_hash": ""
   },
   "backend/app/routers/download_logs.py": {
@@ -348,14 +348,14 @@
     "semantic_hash": "94c0b222edcb5c8f88125585613316d3"
   },
   "backend/app/routers/groups.py": {
-    "mtime": 1795426355.2077818,
-    "seen": 1795427804.111886,
+    "mtime": 1795697360.3210106,
+    "seen": 1795792274.7336771,
     "ast_hash": "b3ce63ac6ff7ccc8e0938f12d713cfbe",
     "semantic_hash": ""
   },
   "backend/app/routers/library.py": {
-    "mtime": 1795437878.6732337,
-    "seen": 1795438286.24111,
+    "mtime": 1795697360.3214335,
+    "seen": 1795792274.733678,
     "ast_hash": "749758c5115046378accc2a9dab1adfe",
     "semantic_hash": ""
   },
@@ -372,9 +372,9 @@
     "semantic_hash": "67e7a1de39418152049ce3932552eba6"
   },
   "backend/app/routers/search.py": {
-    "mtime": 1794911704.8906183,
-    "seen": 1794912311.2016408,
-    "ast_hash": "7b531629d6573e4375258285b73d4dc8",
+    "mtime": 1795769386.9416971,
+    "seen": 1795792274.7337239,
+    "ast_hash": "76bdaf9e8a7e9b702a1943124e448880",
     "semantic_hash": ""
   },
   "backend/app/routers/stats.py": {
@@ -414,8 +414,8 @@
     "semantic_hash": "a07972b1fec91a7158e1f33c4629c324"
   },
   "backend/app/routers/workspaces.py": {
-    "mtime": 1795441309.7441812,
-    "seen": 1795442025.532779,
+    "mtime": 1795697360.3216078,
+    "seen": 1795792274.733902,
     "ast_hash": "b5e521a9532f01d53daade4debc3e56d",
     "semantic_hash": ""
   },
@@ -438,10 +438,10 @@
     "semantic_hash": "7821eb015078027958d62a8aff3d5cf2"
   },
   "backend/app/schemas/auth.py": {
-    "mtime": 1792816950.354496,
-    "seen": 1793849166.6003578,
-    "ast_hash": "3996a883a40f5224ffa145f5abab7bf5",
-    "semantic_hash": "3996a883a40f5224ffa145f5abab7bf5"
+    "mtime": 1795697360.3219395,
+    "seen": 1795792274.733972,
+    "ast_hash": "a6bf048061da37aa12b1966bb59bca3c",
+    "semantic_hash": ""
   },
   "backend/app/schemas/category.py": {
     "mtime": 1791170670.4277391,
@@ -456,9 +456,9 @@
     "semantic_hash": "0ec9b9d232c6ddd3d60674374e4b622a"
   },
   "backend/app/schemas/document.py": {
-    "mtime": 1794621169.231518,
-    "seen": 1794624348.005125,
-    "ast_hash": "d765e4e08e79dc9bb1ecf622798485ed",
+    "mtime": 1795791366.2969294,
+    "seen": 1795792274.734019,
+    "ast_hash": "817ee1e716c1cb9ac0e8d50d254ba186",
     "semantic_hash": ""
   },
   "backend/app/schemas/favorite.py": {
@@ -474,8 +474,8 @@
     "semantic_hash": "55f1a56c30cc7df461802386def67505"
   },
   "backend/app/schemas/group.py": {
-    "mtime": 1795441305.8616865,
-    "seen": 1795442025.5329878,
+    "mtime": 1795697360.322086,
+    "seen": 1795792274.7340648,
     "ast_hash": "85a6ebed744a6963e65bb805dde2e5d4",
     "semantic_hash": ""
   },
@@ -498,9 +498,9 @@
     "semantic_hash": "61e3cb74312ee06e4cc2143cf574c9f3"
   },
   "backend/app/schemas/search.py": {
-    "mtime": 1794911665.271087,
-    "seen": 1794912311.202281,
-    "ast_hash": "9fc8e54f5ca7c71c66538752f75f7266",
+    "mtime": 1795769386.9162607,
+    "seen": 1795792274.734137,
+    "ast_hash": "f9f11b62d87d7fe056f7d0ec2ce5c06e",
     "semantic_hash": ""
   },
   "backend/app/schemas/tag.py": {
@@ -516,10 +516,10 @@
     "semantic_hash": "136d18a4ae63a2b5d199efb5d2e8e51f"
   },
   "backend/app/schemas/user.py": {
-    "mtime": 1792495074.4905396,
-    "seen": 1793849166.600811,
-    "ast_hash": "4f3308ff23bc24c479ca9bd5e8d1b5fb",
-    "semantic_hash": "4f3308ff23bc24c479ca9bd5e8d1b5fb"
+    "mtime": 1795697360.3224254,
+    "seen": 1795792274.7342122,
+    "ast_hash": "72cabc6c55325c55173d9ebdf3b74830",
+    "semantic_hash": ""
   },
   "backend/app/schemas/workspace.py": {
     "mtime": 1791170670.4291117,
@@ -552,8 +552,8 @@
     "semantic_hash": ""
   },
   "backend/app/services/file_service.py": {
-    "mtime": 1793187346.8237653,
-    "seen": 1793849166.601085,
+    "mtime": 1795613272.312713,
+    "seen": 1795792274.7343419,
     "ast_hash": "0498b65fedc57729929046f3e7943a39",
     "semantic_hash": "0498b65fedc57729929046f3e7943a39"
   },
@@ -564,15 +564,15 @@
     "semantic_hash": "0e92cbe56e1f1f50d5a567f85ce32109"
   },
   "backend/app/services/group_service.py": {
-    "mtime": 1795441316.6080492,
-    "seen": 1795442025.5333529,
+    "mtime": 1795697360.322783,
+    "seen": 1795792274.734366,
     "ast_hash": "409eaf8db2c64f0c296fb59d764f3a15",
     "semantic_hash": ""
   },
   "backend/app/services/search_service.py": {
-    "mtime": 1795430553.2102125,
-    "seen": 1795430680.513042,
-    "ast_hash": "e16439b54bf8f25fdc73dca6bfa32a42",
+    "mtime": 1795697360.3231325,
+    "seen": 1795792274.734368,
+    "ast_hash": "0a7ab4d2a5a5ecb492323bf88608a3f5",
     "semantic_hash": ""
   },
   "backend/app/services/workspace_tag_service.py": {
@@ -612,8 +612,8 @@
     "semantic_hash": "63f2a7ed9bca04fb29fb5a4c1eb74add"
   },
   "backend/db/seed.py": {
-    "mtime": 1795494891.4038265,
-    "seen": 1795495024.135535,
+    "mtime": 1795697360.323342,
+    "seen": 1795792274.734504,
     "ast_hash": "403ae351c5c66efc96f9e0c7d25f55b9",
     "semantic_hash": ""
   },
@@ -630,21 +630,21 @@
     "semantic_hash": "65ac37d088a76d76e6d0a7b0845fe109"
   },
   "backend/db/seed_incremental.py": {
-    "mtime": 1795494887.3871753,
-    "seen": 1795495024.135584,
+    "mtime": 1795697360.3235898,
+    "seen": 1795792274.734547,
     "ast_hash": "a92bc2f1ab6b1a017dd7ffa99b971404",
     "semantic_hash": ""
   },
   "backend/db/sync_group_schema.py": {
-    "mtime": 1795493396.3862479,
-    "seen": 1795494026.8841689,
+    "mtime": 1795697360.32375,
+    "seen": 1795792274.734591,
     "ast_hash": "13dba5ba9e26b1a784204fbdb0c532f7",
     "semantic_hash": ""
   },
   "backend/tests/conftest.py": {
-    "mtime": 1794561335.5665474,
-    "seen": 1794577212.441914,
-    "ast_hash": "4b34ace9cc174119e4ad047a502ca0a1",
+    "mtime": 1795697360.3247926,
+    "seen": 1795792274.734615,
+    "ast_hash": "65c49eb84fdbdf61dd92730e4d02eb09",
     "semantic_hash": ""
   },
   "backend/tests/test_activity_sorting.py": {
@@ -654,10 +654,10 @@
     "semantic_hash": "baab686f86e63a9eb27fedf92cfe28bd"
   },
   "backend/tests/test_auth.py": {
-    "mtime": 1792816950.357716,
-    "seen": 1793849166.6017861,
-    "ast_hash": "06400f1ffd2ea1b867d9ad480e7335b3",
-    "semantic_hash": "06400f1ffd2ea1b867d9ad480e7335b3"
+    "mtime": 1795697360.3250504,
+    "seen": 1795792274.734647,
+    "ast_hash": "7bbd26ff14c567139366ba0248867a7f",
+    "semantic_hash": ""
   },
   "backend/tests/test_categories_tags.py": {
     "mtime": 1791170670.4332073,
@@ -756,21 +756,21 @@
     "semantic_hash": ""
   },
   "frontend/digital-library/src/components/shared/documents/DocumentCard/DocumentCard.tsx": {
-    "mtime": 1794624592.1643896,
-    "seen": 1794624708.017289,
-    "ast_hash": "c61b3ceefad3bdae80e595cd66b998f5",
+    "mtime": 1795791792.9812841,
+    "seen": 1795792274.7355552,
+    "ast_hash": "f1dfd8072185f131719f157d9ad3f512",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/components/shared/documents/DocumentCard/DocumentCard.types.ts": {
-    "mtime": 1794576820.7083964,
-    "seen": 1794577212.442698,
-    "ast_hash": "49d83de55cc9ae21ab8e101c40d77647",
+    "mtime": 1795791792.9541914,
+    "seen": 1795792274.7355552,
+    "ast_hash": "477d85a49b07bfa336a967041f7f04dc",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/components/shared/documents/DocumentCard/FileDocumentCard.tsx": {
-    "mtime": 1794624547.6154807,
-    "seen": 1794624708.017344,
-    "ast_hash": "37c0473dd1e4b1281bbceb6e912f1b4f",
+    "mtime": 1795791805.8589616,
+    "seen": 1795792274.7355561,
+    "ast_hash": "67c6a2561d4ecc87a12e217b603420d5",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/components/shared/documents/DocumentCard/index.ts": {
@@ -792,21 +792,21 @@
     "semantic_hash": "3c0138653c49ed4984214bdf80c169bf"
   },
   "frontend/digital-library/src/components/shared/documents/DocumentDetail/DocumentDetail.tsx": {
-    "mtime": 1794905314.6954708,
-    "seen": 1794912311.204246,
-    "ast_hash": "29185a578676c2ffc3f3871beefaf00a",
+    "mtime": 1795792012.7276351,
+    "seen": 1795792274.7356522,
+    "ast_hash": "9880e99391b7c4b3580ccd4f9d3ecba2",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/components/shared/documents/DocumentDetail/DocumentDetail.types.ts": {
-    "mtime": 1792816950.3615403,
-    "seen": 1793849166.602918,
-    "ast_hash": "b5e269514404cdb9bd8e12ba751df8e4",
-    "semantic_hash": "b5e269514404cdb9bd8e12ba751df8e4"
+    "mtime": 1795768963.3917134,
+    "seen": 1795792274.7356532,
+    "ast_hash": "30d089277cbb3e23669bb27800031be6",
+    "semantic_hash": ""
   },
   "frontend/digital-library/src/components/shared/documents/DocumentDetail/components/DocumentActionCard.tsx": {
-    "mtime": 1793871112.2674549,
-    "seen": 1793871846.850662,
-    "ast_hash": "8afd724900a85bccfac1667e35cf1a68",
+    "mtime": 1795768954.4378693,
+    "seen": 1795792274.7356539,
+    "ast_hash": "536c6a0b6c1fef6c0a2adceff9a3abef",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/components/shared/documents/DocumentDetail/components/DocumentCoverSelector.tsx": {
@@ -816,16 +816,16 @@
     "semantic_hash": "09b56f95fbdb21578aaa917d0e03c37e"
   },
   "frontend/digital-library/src/components/shared/documents/DocumentDetail/components/DocumentInfoCard.tsx": {
-    "mtime": 1793871078.0917041,
-    "seen": 1793871846.850703,
-    "ast_hash": "5bb5b7a0111a4414ed362aa7189149a6",
+    "mtime": 1795702467.4542694,
+    "seen": 1795792274.7356942,
+    "ast_hash": "e64931800db966595ea37302790e1a8f",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/components/shared/documents/DocumentDetail/components/DocumentTagSection.tsx": {
-    "mtime": 1793501637.4870133,
-    "seen": 1793849166.603146,
-    "ast_hash": "99009eeaec36cce78d2811316ac42c4b",
-    "semantic_hash": "99009eeaec36cce78d2811316ac42c4b"
+    "mtime": 1795702461.0274687,
+    "seen": 1795792274.7356951,
+    "ast_hash": "720a4026875661ee27a45aaff8527220",
+    "semantic_hash": ""
   },
   "frontend/digital-library/src/components/shared/documents/DocumentDetail/components/DocumentTitleHeader.tsx": {
     "mtime": 1791728197.9838555,
@@ -840,9 +840,9 @@
     "semantic_hash": "5b2eaa491cf601d8f1ec2c190efac42a"
   },
   "frontend/digital-library/src/components/shared/documents/DocumentDetail/hooks/useDocumentDetail.ts": {
-    "mtime": 1794976267.4340458,
-    "seen": 1794976321.744264,
-    "ast_hash": "666ac7aac6b937469c6747029d00811f",
+    "mtime": 1795702473.5958111,
+    "seen": 1795792274.735772,
+    "ast_hash": "4d53e563bdb94d367d8f08e25fe4d48c",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/components/shared/documents/DocumentDetail/index.ts": {
@@ -858,9 +858,9 @@
     "semantic_hash": ""
   },
   "frontend/digital-library/src/components/shared/documents/DocumentDetail/tabs/TabPanels.tsx": {
-    "mtime": 1793871007.137,
-    "seen": 1793871846.850935,
-    "ast_hash": "274d7f254271a20920a9e08f57e77b1e",
+    "mtime": 1795768898.1264524,
+    "seen": 1795792274.7358441,
+    "ast_hash": "e7f0d86c1a1b4b08df888c28de5f6320",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/components/shared/documents/DocumentDetail/tabs/TabPreview.tsx": {
@@ -900,9 +900,9 @@
     "semantic_hash": "3b18270b966427e03af31d7647afd7a3"
   },
   "frontend/digital-library/src/components/shared/documents/DocumentDetailView.tsx": {
-    "mtime": 1795428404.062469,
-    "seen": 1795429110.684722,
-    "ast_hash": "c1c545522c81f03fdb10d0b8391d1b92",
+    "mtime": 1795791823.4963238,
+    "seen": 1795792274.7360718,
+    "ast_hash": "81c967b445acb40f3f59749392c3d0ee",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/components/shared/documents/DocumentFilterBar.tsx": {
@@ -912,8 +912,8 @@
     "semantic_hash": ""
   },
   "frontend/digital-library/src/components/shared/documents/DocumentListView.tsx": {
-    "mtime": 1795428404.062482,
-    "seen": 1795429110.6847548,
+    "mtime": 1795697360.4192467,
+    "seen": 1795792274.736105,
     "ast_hash": "33ef2245bc180884c1e586aa3035ece8",
     "semantic_hash": ""
   },
@@ -936,9 +936,9 @@
     "semantic_hash": "808f953b7ef0249e2da4558329d6ce32"
   },
   "frontend/digital-library/src/components/shared/documents/documentView.types.ts": {
-    "mtime": 1794576820.7118936,
-    "seen": 1794577212.443711,
-    "ast_hash": "d8e632835b713c23446d974148efcd08",
+    "mtime": 1795791786.616633,
+    "seen": 1795792274.7362728,
+    "ast_hash": "e20e0d6f9049d4eb7f4b496464a19195",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/components/shared/documents/index.ts": {
@@ -1212,8 +1212,8 @@
     "semantic_hash": "98cba6095b1a21622b1a7b2e15a71efa"
   },
   "frontend/digital-library/src/hooks/useDocumentFilters.ts": {
-    "mtime": 1795428919.6299295,
-    "seen": 1795429110.6865659,
+    "mtime": 1795697360.4194858,
+    "seen": 1795792274.737647,
     "ast_hash": "3e6a1c29b2430cc424433ae3a62849cd",
     "semantic_hash": ""
   },
@@ -1302,8 +1302,8 @@
     "semantic_hash": "964bb4abeb7fc18cf5e46f952fbea957"
   },
   "frontend/digital-library/src/pages/group/GroupSpace.tsx": {
-    "mtime": 1795428771.8519711,
-    "seen": 1795429110.6870131,
+    "mtime": 1795697360.4196687,
+    "seen": 1795792274.73805,
     "ast_hash": "6f92a19c3a0444886e4d44c4098b842e",
     "semantic_hash": ""
   },
@@ -1338,9 +1338,9 @@
     "semantic_hash": ""
   },
   "frontend/digital-library/src/pages/group/components/sections/GroupDocumentsSection.tsx": {
-    "mtime": 1795428771.8544333,
-    "seen": 1795429110.687244,
-    "ast_hash": "6a1d2c5ed18ac14188d94d5e24d5bc3c",
+    "mtime": 1795792031.5529323,
+    "seen": 1795792274.7382421,
+    "ast_hash": "5349341c229e0bf03c4e51d9d713135d",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/pages/group/components/sections/GroupFoldersSection.tsx": {
@@ -1362,8 +1362,8 @@
     "semantic_hash": "32fc4e430f75c3726a5373d2478046bd"
   },
   "frontend/digital-library/src/pages/group/components/tabs/DocumentsTab.tsx": {
-    "mtime": 1795428771.8529763,
-    "seen": 1795429110.687357,
+    "mtime": 1795697360.4200535,
+    "seen": 1795792274.738341,
     "ast_hash": "e5e7dfb9a6babed840c9cf09e0ad8820",
     "semantic_hash": ""
   },
@@ -1404,14 +1404,14 @@
     "semantic_hash": "fbc14e1c55e64379d461bfc02983bbf8"
   },
   "frontend/digital-library/src/pages/group/hooks/useGroupDocuments.ts": {
-    "mtime": 1795428925.2609143,
-    "seen": 1795429110.687577,
+    "mtime": 1795697360.4202523,
+    "seen": 1795792274.7385302,
     "ast_hash": "10d86202025174fb23220e5e2d6f9122",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/pages/group/hooks/useGroupFilters.ts": {
-    "mtime": 1795426408.992892,
-    "seen": 1795427804.119841,
+    "mtime": 1795697360.4203892,
+    "seen": 1795792274.738531,
     "ast_hash": "ded03a74ce5c26264c1e5f15a5c49b0e",
     "semantic_hash": ""
   },
@@ -1428,8 +1428,8 @@
     "semantic_hash": ""
   },
   "frontend/digital-library/src/pages/group/types/groupSpace.types.ts": {
-    "mtime": 1795428771.8523986,
-    "seen": 1795429110.68768,
+    "mtime": 1795697360.4205918,
+    "seen": 1795792274.73859,
     "ast_hash": "6fe03b7bdf3d134a35859ca91082131c",
     "semantic_hash": ""
   },
@@ -1452,8 +1452,8 @@
     "semantic_hash": ""
   },
   "frontend/digital-library/src/pages/library/LibrarySubject.tsx": {
-    "mtime": 1795428925.254789,
-    "seen": 1795429110.687787,
+    "mtime": 1795697360.4207628,
+    "seen": 1795792274.738672,
     "ast_hash": "230445633e90b69c91757fb5449bb86c",
     "semantic_hash": ""
   },
@@ -1488,8 +1488,8 @@
     "semantic_hash": "cca440403d069f1d0e2a31f2e570ee94"
   },
   "frontend/digital-library/src/pages/personal/PersonalDashboard.tsx": {
-    "mtime": 1795401545.1305544,
-    "seen": 1795418804.562502,
+    "mtime": 1795697360.4209533,
+    "seen": 1795792274.738817,
     "ast_hash": "895c214f5107cf61b16689661bf5dc06",
     "semantic_hash": ""
   },
@@ -1500,9 +1500,9 @@
     "semantic_hash": ""
   },
   "frontend/digital-library/src/pages/personal/SharedWithMe.tsx": {
-    "mtime": 1794576996.9631636,
-    "seen": 1794577212.447063,
-    "ast_hash": "d064db187ad69782a83cb35a0cea1f03",
+    "mtime": 1795792075.1689365,
+    "seen": 1795792274.7388449,
+    "ast_hash": "c43625efb3b38adc7cfcad00bfb3f105",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/pages/personal/TagsManagementPage.tsx": {
@@ -1530,9 +1530,9 @@
     "semantic_hash": "30da41e08bd07b2164f2e9e4af3440b5"
   },
   "frontend/digital-library/src/pages/personal/components/PersonalDocumentsSection.tsx": {
-    "mtime": 1795428771.856913,
-    "seen": 1795429110.688142,
-    "ast_hash": "d672d084cb72b94445f234a0d319f340",
+    "mtime": 1795792041.1722922,
+    "seen": 1795792274.7389581,
+    "ast_hash": "5b40121e4801a387b9578a6c79c8d6d6",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/pages/personal/components/PersonalFolderModalContainer.tsx": {
@@ -1626,9 +1626,9 @@
     "semantic_hash": "1ea124f10cfbc3befd351412dcd8894d"
   },
   "frontend/digital-library/src/pages/personal/hooks/usePersonalDocuments.ts": {
-    "mtime": 1795428925.2547388,
-    "seen": 1795429110.688693,
-    "ast_hash": "119bc53d6bcd89355fe9dae42ff913d4",
+    "mtime": 1795791941.169014,
+    "seen": 1795792274.739425,
+    "ast_hash": "7b62eff74b4bd2e2646c0bd95291e401",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/pages/personal/hooks/usePersonalFolders.ts": {
@@ -1644,9 +1644,9 @@
     "semantic_hash": "dd11963ee56868e6c961b2268820d303"
   },
   "frontend/digital-library/src/pages/search/SearchPage.tsx": {
-    "mtime": 1794976243.160213,
-    "seen": 1794976321.7508302,
-    "ast_hash": "2f851935c6bd8e26865915e985515349",
+    "mtime": 1795788930.996692,
+    "seen": 1795792274.7394838,
+    "ast_hash": "eb38884f3508c202736fc82871638fb6",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/pages/settings/SettingsPage.tsx": {
@@ -1692,8 +1692,8 @@
     "semantic_hash": "afcc677d3e00cb8c659ee85a96ddca64"
   },
   "frontend/digital-library/src/services/documentService.ts": {
-    "mtime": 1795428931.905129,
-    "seen": 1795429110.6891341,
+    "mtime": 1795697360.4216642,
+    "seen": 1795792274.7396731,
     "ast_hash": "a117818a4e1af413b8e4887c6013962d",
     "semantic_hash": ""
   },
@@ -1704,8 +1704,8 @@
     "semantic_hash": "f48a32ef2386991e862e77a1f6c3c337"
   },
   "frontend/digital-library/src/services/groupService.ts": {
-    "mtime": 1795428931.9051292,
-    "seen": 1795429110.689164,
+    "mtime": 1795697360.4218576,
+    "seen": 1795792274.739699,
     "ast_hash": "245fb5b4f13ceec39c046ea8566f6782",
     "semantic_hash": ""
   },
@@ -1722,9 +1722,9 @@
     "semantic_hash": "be22b67b4b3e2703a089f6c769ff6e75"
   },
   "frontend/digital-library/src/services/searchService.ts": {
-    "mtime": 1794911734.9290671,
-    "seen": 1794912311.20924,
-    "ast_hash": "2aecf0daf694ec314c024086e88838d9",
+    "mtime": 1795788451.6797812,
+    "seen": 1795792274.739754,
+    "ast_hash": "cc4bbc12e2e49188bb7484c370ad6855",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/services/tagService.ts": {
@@ -1788,9 +1788,9 @@
     "semantic_hash": "da656baa34adb6ba6c412ae96d08cf0d"
   },
   "frontend/digital-library/src/types/document.ts": {
-    "mtime": 1795426359.6837156,
-    "seen": 1795427804.122498,
-    "ast_hash": "6659e5d8bbd1b59079ea19ee760aa5e9",
+    "mtime": 1795791753.5178595,
+    "seen": 1795792274.7400372,
+    "ast_hash": "ca036840b59334aba70b0aceb2e1006f",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/types/group.ts": {
@@ -1968,9 +1968,9 @@
     "semantic_hash": ""
   },
   "backend/requirements.txt": {
-    "mtime": 1792816950.3569598,
-    "seen": 1793850273.739926,
-    "ast_hash": "3d9aba53ae37595bcecfb3b9fd8d2e15",
+    "mtime": 1795697360.324222,
+    "seen": 1795792274.7407749,
+    "ast_hash": "91fe09d73808f0d35d17f547afa3aa15",
     "semantic_hash": ""
   },
   "frontend/AGENTS.md": {
@@ -2334,8 +2334,8 @@
     "semantic_hash": ""
   },
   "docs-site/docusaurus.config.ts": {
-    "mtime": 1795410279.4076865,
-    "seen": 1795418804.5553532,
+    "mtime": 1795697360.327267,
+    "seen": 1795792274.734831,
     "ast_hash": "c339b7f1acbfdcb5743d10e900966523",
     "semantic_hash": ""
   },
@@ -2346,8 +2346,8 @@
     "semantic_hash": ""
   },
   "docs-site/sidebars.ts": {
-    "mtime": 1795410197.7695405,
-    "seen": 1795418804.555397,
+    "mtime": 1795697360.3274646,
+    "seen": 1795792274.734852,
     "ast_hash": "ae1c93fffb728edd7d9e6b209c26a8a9",
     "semantic_hash": ""
   },
@@ -2406,15 +2406,15 @@
     "semantic_hash": ""
   },
   "backend/tests/test_library_counts.py": {
-    "mtime": 1794561335.5669148,
-    "seen": 1794577212.4420621,
-    "ast_hash": "2aa8e8754ecc6f2447fb724ba8bcadd8",
+    "mtime": 1795697360.3258803,
+    "seen": 1795792274.7347178,
+    "ast_hash": "4386d4f1bacd98317a9efe060a60cd83",
     "semantic_hash": ""
   },
   "backend/app/services/document_query_service.py": {
-    "mtime": 1795426331.5522063,
-    "seen": 1795427804.113027,
-    "ast_hash": "7ee0e0247fab8c622dd1f06027f36d64",
+    "mtime": 1795791564.9161143,
+    "seen": 1795792274.734286,
+    "ast_hash": "4e333398dd57b4d73bd224ffc1550cee",
     "semantic_hash": ""
   },
   "backend/db/seed_perf_documents.py": {
@@ -2436,14 +2436,14 @@
     "semantic_hash": ""
   },
   "docs/requirements/BUSINESS_REQUIREMENTS.md": {
-    "mtime": 1795409909.2493293,
-    "seen": 1795418804.565512,
+    "mtime": 1795697360.417581,
+    "seen": 1795792274.740969,
     "ast_hash": "d5c06e7fa5bff83ee25d0b525a147eee",
     "semantic_hash": ""
   },
   "docs/requirements/BUSINESS_RULES.md": {
-    "mtime": 1795409909.248856,
-    "seen": 1795418804.565513,
+    "mtime": 1795697360.4177544,
+    "seen": 1795792274.740969,
     "ast_hash": "1ef24f0d2dfeb731a3660c5a5cb3bc73",
     "semantic_hash": ""
   },
@@ -2454,8 +2454,8 @@
     "semantic_hash": ""
   },
   "docs/requirements/NON_FUNCTIONAL_REQUIREMENTS.md": {
-    "mtime": 1795409909.2496364,
-    "seen": 1795418804.565542,
+    "mtime": 1795697360.417932,
+    "seen": 1795792274.740993,
     "ast_hash": "96dd6fd1ceed34cfb1be4162b930edb4",
     "semantic_hash": ""
   },
@@ -2472,9 +2472,9 @@
     "semantic_hash": ""
   },
   "docs/requirements/use-cases/UC01_UPLOAD_AND_DEDUPLICATION.md": {
-    "mtime": 1795409909.2499926,
-    "seen": 1795418804.5655968,
-    "ast_hash": "90d155ee3e5ed0893d4d107e0e76f128",
+    "mtime": 1795698001.4793088,
+    "seen": 1795792274.741038,
+    "ast_hash": "562c29ae724b03cb48dd052a9ce69e45",
     "semantic_hash": ""
   },
   "docs/requirements/use-cases/UC02_COMMUNITY_SUBMISSION_AND_APPROVAL.md": {
@@ -2496,9 +2496,9 @@
     "semantic_hash": ""
   },
   "docs/requirements/use-cases/UC05_TRASH_LIFECYCLE_AND_PURGE.md": {
-    "mtime": 1795409909.2504127,
-    "seen": 1795418804.565693,
-    "ast_hash": "57cfb026f04ef75fcf859a8e2df5886e",
+    "mtime": 1795697360.4187007,
+    "seen": 1795792274.741109,
+    "ast_hash": "f606fed4517fe6f3056a6b5c2738292a",
     "semantic_hash": ""
   },
   "docs/requirements/use-cases/UC06_GROUP_WORKSPACE_COLLABORATION.md": {
@@ -2526,20 +2526,20 @@
     "semantic_hash": ""
   },
   "docs/api/API_CONVENTIONS.md": {
-    "mtime": 1795409909.245793,
-    "seen": 1795418804.565482,
+    "mtime": 1795697360.4169989,
+    "seen": 1795792274.740942,
     "ast_hash": "a7060c543d960e20809da5be2e485848",
     "semantic_hash": ""
   },
   "docs/api/AUTHENTICATION.md": {
-    "mtime": 1795409909.2452612,
-    "seen": 1795418804.565483,
+    "mtime": 1795697360.4171953,
+    "seen": 1795792274.7409432,
     "ast_hash": "99d3432aef6fbd375116ed9c0c825f01",
     "semantic_hash": ""
   },
   "docs/api/ERROR_HANDLING.md": {
-    "mtime": 1795409909.2460454,
-    "seen": 1795418804.565484,
+    "mtime": 1795697360.4173849,
+    "seen": 1795792274.740944,
     "ast_hash": "fbd98a42c9fbe6fc5432a349e87acac2",
     "semantic_hash": ""
   },
@@ -2556,8 +2556,8 @@
     "semantic_hash": ""
   },
   "docs/templates/FEATURE_TEMPLATE.md": {
-    "mtime": 1795409909.2479892,
-    "seen": 1795418804.565748,
+    "mtime": 1795697360.4188714,
+    "seen": 1795792274.741154,
     "ast_hash": "7f870788c0b6c9928a6df6de3ad175f1",
     "semantic_hash": ""
   },
@@ -2586,14 +2586,14 @@
     "semantic_hash": ""
   },
   "docs-site/src/components/DocsUI/HeroSection.tsx": {
-    "mtime": 1795410279.410239,
-    "seen": 1795418804.55552,
+    "mtime": 1795697360.3276641,
+    "seen": 1795792274.7349398,
     "ast_hash": "b7b12a96fc2715a6f154d39d32c8c095",
     "semantic_hash": ""
   },
   "docs-site/src/components/DocsUI/RoleRoadmapTabs.tsx": {
-    "mtime": 1795410279.4097273,
-    "seen": 1795418804.555522,
+    "mtime": 1795697360.327892,
+    "seen": 1795792274.734941,
     "ast_hash": "ea4c3ecfee64d468b31d36b86ff6da02",
     "semantic_hash": ""
   },
@@ -2628,9 +2628,9 @@
     "semantic_hash": ""
   },
   "docs/README.mdx": {
-    "mtime": 1795410279.4088714,
-    "seen": 1795418804.565442,
-    "ast_hash": "d4167864f1671c67e1d58dc3cfde395b",
+    "mtime": 1795697360.4167502,
+    "seen": 1795792274.740918,
+    "ast_hash": "0f300d8560f3804ac36e0ffbfca4dfad",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/components/library/CommunityDocumentCard.tsx": {
@@ -2676,9 +2676,9 @@
     "semantic_hash": ""
   },
   "frontend/digital-library/src/types/search.ts": {
-    "mtime": 1794911725.623272,
-    "seen": 1794912311.2097611,
-    "ast_hash": "e3576a0d58c43d24fb81933bb9ffc33b",
+    "mtime": 1795788445.7138746,
+    "seen": 1795792274.740115,
+    "ast_hash": "1a981a773869c690a2e619a6c7323421",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/utils/viewModeStorage.ts": {
@@ -2688,927 +2688,1503 @@
     "semantic_hash": ""
   },
   "docs/01-tong-quan/README.md": {
-    "mtime": 1795407038.1396284,
-    "seen": 1795418804.565382,
+    "mtime": 1795697360.3280654,
+    "seen": 1795792274.740848,
     "ast_hash": "c2780cc4e53c341ef3da41490ff63947",
     "semantic_hash": ""
   },
   "docs/01-tong-quan/boi-canh-va-muc-tieu.md": {
-    "mtime": 1795407038.1397574,
-    "seen": 1795418804.565384,
+    "mtime": 1795697360.3282022,
+    "seen": 1795792274.7408488,
     "ast_hash": "5a81841998ed0aa48b6aaf9f99c1dd43",
     "semantic_hash": ""
   },
   "docs/01-tong-quan/pham-vi-san-pham.md": {
-    "mtime": 1795407038.1398911,
-    "seen": 1795418804.565386,
+    "mtime": 1795697360.3283556,
+    "seen": 1795792274.74085,
     "ast_hash": "2766a854c28d6bebea337ce53d20d41c",
     "semantic_hash": ""
   },
   "docs/01-tong-quan/thuat-ngu.md": {
-    "mtime": 1795407038.1399977,
-    "seen": 1795418804.565387,
+    "mtime": 1795697360.3285146,
+    "seen": 1795792274.740851,
     "ast_hash": "e487dfb2f9d5ca762b735dbcc795f836",
     "semantic_hash": ""
   },
   "docs/02-huong-dan-local/README.md": {
-    "mtime": 1795407104.7792163,
-    "seen": 1795418804.565388,
+    "mtime": 1795697360.3286645,
+    "seen": 1795792274.7408519,
     "ast_hash": "b4ade6ae58e31f72324fc8a333388be5",
     "semantic_hash": ""
   },
   "docs/02-huong-dan-local/cai-dat-moi-truong.md": {
-    "mtime": 1795407104.7793365,
-    "seen": 1795418804.5653892,
+    "mtime": 1795697360.3287632,
+    "seen": 1795792274.740853,
     "ast_hash": "f0f69a5ae9725a8727bf83a41f1b697d",
     "semantic_hash": ""
   },
   "docs/02-huong-dan-local/cau-hinh-va-bien-moi-truong.md": {
-    "mtime": 1795407104.7795253,
-    "seen": 1795418804.565391,
+    "mtime": 1795697360.3288548,
+    "seen": 1795792274.740854,
     "ast_hash": "78bb7fd1808119e3c6f87c6e5f717a10",
     "semantic_hash": ""
   },
   "docs/02-huong-dan-local/khoi-chay-he-thong.md": {
-    "mtime": 1795407104.77944,
-    "seen": 1795418804.5653918,
-    "ast_hash": "c31a93dbae9e1cbaeefce19f3017a03f",
+    "mtime": 1795749740.9469812,
+    "seen": 1795792274.740855,
+    "ast_hash": "b27cf75fd9813287d32fabdba9f76915",
     "semantic_hash": ""
   },
   "docs/02-huong-dan-local/xu-ly-su-co-local.md": {
-    "mtime": 1795407104.7796075,
-    "seen": 1795418804.565393,
+    "mtime": 1795697360.3292959,
+    "seen": 1795792274.740855,
     "ast_hash": "33e8c3c3953539903972ab13ffc333db",
     "semantic_hash": ""
   },
   "docs/03-kien-truc/README.md": {
-    "mtime": 1795407219.8057601,
-    "seen": 1795418804.565394,
-    "ast_hash": "35fe106726c965a895e63cf176a0afa3",
+    "mtime": 1795697360.329732,
+    "seen": 1795792274.7408562,
+    "ast_hash": "89ee357a9c2fe97ef71786133ccb1c04",
     "semantic_hash": ""
   },
   "docs/03-kien-truc/backend-fastapi.md": {
-    "mtime": 1795407219.8059814,
-    "seen": 1795418804.5653949,
+    "mtime": 1795697360.3299313,
+    "seen": 1795792274.7408571,
     "ast_hash": "4c59db2807cb085f7a66ff584d198ce3",
     "semantic_hash": ""
   },
   "docs/03-kien-truc/bao-mat-va-phan-quyen.md": {
-    "mtime": 1795407219.806272,
-    "seen": 1795418804.5653949,
+    "mtime": 1795697360.330076,
+    "seen": 1795792274.740858,
     "ast_hash": "37d9ffd523f2074e223fefca5bc1e4b8",
     "semantic_hash": ""
   },
   "docs/03-kien-truc/frontend-react.md": {
-    "mtime": 1795407219.8060746,
-    "seen": 1795418804.565396,
+    "mtime": 1795697360.3301733,
+    "seen": 1795792274.7408588,
     "ast_hash": "61e30ec78ff3cf7ecac45bc6760d9e44",
     "semantic_hash": ""
   },
   "docs/03-kien-truc/he-thong-luu-tru-tap-tin.md": {
-    "mtime": 1795407219.806179,
-    "seen": 1795418804.565398,
-    "ast_hash": "209b62e0da14b7f36f705cbc1309dfe9",
+    "mtime": 1795749767.7832634,
+    "seen": 1795792274.74086,
+    "ast_hash": "3cedbf7c25546688f84af6afe83e0b7c",
     "semantic_hash": ""
   },
   "docs/03-kien-truc/quyet-dinh-kien-truc/ADR-001-LOCAL-STORAGE-ARCHITECTURE.md": {
-    "mtime": 1795410143.6112115,
-    "seen": 1795418804.565399,
+    "mtime": 1795697360.3327355,
+    "seen": 1795792274.740861,
     "ast_hash": "f85434d3ff53c97a99e242b930a6dee1",
     "semantic_hash": ""
   },
   "docs/03-kien-truc/quyet-dinh-kien-truc/ADR-002-DOCUMENT-CLONING-FORKING.md": {
-    "mtime": 1795410143.6108031,
-    "seen": 1795418804.5654001,
+    "mtime": 1795697360.3328407,
+    "seen": 1795792274.740862,
     "ast_hash": "13309b8a6ecd07db6b555c1102a2aecc",
     "semantic_hash": ""
   },
   "docs/03-kien-truc/quyet-dinh-kien-truc/ADR-003-POSTGRESQL-FULLTEXT-SEARCH.md": {
-    "mtime": 1795410143.6110039,
-    "seen": 1795418804.5654001,
+    "mtime": 1795697360.3329303,
+    "seen": 1795792274.740863,
     "ast_hash": "bf14f492d1fd84acb69dd28b7f034723",
     "semantic_hash": ""
   },
   "docs/03-kien-truc/quyet-dinh-kien-truc/ADR-004-CLIENT-SIDE-DOCUMENT-PREVIEW.md": {
-    "mtime": 1795410143.6114283,
-    "seen": 1795418804.565402,
+    "mtime": 1795697360.3330114,
+    "seen": 1795792274.740864,
     "ast_hash": "b011671e9575387116527178c1665a8d",
     "semantic_hash": ""
   },
   "docs/03-kien-truc/quyet-dinh-kien-truc/ADR-005-SHA256-DEDUPLICATION.md": {
-    "mtime": 1795410143.6105752,
-    "seen": 1795418804.565403,
+    "mtime": 1795697360.3330972,
+    "seen": 1795792274.740865,
     "ast_hash": "06d098ca47a72701408685956b87a64d",
     "semantic_hash": ""
   },
   "docs/03-kien-truc/tong-quan-kien-truc.md": {
-    "mtime": 1795407219.8058891,
-    "seen": 1795418804.565404,
+    "mtime": 1795697360.333231,
+    "seen": 1795792274.740865,
     "ast_hash": "3d76f01635b6bb98176a089809764af4",
     "semantic_hash": ""
   },
   "docs/04-co-so-du-lieu/README.md": {
-    "mtime": 1795407319.0787315,
-    "seen": 1795418804.565405,
-    "ast_hash": "89cd13362306a30d871f3df644d72afc",
+    "mtime": 1795697360.3342106,
+    "seen": 1795792274.740868,
+    "ast_hash": "7fc39cb7021b59a23db1fb0804cd5616",
     "semantic_hash": ""
   },
   "docs/04-co-so-du-lieu/alembic-va-tien-hoa-schema.md": {
-    "mtime": 1795439271.550242,
-    "seen": 1795439371.3241549,
-    "ast_hash": "91e5aaf168beae2f28931a3a800d3c40",
+    "mtime": 1795697360.3345315,
+    "seen": 1795792274.740869,
+    "ast_hash": "cbfb6ae869643f36d4f63ee970cbe037",
     "semantic_hash": ""
   },
   "docs/04-co-so-du-lieu/db-schema-map.md": {
-    "mtime": 1795572778.601673,
-    "seen": 1795572883.688781,
-    "ast_hash": "41e6a72af8013e8719c9d2660bd5c23d",
+    "mtime": 1795697360.3348103,
+    "seen": 1795792274.74087,
+    "ast_hash": "afba21d3467728a84226f872343161de",
     "semantic_hash": ""
   },
   "docs/04-co-so-du-lieu/mo-hinh-thuc-the-erd.md": {
-    "mtime": 1795407319.0788527,
-    "seen": 1795418804.565408,
+    "mtime": 1795697360.334918,
+    "seen": 1795792274.740871,
     "ast_hash": "ca7b792e8d9e3c28f763dee52a7bd44b",
     "semantic_hash": ""
   },
   "docs/04-co-so-du-lieu/postgresql-chuyen-sau.md": {
-    "mtime": 1795407319.0790641,
-    "seen": 1795418804.565409,
+    "mtime": 1795697360.3350668,
+    "seen": 1795792274.740871,
     "ast_hash": "7459b7064ae8cc33c8cecbaa4d1013fd",
     "semantic_hash": ""
   },
   "docs/04-co-so-du-lieu/tu-dien-du-lieu.md": {
-    "mtime": 1795410105.02501,
-    "seen": 1795418804.565409,
+    "mtime": 1795697360.3353853,
+    "seen": 1795792274.7408729,
     "ast_hash": "c5680b2d6c8049fc04010e5e687f2de1",
     "semantic_hash": ""
   },
   "docs/05-tinh-nang/01-kho-ca-nhan-va-quan-ly-tai-lieu.md": {
-    "mtime": 1795407458.034517,
-    "seen": 1795418804.5654101,
+    "mtime": 1795697360.3356102,
+    "seen": 1795792274.740874,
     "ast_hash": "80c3f78f9ae1e904fcbb5771babff4fb",
     "semantic_hash": ""
   },
   "docs/05-tinh-nang/02-kho-nhom-va-khong-gian-lam-viec.md": {
-    "mtime": 1795407458.0346,
-    "seen": 1795418804.565411,
+    "mtime": 1795697360.3357275,
+    "seen": 1795792274.740875,
     "ast_hash": "873576d113a10f75679855d7db676123",
     "semantic_hash": ""
   },
   "docs/05-tinh-nang/03-kho-hoc-lieu-va-duyet-tai-lieu.md": {
-    "mtime": 1795407525.2169719,
-    "seen": 1795418804.565412,
+    "mtime": 1795697360.335881,
+    "seen": 1795792274.740876,
     "ast_hash": "ce0904cc4ed70b8dac3e450a62538338",
     "semantic_hash": ""
   },
   "docs/05-tinh-nang/04-tim-kiem-va-tra-cuu.md": {
-    "mtime": 1795407525.2170837,
-    "seen": 1795418804.5654132,
-    "ast_hash": "806b839966786c299cc0e0717b357533",
+    "mtime": 1795750333.3908823,
+    "seen": 1795792274.7408772,
+    "ast_hash": "082ad5605c829cc79e9834ecdfc1bdd4",
     "semantic_hash": ""
   },
   "docs/05-tinh-nang/05-xem-truoc-va-xu-ly-noi-dung.md": {
-    "mtime": 1795407525.217232,
-    "seen": 1795418804.565414,
-    "ast_hash": "23ed109c13e877a4687efaca95e4d7bf",
+    "mtime": 1795697964.3499444,
+    "seen": 1795792274.7408772,
+    "ast_hash": "c1ba915679a47c256d7291bab3a7d6e2",
     "semantic_hash": ""
   },
   "docs/05-tinh-nang/06-chia-se-va-lien-ket-tai-lieu.md": {
-    "mtime": 1795407525.2173474,
-    "seen": 1795418804.565415,
+    "mtime": 1795697360.3363492,
+    "seen": 1795792274.740878,
     "ast_hash": "f7dfdfba55c604c0842d2051509ef2e2",
     "semantic_hash": ""
   },
   "docs/05-tinh-nang/07-nhat-ky-hoat-dong-va-thong-ke.md": {
-    "mtime": 1795407525.2174346,
-    "seen": 1795418804.5654159,
-    "ast_hash": "ca9e63dc1d5322ab63645e226b1963cc",
+    "mtime": 1795697964.2643058,
+    "seen": 1795792274.740879,
+    "ast_hash": "6915f44fbfc8334a7f3bd23a966981ab",
     "semantic_hash": ""
   },
   "docs/05-tinh-nang/README.md": {
-    "mtime": 1795429522.9908266,
-    "seen": 1795430680.523191,
-    "ast_hash": "da80c2b30ef732c806adcd6c5e6cdff9",
+    "mtime": 1795697989.848558,
+    "seen": 1795792274.740882,
+    "ast_hash": "9816c24695dc92fcebb2e1b58c733202",
     "semantic_hash": ""
   },
   "docs/05-tinh-nang/template-tai-lieu-tinh-nang.md": {
-    "mtime": 1795407458.0344133,
-    "seen": 1795418804.565418,
+    "mtime": 1795697360.3367937,
+    "seen": 1795792274.7408829,
     "ast_hash": "fdb23a7ec0dfe57b043c49fe3c3cd959",
     "semantic_hash": ""
   },
   "docs/06-kiem-thu-va-han-che/README.md": {
-    "mtime": 1795407715.273491,
-    "seen": 1795418804.565419,
+    "mtime": 1795697360.3369448,
+    "seen": 1795792274.7408829,
     "ast_hash": "5571547eb6791de6d7bb87fca006e369",
     "semantic_hash": ""
   },
   "docs/06-kiem-thu-va-han-che/chien-luoc-va-ke-hoach-kiem-thu.md": {
-    "mtime": 1795407715.273642,
-    "seen": 1795418804.5654202,
+    "mtime": 1795697360.3370354,
+    "seen": 1795792274.740885,
     "ast_hash": "ab14ca220c3673fc052a51554a71d02f",
     "semantic_hash": ""
   },
   "docs/06-kiem-thu-va-han-che/hien-trang-va-gioi-han-he-thong.md": {
-    "mtime": 1795407715.274137,
-    "seen": 1795418804.565421,
+    "mtime": 1795697360.3371696,
+    "seen": 1795792274.740886,
     "ast_hash": "0d0b16ff2808dbc9403e8ed0c516b594",
     "semantic_hash": ""
   },
   "docs/06-kiem-thu-va-han-che/kich-ban-kiem-thu.md": {
-    "mtime": 1795407715.273862,
-    "seen": 1795418804.565422,
+    "mtime": 1795697360.3373017,
+    "seen": 1795792274.740887,
     "ast_hash": "98613b94ebe4738561baf627c8d8a676",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/bao-cao/ACTIVITY_TRACKING.md": {
-    "mtime": 1795409909.251306,
-    "seen": 1795418804.565423,
+    "mtime": 1795697360.3374984,
+    "seen": 1795792274.740887,
     "ast_hash": "1767bde317d26289d6297225c677c012",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/bao-cao/AUDIT_REPORT.md": {
-    "mtime": 1793954022.206152,
-    "seen": 1795418804.5654242,
+    "mtime": 1795697360.3376195,
+    "seen": 1795792274.740888,
     "ast_hash": "0543112e30cc64d2747e3ba96078702a",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/bao-cao/PROJECT_STATUS_REPORT.md": {
-    "mtime": 1795410015.5052485,
-    "seen": 1795418804.565425,
+    "mtime": 1795697360.3377678,
+    "seen": 1795792274.740889,
     "ast_hash": "5d038fc7ee8b2ae8e05d30b8aa244711",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/bao-cao/report/10-05-2026-Nguyen.md": {
-    "mtime": 1791206573.0871282,
-    "seen": 1795418804.5654259,
+    "mtime": 1795697360.3379505,
+    "seen": 1795792274.7408981,
     "ast_hash": "11723f492bc4a3ee87a357b928f3868a",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/deployment-cu/BUG_FIX_REPORT.md": {
-    "mtime": 1795409945.4017773,
-    "seen": 1795418804.5654268,
+    "mtime": 1795697360.3381205,
+    "seen": 1795792274.740899,
     "ast_hash": "aab525f3cdc6b01bc914470c35e6bd49",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/deployment-cu/DEPLOYMENT_GUIDE.md": {
-    "mtime": 1795440092.1228056,
-    "seen": 1795440200.0116181,
+    "mtime": 1795697360.3382678,
+    "seen": 1795792274.7409,
     "ast_hash": "c72a01d0fd71e9078489f4f67e298bfa",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/deployment-cu/ENVIRONMENT_CONFIGURATION.md": {
-    "mtime": 1795409945.4028885,
-    "seen": 1795418804.565428,
+    "mtime": 1795697360.338406,
+    "seen": 1795792274.7409012,
     "ast_hash": "e2d28c032a54fa62c47804faee1b0ef3",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/deployment-cu/ENV_VARIABLES.md": {
-    "mtime": 1795409945.4013913,
-    "seen": 1795418804.565429,
-    "ast_hash": "171d5ac265148417e1934091e86b7791",
+    "mtime": 1795697360.338706,
+    "seen": 1795792274.740902,
+    "ast_hash": "c3798367f9a519e1aa8b4f9e06b5b6dc",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/deployment-cu/README.md": {
-    "mtime": 1795409945.4033194,
-    "seen": 1795418804.56543,
+    "mtime": 1795697360.3387864,
+    "seen": 1795792274.740902,
     "ast_hash": "7c66d734884ec8b957a0966d1fc3f2d0",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/deployment-cu/RELEASE_AND_ROLLBACK.md": {
-    "mtime": 1795409945.4039237,
-    "seen": 1795418804.565431,
+    "mtime": 1795697360.3389242,
+    "seen": 1795792274.740903,
     "ast_hash": "52eb4339bc1bf21d80051ebb5da0cd75",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/deployment-cu/STORAGE_R2.md": {
-    "mtime": 1795409945.4026406,
-    "seen": 1795418804.565432,
-    "ast_hash": "2c78d326e041e6d5583eaf63cf7524e9",
+    "mtime": 1795697360.339211,
+    "seen": 1795792274.7409039,
+    "ast_hash": "80aca6490a0df74d60d142035339b40b",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/deployment-cu/TROUBLESHOOTING.md": {
-    "mtime": 1795409945.4022205,
-    "seen": 1795418804.565433,
+    "mtime": 1795697360.3393474,
+    "seen": 1795792274.740905,
     "ast_hash": "ddb6b3b14fb59e9b24c6c67602994c2f",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/ke-hoach/CSDL/DB_AUDIT_REMEDIATION.md": {
-    "mtime": 1795440177.1845663,
-    "seen": 1795440200.0117671,
-    "ast_hash": "81734186832471d30a74639bb33cd511",
+    "mtime": 1795697360.340077,
+    "seen": 1795792274.740909,
+    "ast_hash": "1ae4cb2e0c1d3c1bd62fc811856e338c",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/ke-hoach/CSDL/DB_SCHEMA_MAP.md": {
-    "mtime": 1795403253.0852597,
-    "seen": 1795418804.565435,
+    "mtime": 1795697360.3402445,
+    "seen": 1795792274.740909,
     "ast_hash": "42480ce1bc2da6050d39f06254b4b2e8",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/phan-ra-cong-viec/BoSung-PhanRaChucNang.md": {
-    "mtime": 1791170670.4394019,
-    "seen": 1795418804.565436,
+    "mtime": 1795697360.3406792,
+    "seen": 1795792274.740911,
     "ast_hash": "8c299ba29ccc9c20235b482ffb9cbdcc",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/phan-ra-cong-viec/PhanRaChucNang.md": {
-    "mtime": 1795409909.2522726,
-    "seen": 1795418804.565436,
+    "mtime": 1795697360.3407907,
+    "seen": 1795792274.7409122,
     "ast_hash": "4800c9f9bb8ccdd4b430aa987c030921",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-du-an-cu/DOCUMENTATION_GUIDE.md": {
-    "mtime": 1795409909.2527769,
-    "seen": 1795418804.5654368,
+    "mtime": 1795697360.3412986,
+    "seen": 1795792274.740913,
     "ast_hash": "ea69b6acc97da1eb37c832923b8bbd36",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-du-an-cu/MoTaDuAn.md": {
-    "mtime": 1793969728.198972,
-    "seen": 1795418804.565438,
+    "mtime": 1795697360.3414283,
+    "seen": 1795792274.740913,
     "ast_hash": "885435e17fee86d8ad837743628c5c65",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-du-an-cu/backlog.md": {
-    "mtime": 1791170670.4415493,
-    "seen": 1795418804.565439,
+    "mtime": 1795697360.3415313,
+    "seen": 1795792274.7409139,
     "ast_hash": "97f2052ec5364a6f7f953168937736e2",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-du-an-cu/mau-slide-thuyet-trinh.md": {
-    "mtime": 1795410044.0241804,
-    "seen": 1795418804.56544,
+    "mtime": 1795697360.3416424,
+    "seen": 1795792274.740915,
     "ast_hash": "beb7c2d95cc4e99c8a786bfef51a59ee",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-du-an-cu/roadmap.md": {
-    "mtime": 1791170670.4427302,
-    "seen": 1795418804.5654411,
+    "mtime": 1795697360.3417947,
+    "seen": 1795792274.740916,
     "ast_hash": "211002db6d6d8831ceacc00938c05594",
     "semantic_hash": ""
   },
   "docs/03-kien-truc/images/foundation-dataflow.visual-check.1440x900.light.png": {
-    "mtime": 1791170670.60494,
-    "seen": 1795418804.5662541,
+    "mtime": 1795697360.3311524,
+    "seen": 1795792274.74161,
     "ast_hash": "478513cfc6c7d329505bf8cc71b25e5c",
     "semantic_hash": ""
   },
   "docs/03-kien-truc/images/foundation-system-architecture.visual-check.1440x900.dark.png": {
-    "mtime": 1794909328.0600123,
-    "seen": 1795418804.566255,
+    "mtime": 1795697360.3316526,
+    "seen": 1795792274.741612,
     "ast_hash": "efe218552f5b28929bef9a432f89f539",
     "semantic_hash": ""
   },
   "docs/03-kien-truc/images/foundation-system-architecture.visual-check.1440x900.light.png": {
-    "mtime": 1791170670.5979173,
-    "seen": 1795418804.566256,
+    "mtime": 1795697360.332177,
+    "seen": 1795792274.741612,
     "ast_hash": "2b1645f91ac47ea797a0b70ccf0a4a8b",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/cai-dat-1.png": {
-    "mtime": 1791170670.4446254,
-    "seen": 1795418804.566257,
+    "mtime": 1795697360.3428566,
+    "seen": 1795792274.7416131,
     "ast_hash": "54a28c292128587f2d22851300a5d38a",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/cai-dat-2.png": {
-    "mtime": 1791170670.4463828,
-    "seen": 1795418804.566259,
+    "mtime": 1795697360.3440514,
+    "seen": 1795792274.741614,
     "ast_hash": "9ee03d632687fd6ee8eedfb05aeb8dd8",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/cai-dat-3.png": {
-    "mtime": 1791170670.448515,
-    "seen": 1795418804.566259,
+    "mtime": 1795697360.34426,
+    "seen": 1795792274.741615,
     "ast_hash": "b517d07a8a746271c86336b11498d8ac",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/giao-dien-dang-nhap.png": {
-    "mtime": 1791170670.4544983,
-    "seen": 1795418804.566261,
+    "mtime": 1795697360.348016,
+    "seen": 1795792274.741616,
     "ast_hash": "611492012020fb05237e5a96c03d1306",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-DOCUMENT-1.png": {
-    "mtime": 1791170670.4585493,
-    "seen": 1795418804.566262,
+    "mtime": 1795697360.349795,
+    "seen": 1795792274.741616,
     "ast_hash": "275a08b089375fc88d8f4e8a0f5d11a1",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-DOCUMENT-10.png": {
-    "mtime": 1791170670.460765,
-    "seen": 1795418804.566262,
+    "mtime": 1795697360.35113,
+    "seen": 1795792274.741617,
     "ast_hash": "c70cb33e604fa314d36688bb530fc743",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-DOCUMENT-11.png": {
-    "mtime": 1791170670.462255,
-    "seen": 1795418804.5662642,
+    "mtime": 1795697360.3520436,
+    "seen": 1795792274.741618,
     "ast_hash": "5149bdbe68506406a4c566446db7de5b",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-DOCUMENT-12.png": {
-    "mtime": 1791170670.464705,
-    "seen": 1795418804.566266,
+    "mtime": 1795697360.3535628,
+    "seen": 1795792274.7416189,
     "ast_hash": "fc240533520f03c8cd27497ecbdd8a00",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-DOCUMENT-13-thung-rac.png": {
-    "mtime": 1791170670.4663777,
-    "seen": 1795418804.5662668,
+    "mtime": 1795697360.3543124,
+    "seen": 1795792274.741623,
     "ast_hash": "9269ccc33c6ad24c4119a946dc7d3229",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-DOCUMENT-2.png": {
-    "mtime": 1791170670.469583,
-    "seen": 1795418804.566268,
+    "mtime": 1795697360.356683,
+    "seen": 1795792274.741623,
     "ast_hash": "e006959e7626e716fdeec550921a897e",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-DOCUMENT-3.png": {
-    "mtime": 1791170670.4712114,
-    "seen": 1795418804.566268,
+    "mtime": 1795697360.3575063,
+    "seen": 1795792274.741624,
     "ast_hash": "8061335a97abdb9fcf4cff4d26e4cfc8",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-DOCUMENT-4.png": {
-    "mtime": 1791170670.474213,
-    "seen": 1795418804.566269,
+    "mtime": 1795697360.358995,
+    "seen": 1795792274.741625,
     "ast_hash": "76a65029440ac7766aaabf6003ba833f",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-DOCUMENT-5.png": {
-    "mtime": 1791170670.4765744,
-    "seen": 1795418804.5662699,
+    "mtime": 1795697360.360524,
+    "seen": 1795792274.741626,
     "ast_hash": "fe0aa02ebc22801aa4ec098a1ee2ffc0",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-DOCUMENT-6.png": {
-    "mtime": 1791170670.478804,
-    "seen": 1795418804.566272,
+    "mtime": 1795697360.362015,
+    "seen": 1795792274.741627,
     "ast_hash": "60fd315444e5640556ccd8ec12b97e15",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-DOCUMENT-7.png": {
-    "mtime": 1791170670.4812026,
-    "seen": 1795418804.566273,
+    "mtime": 1795697360.3634765,
+    "seen": 1795792274.741627,
     "ast_hash": "655b408ecf05aa8ff96c340ab8c219fe",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-DOCUMENT-8.png": {
-    "mtime": 1791170670.4836295,
-    "seen": 1795418804.566273,
+    "mtime": 1795697360.3649795,
+    "seen": 1795792274.741628,
     "ast_hash": "2dc2e9ebbf9f6f323bea220ceaf5b185",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-DOCUMENT-9.png": {
-    "mtime": 1791170670.4861522,
-    "seen": 1795418804.5662742,
+    "mtime": 1795697360.366465,
+    "seen": 1795792274.741629,
     "ast_hash": "6a2d51911c98b06ba8f9008946224329",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-DOCUMENT-tim-kiem-1.png": {
-    "mtime": 1791170670.4884214,
-    "seen": 1795418804.5662751,
+    "mtime": 1795697360.3671494,
+    "seen": 1795792274.7416298,
     "ast_hash": "eb0633fdf6b08424a20031c6812e40a3",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-DOCUMENT-tim-kiem-2.png": {
-    "mtime": 1791170670.4910069,
-    "seen": 1795418804.566276,
+    "mtime": 1795697360.3685079,
+    "seen": 1795792274.741631,
     "ast_hash": "0f55964aa8914894910a3850f1031643",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-DOCUMENT-tim-kiem-3.png": {
-    "mtime": 1791170670.4939132,
-    "seen": 1795418804.566277,
+    "mtime": 1795697360.3698525,
+    "seen": 1795792274.741631,
     "ast_hash": "7f7970db5bfc8d45e110e92b5a69467f",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-DOCUMENT-tim-kiem-4.png": {
-    "mtime": 1791170670.4961426,
-    "seen": 1795418804.566279,
+    "mtime": 1795697360.3710897,
+    "seen": 1795792274.741632,
     "ast_hash": "98097fc23c2fb6d542a9b4f107ef629c",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-DOCUMENT-tim-kiem-5.png": {
-    "mtime": 1791170670.4996805,
-    "seen": 1795418804.5662808,
+    "mtime": 1795697360.3725545,
+    "seen": 1795792274.741633,
     "ast_hash": "81a45a26b7cd4b7716d4c5d3a965eb66",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-DOCUMENT-tim-kiem-6.png": {
-    "mtime": 1791170670.5008736,
-    "seen": 1795418804.566282,
+    "mtime": 1795697360.372937,
+    "seen": 1795792274.7416341,
     "ast_hash": "c6cb5c60d549c6036d11d5b60af03068",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-FOLDER-1.png": {
-    "mtime": 1791170670.503387,
-    "seen": 1795418804.566284,
+    "mtime": 1795697360.374284,
+    "seen": 1795792274.741635,
     "ast_hash": "c902fb9020a42fdde285bc3db74aaa5a",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-FOLDER-2.png": {
-    "mtime": 1791170670.5064025,
-    "seen": 1795418804.566286,
+    "mtime": 1795697360.3758152,
+    "seen": 1795792274.741636,
     "ast_hash": "1a30358a1fc6c005cdd277b24c01cd73",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-FOLDER-3.png": {
-    "mtime": 1791170670.5078123,
-    "seen": 1795418804.566287,
+    "mtime": 1795697360.3763409,
+    "seen": 1795792274.741636,
     "ast_hash": "e367f406ec932cf9acbf2998c8b52f21",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-FOLDER-4.png": {
-    "mtime": 1791170670.5113447,
-    "seen": 1795418804.5662878,
+    "mtime": 1795697360.3779192,
+    "seen": 1795792274.7416372,
     "ast_hash": "053f903c1dd4e98f5e2bd06ba153ecdf",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-LOC-1.png": {
-    "mtime": 1791170670.5134687,
-    "seen": 1795418804.566289,
+    "mtime": 1795697360.379201,
+    "seen": 1795792274.741638,
     "ast_hash": "4e8bc1f02a12493d0a05f1715ac02749",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-LOC-2.png": {
-    "mtime": 1791170670.5147877,
-    "seen": 1795418804.56629,
+    "mtime": 1795697360.3797917,
+    "seen": 1795792274.741639,
     "ast_hash": "dcf58e0bb4aaec76fd4a7ac83613561f",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-LOC-3.png": {
-    "mtime": 1791170670.5169675,
-    "seen": 1795418804.5662909,
+    "mtime": 1795697360.3810995,
+    "seen": 1795792274.7416399,
     "ast_hash": "c1c03ee4102c901853b873e0a8f9f725",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-LOC-4.png": {
-    "mtime": 1791170670.5187848,
-    "seen": 1795418804.566292,
+    "mtime": 1795697360.382175,
+    "seen": 1795792274.741641,
     "ast_hash": "992d63772366eacdb4004768981bc8e4",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-LOC-5.png": {
-    "mtime": 1791170670.5213451,
-    "seen": 1795418804.566293,
+    "mtime": 1795697360.382664,
+    "seen": 1795792274.741641,
     "ast_hash": "3f0033cd8cb922757a350bb13e6efdcf",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-LOC-6.png": {
-    "mtime": 1791170670.5227723,
-    "seen": 1795418804.5662951,
+    "mtime": 1795697360.3834724,
+    "seen": 1795792274.741642,
     "ast_hash": "b1e60226f908674a50e375979813c44d",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-LOC-7.png": {
-    "mtime": 1791170670.524693,
-    "seen": 1795418804.566296,
+    "mtime": 1795697360.3845022,
+    "seen": 1795792274.741643,
     "ast_hash": "b8a1e7dedc93489154c42403f19d6a2e",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-LOC-8.png": {
-    "mtime": 1791170670.5259252,
-    "seen": 1795418804.566297,
+    "mtime": 1795697360.385078,
+    "seen": 1795792274.7416441,
     "ast_hash": "0f99034ffc7f29ab73463b36c1ca440f",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-TIMKIEM-1.png": {
-    "mtime": 1791170670.5271833,
-    "seen": 1795418804.566298,
+    "mtime": 1795697360.385541,
+    "seen": 1795792274.741645,
     "ast_hash": "e99a2be51592d81b19854badedeb8401",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-TIMKIEM-2.png": {
-    "mtime": 1791170670.5282629,
-    "seen": 1795418804.566299,
+    "mtime": 1795697360.3860328,
+    "seen": 1795792274.741645,
     "ast_hash": "0a1240a7e73e66a7461c6ff9a350f47b",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-UPLOAD-1.png": {
-    "mtime": 1791170670.530737,
-    "seen": 1795418804.5663,
+    "mtime": 1795697360.3875644,
+    "seen": 1795792274.741646,
     "ast_hash": "8dc20d4e8d715a3acd855ab891224ca3",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-UPLOAD-2.png": {
-    "mtime": 1791170670.5341313,
-    "seen": 1795418804.566302,
+    "mtime": 1795697360.3890712,
+    "seen": 1795792274.741647,
     "ast_hash": "2788ea1d255f0987fb966592bf052f31",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-UPLOAD-3.png": {
-    "mtime": 1791170670.5380218,
-    "seen": 1795418804.566303,
+    "mtime": 1795697360.3905647,
+    "seen": 1795792274.741648,
     "ast_hash": "67a4f5d59f9b9ae5b8d29822a4279d13",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan-UPLOAD-4.png": {
-    "mtime": 1791170670.5407283,
-    "seen": 1795418804.566304,
+    "mtime": 1795697360.3920317,
+    "seen": 1795792274.741648,
     "ast_hash": "53a256b3ad21062938d43575fba75f7f",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-ca-nhan.png": {
-    "mtime": 1791170670.5434735,
-    "seen": 1795418804.566305,
+    "mtime": 1795697360.3933356,
+    "seen": 1795792274.741649,
     "ast_hash": "778dc5ac3995623d627c599086b2ee01",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-1.png": {
-    "mtime": 1791170670.5446894,
-    "seen": 1795418804.566306,
+    "mtime": 1795697360.3940296,
+    "seen": 1795792274.7416499,
     "ast_hash": "5d0d3c85673d816f574c46ee8f63042e",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-10.png": {
-    "mtime": 1791170670.5462744,
-    "seen": 1795418804.566307,
+    "mtime": 1795697360.3945787,
+    "seen": 1795792274.741651,
     "ast_hash": "d5eaa1a66457ec68e456d1eba97f543e",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-11.png": {
-    "mtime": 1791170670.547659,
-    "seen": 1795418804.566308,
+    "mtime": 1795697360.3952103,
+    "seen": 1795792274.741652,
     "ast_hash": "6f3037e5f0927e1909ffa38ed9469a90",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-12.png": {
-    "mtime": 1791170670.5494838,
-    "seen": 1795418804.5663092,
+    "mtime": 1795697360.3960254,
+    "seen": 1795792274.741652,
     "ast_hash": "44aec3c503e1b4e208eea3a678fc755d",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-13.png": {
-    "mtime": 1791170670.5511107,
-    "seen": 1795418804.5663092,
+    "mtime": 1795697360.3971338,
+    "seen": 1795792274.741653,
     "ast_hash": "f7c9a23549fc9466f0e560c4c62f3bea",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-14.png": {
-    "mtime": 1791170670.5540745,
-    "seen": 1795418804.56631,
+    "mtime": 1795697360.3973663,
+    "seen": 1795792274.741654,
     "ast_hash": "3d875eda4262a04017aa22b48538ef86",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-15.png": {
-    "mtime": 1791170670.556241,
-    "seen": 1795418804.566311,
+    "mtime": 1795697360.398728,
+    "seen": 1795792274.741655,
     "ast_hash": "87504a58149624fa1ce9202f6f93363d",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-16.png": {
-    "mtime": 1791170670.5577662,
-    "seen": 1795418804.5663118,
+    "mtime": 1795697360.3996902,
+    "seen": 1795792274.741656,
     "ast_hash": "9b176cf26d3bd80e251ce919001bc82f",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-17.png": {
-    "mtime": 1791170670.559562,
-    "seen": 1795418804.5663118,
+    "mtime": 1795697360.4008281,
+    "seen": 1795792274.741656,
     "ast_hash": "1a703bb9070324cf7c10f96aceaab1e8",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-18.png": {
-    "mtime": 1791170670.561287,
-    "seen": 1795418804.566313,
+    "mtime": 1795697360.4010546,
+    "seen": 1795792274.741657,
     "ast_hash": "404564ce132306d95b9bedce1e145161",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-19.png": {
-    "mtime": 1791170670.56277,
-    "seen": 1795418804.566315,
+    "mtime": 1795697360.4020965,
+    "seen": 1795792274.7416582,
     "ast_hash": "15580d35a26b2cdadfe3c39b6c5f405d",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-2.png": {
-    "mtime": 1791170670.5643613,
-    "seen": 1795418804.566317,
+    "mtime": 1795697360.4028432,
+    "seen": 1795792274.741659,
     "ast_hash": "3195956204f8bb73526730b857893ae4",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-20.png": {
-    "mtime": 1791170670.5671463,
-    "seen": 1795418804.566318,
+    "mtime": 1795697360.4035711,
+    "seen": 1795792274.741659,
     "ast_hash": "fc930cf1855df270f649bf8b57d85c01",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-21.png": {
-    "mtime": 1791170670.5690525,
-    "seen": 1795418804.566319,
+    "mtime": 1795697360.4044323,
+    "seen": 1795792274.7416599,
     "ast_hash": "b232914fa71cfb8d2234e081930d30f7",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-22.png": {
-    "mtime": 1791170670.5705965,
-    "seen": 1795418804.5663202,
+    "mtime": 1795697360.4052923,
+    "seen": 1795792274.7416608,
     "ast_hash": "bd281fb02e923f78d6b66a684b2f1199",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-23.png": {
-    "mtime": 1791170670.572168,
-    "seen": 1795418804.5663218,
+    "mtime": 1795697360.4061527,
+    "seen": 1795792274.741662,
     "ast_hash": "5cd192eaaf9c863d219b0f366ab98bfa",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-24.png": {
-    "mtime": 1791170670.5737774,
-    "seen": 1795418804.566323,
+    "mtime": 1795697360.4069052,
+    "seen": 1795792274.741662,
     "ast_hash": "e90bbb14ec660945c92edfd97c504717",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-3.png": {
-    "mtime": 1791170670.5752368,
-    "seen": 1795418804.566324,
+    "mtime": 1795697360.4076066,
+    "seen": 1795792274.741663,
     "ast_hash": "6afd78aae1f0b1298dbad24273731591",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-4.png": {
-    "mtime": 1791170670.5760472,
-    "seen": 1795418804.566325,
+    "mtime": 1795697360.4080977,
+    "seen": 1795792274.741664,
     "ast_hash": "35d9bf03f12221a2e4795598a92d404f",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-5.png": {
-    "mtime": 1791170670.5769434,
-    "seen": 1795418804.566327,
+    "mtime": 1795697360.4086044,
+    "seen": 1795792274.7416651,
     "ast_hash": "db552fea8fd64859c53aa67dce06114e",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-6.png": {
-    "mtime": 1791170670.5798132,
-    "seen": 1795418804.566328,
+    "mtime": 1795697360.409961,
+    "seen": 1795792274.741666,
     "ast_hash": "d168d0d5d74addcca431227484485c68",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-7.png": {
-    "mtime": 1791170670.582286,
-    "seen": 1795418804.566329,
+    "mtime": 1795697360.4112833,
+    "seen": 1795792274.741667,
     "ast_hash": "a54b088909268cded867641c14d25524",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-8.png": {
-    "mtime": 1791170670.5854683,
-    "seen": 1795418804.5663302,
+    "mtime": 1795697360.4126518,
+    "seen": 1795792274.741667,
     "ast_hash": "9a8935218c8c17b1bb772fc0a0515a3e",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/kho-luu-tru-nhom-9.png": {
-    "mtime": 1791170670.5880704,
-    "seen": 1795418804.566331,
+    "mtime": 1795697360.4139652,
+    "seen": 1795792274.741668,
     "ast_hash": "7ff1f94f14740467fe63537679aedca6",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/tai-lieu-ky-thuat-cu/references/image/images-program/tai-lieu-test.png": {
-    "mtime": 1791170670.5904677,
-    "seen": 1795418804.5663319,
+    "mtime": 1795697360.4158237,
+    "seen": 1795792274.7416692,
     "ast_hash": "509e5ca08323412dfeb66c91dcfccd7a",
     "semantic_hash": ""
   },
   "alembic/versions/e4f5a6b7c8d9_add_workspace_members_primary_key.py": {
-    "mtime": 1795427752.2931547,
-    "seen": 1795427804.110163,
+    "mtime": 1795697360.3175476,
+    "seen": 1795792274.732712,
     "ast_hash": "7f412c196099cdbb3daa0553fd39d9db",
     "semantic_hash": ""
   },
   "alembic/versions/f5a6b7c8d9e0_drop_duplicate_fts_gin_index.py": {
-    "mtime": 1795427776.538575,
-    "seen": 1795427804.1101649,
+    "mtime": 1795697360.3177419,
+    "seen": 1795792274.732716,
     "ast_hash": "425032d7ec36179fa27128213372a73a",
     "semantic_hash": ""
   },
   "backend/tests/benchmark_accessed_within.py": {
-    "mtime": 1795426798.6502755,
-    "seen": 1795427804.1138802,
+    "mtime": 1795697360.3244095,
+    "seen": 1795792274.7346141,
     "ast_hash": "2bcfe932aa5d538fa825fb32aed7248c",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/minh-chung-tai-nguyen-su-dung/minh-chung-truy-van-log-thay-vi-cot-moi.md": {
-    "mtime": 1795427125.3402116,
-    "seen": 1795427804.125101,
+    "mtime": 1795697360.340409,
+    "seen": 1795792274.74091,
     "ast_hash": "205b12e2f497cb4e2ffb29cec62b0f46",
     "semantic_hash": ""
   },
   "alembic/versions/6a8f0b1c2d3e_add_download_logs_access_filter_index.py": {
-    "mtime": 1795429667.3168216,
-    "seen": 1795430680.510425,
+    "mtime": 1795697360.3153257,
+    "seen": 1795792274.732592,
     "ast_hash": "beac87316592881405e996fd43f5caa1",
     "semantic_hash": ""
   },
   "frontend/digital-library/src/utils/matchesLoadedFilters.ts": {
-    "mtime": 1795428879.6318765,
-    "seen": 1795429110.690233,
+    "mtime": 1795697360.4221227,
+    "seen": 1795792274.740413,
     "ast_hash": "f21a7ae415b8afd3979876885bf58317",
     "semantic_hash": ""
   },
   "alembic/versions/b7c8d9e0f1a2_fix_fts_unaccent_trigger_and_backfill.py": {
-    "mtime": 1795430609.1915586,
-    "seen": 1795430680.510487,
-    "ast_hash": "1de3c5c5bfa4a58020c87265f8823903",
+    "mtime": 1795697360.3166728,
+    "seen": 1795792274.732631,
+    "ast_hash": "556796218a308b6330c303711819db8b",
     "semantic_hash": ""
   },
   "docs/05-tinh-nang/08-toi-uu-loc-tai-lieu-va-loading.md": {
-    "mtime": 1795429672.3171287,
-    "seen": 1795430680.523189,
-    "ast_hash": "08ee579be21a8334367b194592c50e89",
+    "mtime": 1795697964.4435089,
+    "seen": 1795792274.7408798,
+    "ast_hash": "ec6cd75021778111a58a35d38de07c58",
     "semantic_hash": ""
   },
   "alembic/versions/c8d9e0f1a2b3_backfill_missing_document_stats.py": {
-    "mtime": 1795433154.603665,
-    "seen": 1795433225.374448,
+    "mtime": 1795697360.316811,
+    "seen": 1795792274.732658,
     "ast_hash": "edd6711780861b8b8f5d91d05661eaa9",
     "semantic_hash": ""
   },
   "alembic/versions/d9e0f1a2b3c4_map_legacy_tag_and_clear_workspace.py": {
-    "mtime": 1795437713.0877023,
-    "seen": 1795438286.2396932,
+    "mtime": 1795697360.3172784,
+    "seen": 1795792274.732686,
     "ast_hash": "d1d60580b19101df4d93afb431a74313",
     "semantic_hash": ""
   },
   "backend/tests/test_library_download_action_filter.py": {
-    "mtime": 1795441756.9773123,
-    "seen": 1795442025.5338728,
+    "mtime": 1795697360.3259943,
+    "seen": 1795792274.734719,
     "ast_hash": "36207622e4a7a0a0f7ff72e79a058f0b",
     "semantic_hash": ""
   },
   "alembic/versions/e0f1a2b3c4d5_batch2_integrity_normalization.py": {
-    "mtime": 1795438957.842869,
-    "seen": 1795439371.313382,
+    "mtime": 1795697360.3174574,
+    "seen": 1795792274.7327108,
     "ast_hash": "14cb3834dba87e221a39614b9af0dd92",
     "semantic_hash": ""
   },
   "backend/tests/test_batch2_integrity_constraints.py": {
-    "mtime": 1795439176.0561516,
-    "seen": 1795439371.316088,
+    "mtime": 1795697360.3251524,
+    "seen": 1795792274.7346492,
     "ast_hash": "d7ae73c1346fbc54efc91c0ec043dd41",
     "semantic_hash": ""
   },
   "backend/entrypoint.sh": {
-    "mtime": 1795440102.7654746,
-    "seen": 1795440200.002509,
+    "mtime": 1795697360.3238382,
+    "seen": 1795792274.734613,
     "ast_hash": "d06ea3463b4601de4cb8b8e87ce2ef58",
     "semantic_hash": ""
   },
   "backend/tests/test_batch3_deployment_and_legacy_tracing.py": {
-    "mtime": 1795572449.370287,
-    "seen": 1795572883.680817,
-    "ast_hash": "e410cbbf0b287c96a4de8f82e17d6665",
+    "mtime": 1795747175.0652232,
+    "seen": 1795792274.7346492,
+    "ast_hash": "0daecfed0725a9af96f852594a036a35",
     "semantic_hash": ""
   },
   "alembic/versions/a2b3c4d5e6f7_drop_obsolete_processing_jobs_and_trash_batches.py": {
-    "mtime": 1795493242.6612947,
-    "seen": 1795494026.881382,
-    "ast_hash": "fbebc6e3518e8fba702091f90d38e08e",
+    "mtime": 1795697360.3161302,
+    "seen": 1795792274.732627,
+    "ast_hash": "0acf44506e759a22bfeda489a216e3a7",
     "semantic_hash": ""
   },
   "alembic/versions/f1a2b3c4d5e6_normalize_workspace_member_permission_levels.py": {
-    "mtime": 1795441344.806956,
-    "seen": 1795442025.531193,
+    "mtime": 1795697360.317647,
+    "seen": 1795792274.732714,
     "ast_hash": "c73f23aba525ac674fe72a1e0cd6a07b",
     "semantic_hash": ""
   },
   "backend/tests/test_permission_normalization.py": {
-    "mtime": 1795441911.930464,
-    "seen": 1795442025.533896,
+    "mtime": 1795697360.326601,
+    "seen": 1795792274.734742,
     "ast_hash": "cd010d1a0db09d916c7724cb29184c0c",
     "semantic_hash": ""
   },
   "docs/04-co-so-du-lieu/BAO_CAO_RA_SOAT_VA_TOI_UU_CSDL.md": {
-    "mtime": 1795572834.2804399,
-    "seen": 1795572883.688736,
-    "ast_hash": "800d247edb39048381e9e1a44d6c24cc",
+    "mtime": 1795697360.3339863,
+    "seen": 1795792274.740868,
+    "ast_hash": "b5e3a3581addfdf0bd9093bc20efe786",
     "semantic_hash": ""
   },
   "docs/04-co-so-du-lieu/so-do-erd.html": {
-    "mtime": 1795487686.020491,
-    "seen": 1795489883.5652921,
+    "mtime": 1795697360.3352451,
+    "seen": 1795792274.740872,
     "ast_hash": "3220ab460ac1207936fe3f867adea792",
     "semantic_hash": ""
   },
   "docs/04-co-so-du-lieu/BAO_CAO_KET_QUA_THUC_THI_MUC_4.md": {
-    "mtime": 1795572857.0488,
-    "seen": 1795572883.688735,
-    "ast_hash": "5d9c13583957f1d296720b37ad1591f5",
+    "mtime": 1795697360.3334715,
+    "seen": 1795792274.740866,
+    "ast_hash": "6f73a95a87b7726524ed7aa3d003345b",
     "semantic_hash": ""
   },
   "docs/99-luu-tru/ke-hoach/AI-Vector/ke-hoach-trien-khai-AI.md": {
-    "mtime": 1795490926.975488,
-    "seen": 1795494026.895068,
-    "ast_hash": "ff23914e904c991dd1658dce7c9899b9",
+    "mtime": 1795697360.3397815,
+    "seen": 1795792274.740907,
+    "ast_hash": "a5c452ff9f3b8314c6c995ce6e25e15c",
     "semantic_hash": ""
   },
   "alembic/versions/b3c4d5e6f7a8_sync_schema_shares_bundle_and_community_stats.py": {
-    "mtime": 1795572292.179401,
-    "seen": 1795572883.677721,
-    "ast_hash": "111224b8b3f41aa5f0ed140532363f7e",
+    "mtime": 1795697360.3163378,
+    "seen": 1795792274.732629,
+    "ast_hash": "e309d6be9a19b6220f7fd631ce264617",
     "semantic_hash": ""
   },
   "backend/tests/test_schema_sync_shares_and_community_stats.py": {
-    "mtime": 1795572523.7179291,
-    "seen": 1795572883.681026,
-    "ast_hash": "3784f199af17e8d3de19129183c028a3",
+    "mtime": 1795747175.1713963,
+    "seen": 1795792274.734743,
+    "ast_hash": "4e73e05360f20b394774378139ce6cef",
+    "semantic_hash": ""
+  },
+  "alembic/versions/c9d0e1f2a3b4_bridge_live_baseline_before_f844.py": {
+    "mtime": 1795697360.3171659,
+    "seen": 1795792274.7326589,
+    "ast_hash": "09957a445e44fa8f3106721bf1985cf5",
+    "semantic_hash": ""
+  },
+  "alembic/versions/ea41b38547bc_document_index.py": {
+    "mtime": 1795746022.8490682,
+    "seen": 1795792274.732713,
+    "ast_hash": "adadd2d445d94f77dc7b9b6e61cfab98",
+    "semantic_hash": ""
+  },
+  "alembic/versions/f2c3d4e5a6b7_add_pgvector_embeddings.py": {
+    "mtime": 1795746981.9210649,
+    "seen": 1795792274.732715,
+    "ast_hash": "ee4eebd1c9a500c742572a9fd40fe1be",
+    "semantic_hash": ""
+  },
+  "backend/app/routers/document_insights.py": {
+    "mtime": 1795744713.9190292,
+    "seen": 1795792274.73358,
+    "ast_hash": "b4c826d2f73fa95283c42d14123872db",
+    "semantic_hash": ""
+  },
+  "backend/app/services/chunking.py": {
+    "mtime": 1795745734.7514272,
+    "seen": 1795792274.734261,
+    "ast_hash": "0643ec45015e47412ed17cda8e72a4c8",
+    "semantic_hash": ""
+  },
+  "backend/app/services/embedding_service.py": {
+    "mtime": 1795747689.7558656,
+    "seen": 1795792274.7343109,
+    "ast_hash": "1202c4b90eaa47b2e750cbaf2fa80606",
+    "semantic_hash": ""
+  },
+  "backend/app/services/evidence_search.py": {
+    "mtime": 1795791398.872678,
+    "seen": 1795792274.734315,
+    "ast_hash": "0c8e26475700db6c887d713ff7fa2384",
+    "semantic_hash": ""
+  },
+  "backend/app/services/evidence_text.py": {
+    "mtime": 1795791381.822683,
+    "seen": 1795792274.734316,
+    "ast_hash": "099dbad7325a1beadda9489457a8b485",
+    "semantic_hash": ""
+  },
+  "backend/app/services/index_worker.py": {
+    "mtime": 1795769453.144706,
+    "seen": 1795792274.734367,
+    "ast_hash": "2d97dd2f256d00edc3d665b5c508e5d5",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/corpus.py": {
+    "mtime": 1795701273.4745302,
+    "seen": 1795792274.734616,
+    "ast_hash": "324436ec096e88b30b38f9620bfe3204",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/generate_corpus.py": {
+    "mtime": 1795701339.504295,
+    "seen": 1795792274.734616,
+    "ast_hash": "c63ce62c78103371926063d8b5cf7cd9",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/manifest.json": {
+    "mtime": 1795701354.0360935,
+    "seen": 1795792274.734617,
+    "ast_hash": "966370837b5a2241ee74f3dc3f21ec4b",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/questions.json": {
+    "mtime": 1795701354.0368278,
+    "seen": 1795792274.7346182,
+    "ast_hash": "b537c8888a2a261fa48a8258f373d6bd",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/reports/baseline.json": {
+    "mtime": 1795701983.2447417,
+    "seen": 1795792274.734619,
+    "ast_hash": "688544731f17d586239aee24ca3ec79d",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/reports/hybrid_benchmark.json": {
+    "mtime": 1795750227.7150187,
+    "seen": 1795792274.7346199,
+    "ast_hash": "6a7ed89ee68b005042587cb212516260",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/run_baseline.py": {
+    "mtime": 1795750031.4507706,
+    "seen": 1795792274.7346208,
+    "ast_hash": "3682b1a72097aa6a26b7cd6c0daaef2f",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/run_hybrid_benchmark.py": {
+    "mtime": 1795750149.3365676,
+    "seen": 1795792274.734622,
+    "ast_hash": "1f767661f709cb960f6c0c188d697c6b",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/test_hybrid_benchmark.py": {
+    "mtime": 1795748134.2298846,
+    "seen": 1795792274.734623,
+    "ast_hash": "e30a14a31f9ab77221513348b76f3642",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_document_indexing.py": {
+    "mtime": 1795769480.7336,
+    "seen": 1795792274.734693,
+    "ast_hash": "776e0a290bc6bdef90495fe9ca9eebdc",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_document_insights.py": {
+    "mtime": 1795769480.7584567,
+    "seen": 1795792274.734694,
+    "ast_hash": "b4687b4c6f86d70e4f6dd6f9692f5a58",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_document_preview_and_summary.py": {
+    "mtime": 1795791709.6087232,
+    "seen": 1795792274.734695,
+    "ast_hash": "4c4aaf8c0abbeb53cee03746d54207d3",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_embedding_service.py": {
+    "mtime": 1795747733.056775,
+    "seen": 1795792274.734717,
+    "ast_hash": "9a015d33011345d4d215514a7cedd0d9",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_hybrid_search.py": {
+    "mtime": 1795769537.639523,
+    "seen": 1795792274.7347178,
+    "ast_hash": "f317cb57e17cacfd81f1a65a57eae40f",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_migration_clean_chain.py": {
+    "mtime": 1795747175.0192409,
+    "seen": 1795792274.73472,
+    "ast_hash": "c1fb5c812f5ed26f35c0891460c0d9f1",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_search_unaccent_integration.py": {
+    "mtime": 1795697360.3270276,
+    "seen": 1795792274.734766,
+    "ast_hash": "469399514d0cd07b36912b3d67b572af",
+    "semantic_hash": ""
+  },
+  "frontend/digital-library/src/components/shared/ai/CitationCard.tsx": {
+    "mtime": 1795763179.9542308,
+    "seen": 1795792274.73548,
+    "ast_hash": "c5ae4674af53526011ec2131481e85b1",
+    "semantic_hash": ""
+  },
+  "frontend/digital-library/src/components/shared/ai/CitationMeta.tsx": {
+    "mtime": 1795702387.9998906,
+    "seen": 1795792274.735481,
+    "ast_hash": "8abdf3d3f5d7e5246951333a63fae83e",
+    "semantic_hash": ""
+  },
+  "frontend/digital-library/src/components/shared/ai/QuestionAnswerPanel.tsx": {
+    "mtime": 1795788762.0256884,
+    "seen": 1795792274.7354822,
+    "ast_hash": "b0cef1d1665f49736855f3f5585ab595",
+    "semantic_hash": ""
+  },
+  "frontend/digital-library/src/components/shared/documents/DocumentDetail/components/ChunkContextCard.tsx": {
+    "mtime": 1795702430.146863,
+    "seen": 1795792274.7356532,
+    "ast_hash": "9290367ed0ee7b9a7cc13bc15d15dcc9",
+    "semantic_hash": ""
+  },
+  "frontend/digital-library/src/components/shared/documents/DocumentDetail/hooks/useDocumentInsights.ts": {
+    "mtime": 1795788575.014565,
+    "seen": 1795792274.7357728,
+    "ast_hash": "87f76290334f8d96ab43efa727d5b10c",
+    "semantic_hash": ""
+  },
+  "frontend/digital-library/src/components/shared/documents/DocumentDetail/tabs/AiSummarySection.tsx": {
+    "mtime": 1795792001.0550337,
+    "seen": 1795792274.735806,
+    "ast_hash": "4c7d76100288176ac48bc9f7115d3dc1",
+    "semantic_hash": ""
+  },
+  "frontend/digital-library/src/components/shared/documents/DocumentDetail/tabs/TabInsights.tsx": {
+    "mtime": 1795788555.2672942,
+    "seen": 1795792274.7358432,
+    "ast_hash": "05f389ab0a8f8b0c1d8bc90e8c49547c",
+    "semantic_hash": ""
+  },
+  "frontend/digital-library/src/pages/search/components/SearchFieldFilter.tsx": {
+    "mtime": 1795788460.7483575,
+    "seen": 1795792274.739485,
+    "ast_hash": "b78e9bec7cec604601fcadbc1b2ea033",
+    "semantic_hash": ""
+  },
+  "frontend/digital-library/src/pages/search/components/SearchModeToggle.tsx": {
+    "mtime": 1795747737.8765206,
+    "seen": 1795792274.739486,
+    "ast_hash": "f50f015e819db5519ea88c74589d06d4",
+    "semantic_hash": ""
+  },
+  "frontend/digital-library/src/pages/search/components/SearchResultCard.tsx": {
+    "mtime": 1795788492.0575826,
+    "seen": 1795792274.739487,
+    "ast_hash": "b8248d5bb182458628fc37660f5abc49",
+    "semantic_hash": ""
+  },
+  "frontend/digital-library/src/pages/search/components/SearchResults.tsx": {
+    "mtime": 1795788935.4507852,
+    "seen": 1795792274.739488,
+    "ast_hash": "db1a6ef94daae523f5996f3ccd795dee",
+    "semantic_hash": ""
+  },
+  "frontend/digital-library/src/services/insightService.ts": {
+    "mtime": 1795788498.804939,
+    "seen": 1795792274.739701,
+    "ast_hash": "77c36dfebfcd4b48b47c23adac233e76",
+    "semantic_hash": ""
+  },
+  "frontend/digital-library/src/types/ai.ts": {
+    "mtime": 1795791764.6027715,
+    "seen": 1795792274.740011,
+    "ast_hash": "64e255191e96c7d1528f1cf8ac51420f",
+    "semantic_hash": ""
+  },
+  "frontend/digital-library/src/utils/citation.ts": {
+    "mtime": 1795747539.725077,
+    "seen": 1795792274.7402399,
+    "ast_hash": "8b0d81a74b472ee42b100463dc0fe107",
+    "semantic_hash": ""
+  },
+  "frontend/digital-library/src/utils/requestErrorLabel.ts": {
+    "mtime": 1795788427.2977834,
+    "seen": 1795792274.7404401,
+    "ast_hash": "a09053051e5c62863cdb4e0d9f851e06",
+    "semantic_hash": ""
+  },
+  "frontend/digital-library/src/utils/searchFields.ts": {
+    "mtime": 1795788421.6727228,
+    "seen": 1795792274.7404659,
+    "ast_hash": "0356e88dffe205111a02c6825b4ccd1a",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/README.md": {
+    "mtime": 1795750333.3607874,
+    "seen": 1795792274.7407758,
+    "ast_hash": "5976f91c9e9d8cfa1c18e5b32ff03c9b",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/reports/baseline.md": {
+    "mtime": 1795701983.2449768,
+    "seen": 1795792274.740777,
+    "ast_hash": "938a20251458580bd4215bdb9829d9b1",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/reports/hybrid_benchmark.md": {
+    "mtime": 1795750227.7158368,
+    "seen": 1795792274.740778,
+    "ast_hash": "477726c8ac36d83f90d153ee6dd51b11",
+    "semantic_hash": ""
+  },
+  "docs/03-kien-truc/quy-trinh-hoat-dong-he-thong.md": {
+    "mtime": 1795749767.8138354,
+    "seen": 1795792274.74086,
+    "ast_hash": "2819ac6fbd1549b7bdc9e2d826e1308d",
+    "semantic_hash": ""
+  },
+  "docs/05-tinh-nang/09-thung-rac-va-giai-tan-nhom.md": {
+    "mtime": 1795697989.820575,
+    "seen": 1795792274.740881,
+    "ast_hash": "71d37c270c0a6ce63a009d138c8fee7c",
+    "semantic_hash": ""
+  },
+  "docs/06-kiem-thu-va-han-che/ai-baseline.md": {
+    "mtime": 1795701992.0423265,
+    "seen": 1795792274.740884,
+    "ast_hash": "ca444c0c4726decf2978a0f3cfbf9588",
+    "semantic_hash": ""
+  },
+  "docs/99-luu-tru/bao-cao/report-codex/opencode-phase03-final-ui-review-result.md": {
+    "mtime": 1795788975.0015464,
+    "seen": 1795792274.74089,
+    "ast_hash": "787253a7196c1ed796f887c2e31f088f",
+    "semantic_hash": ""
+  },
+  "docs/99-luu-tru/bao-cao/report-codex/opencode-phase03-final-ui-review.md": {
+    "mtime": 1795788864.3431373,
+    "seen": 1795792274.740891,
+    "ast_hash": "4877818d089647a89ddd5eb79e4a85e4",
+    "semantic_hash": ""
+  },
+  "docs/99-luu-tru/bao-cao/report-codex/opencode-phase03-followup-result.md": {
+    "mtime": 1795788794.3523471,
+    "seen": 1795792274.740892,
+    "ast_hash": "4df11458f8f7c8448abc97fd01692d1b",
+    "semantic_hash": ""
+  },
+  "docs/99-luu-tru/bao-cao/report-codex/opencode-phase03-followup-task.md": {
+    "mtime": 1795769682.4613461,
+    "seen": 1795792274.740893,
+    "ast_hash": "85679bc18b58dfb715bb6684621c6466",
+    "semantic_hash": ""
+  },
+  "docs/99-luu-tru/bao-cao/report-codex/opencode-phase03-manual-feedback.md": {
+    "mtime": 1795769090.629171,
+    "seen": 1795792274.7408938,
+    "ast_hash": "25750704c3f33486733621839bce56fc",
+    "semantic_hash": ""
+  },
+  "docs/99-luu-tru/bao-cao/report-codex/phase-00-du-lieu-mau-va-duong-co-so.md": {
+    "mtime": 1795763505.520759,
+    "seen": 1795792274.7408938,
+    "ast_hash": "026ff6a6877ab4893020247850c35b0c",
+    "semantic_hash": ""
+  },
+  "docs/99-luu-tru/bao-cao/report-codex/phase-01-hop-nhat-noi-dung-va-lap-chi-muc-doan.md": {
+    "mtime": 1795763536.0874906,
+    "seen": 1795792274.740895,
+    "ast_hash": "d86f366581e8d7ef7d946cb779cfb3ce",
+    "semantic_hash": ""
+  },
+  "docs/99-luu-tru/bao-cao/report-codex/phase-02-embedding-va-tim-kiem-ket-hop.md": {
+    "mtime": 1795763536.116491,
+    "seen": 1795792274.740896,
+    "ast_hash": "c4fb210a5048750f34c692bb06db946f",
+    "semantic_hash": ""
+  },
+  "docs/99-luu-tru/bao-cao/report-codex/phase-03-hoi-dap-tom-tat-trich-dan.md": {
+    "mtime": 1795763570.5388336,
+    "seen": 1795792274.740897,
+    "ast_hash": "842f29520b8b35df42b46cb7ffc2d2d9",
+    "semantic_hash": ""
+  },
+  "docs/99-luu-tru/bao-cao/report-codex/phase-03-review-manual-feedback.md": {
+    "mtime": 1795789221.782188,
+    "seen": 1795792274.740897,
+    "ast_hash": "f639b42ddad59aaeb097e9bd7799c116",
+    "semantic_hash": ""
+  },
+  "docs/99-luu-tru/ke-hoach/AI-Vector/ke-hoach-AI-chi-tiet.md": {
+    "mtime": 1795766360.7062924,
+    "seen": 1795792274.740905,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "docs/99-luu-tru/ke-hoach/AI-Vector/ke-hoach-opencode-preview-va-tom-tat.md": {
+    "mtime": 1795790338.4091585,
+    "seen": 1795792274.740906,
+    "ast_hash": "efbe75682629991cbafe2fc0e4458dfb",
+    "semantic_hash": ""
+  },
+  "docs/99-luu-tru/ke-hoach/AI-Vector/yeu-cau-preview-va-tom-tat-tai-lieu.md": {
+    "mtime": 1795790338.3712301,
+    "seen": 1795792274.7409081,
+    "ast_hash": "d520009c32420e8caacc0fa02bc149bf",
+    "semantic_hash": ""
+  },
+  "docs/99-luu-tru/test-case/file-upload/phase-03-mau-kiem-thu.md": {
+    "mtime": 1795767147.0337825,
+    "seen": 1795792274.740916,
+    "ast_hash": "b2c92e5b7aefcba4935ad9d982005260",
+    "semantic_hash": ""
+  },
+  "docs/99-luu-tru/test-case/truong-hop-thu-va-ket-qua/phase-03-kiem-thu-thuc-te.md": {
+    "mtime": 1795767147.062708,
+    "seen": 1795792274.740917,
+    "ast_hash": "c1c7ab7133602a829d42fd4c8f6969a6",
+    "semantic_hash": ""
+  },
+  "graphify-out/converted/C07_quy_trinh_scrum_f40df19f.md": {
+    "mtime": 1795792270.1190412,
+    "seen": 1795792274.7414432,
+    "ast_hash": "ae7170d5ed76394f3012e75932d37fb8",
+    "semantic_hash": ""
+  },
+  "graphify-out/converted/C08_thiet_ke_rest_api_12d02803.md": {
+    "mtime": 1795792270.1292117,
+    "seen": 1795792274.741444,
+    "ast_hash": "18cd0fa4f9f3bf4657ae17bdd4791628",
+    "semantic_hash": ""
+  },
+  "graphify-out/converted/C09_kien_truc_microservices_af237d71.md": {
+    "mtime": 1795792270.1378353,
+    "seen": 1795792274.741445,
+    "ast_hash": "4e004aa817b5cd5b3f2659a3d2c1b64c",
+    "semantic_hash": ""
+  },
+  "graphify-out/converted/C10_kinh_te_vi_mo_9e439d8b.md": {
+    "mtime": 1795792270.1469574,
+    "seen": 1795792274.7414458,
+    "ast_hash": "aa73128d6802e5ed7ecb9fb1e8ee86e4",
+    "semantic_hash": ""
+  },
+  "graphify-out/converted/E07_kiem_thu_phan_mem_4268f61f.md": {
+    "mtime": 1795792270.1580012,
+    "seen": 1795792274.741447,
+    "ast_hash": "ab135ae29a14d279109e05413c2827db",
+    "semantic_hash": ""
+  },
+  "graphify-out/converted/E08_kiem_thu_phan_mem_ban_nhom_dup_d38d1b2a.md": {
+    "mtime": 1795792270.166956,
+    "seen": 1795792274.741447,
+    "ast_hash": "b8cee2acbce37d5c15dbe27e39c2448a",
+    "semantic_hash": ""
+  },
+  "graphify-out/converted/E09_microservices_nang_cao_730ec5df.md": {
+    "mtime": 1795792270.1803608,
+    "seen": 1795792274.741448,
+    "ast_hash": "3148181355610388191ddc7fbce09b90",
+    "semantic_hash": ""
+  },
+  "graphify-out/converted/E10_kinh_te_vi_mo_c4aad641.md": {
+    "mtime": 1795792270.189407,
+    "seen": 1795792274.7414489,
+    "ast_hash": "b5b48198782ae03cdc14a93bc26629dd",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/fixtures/files/C01_giao_trinh_co_so_du_lieu_chuong_1.pdf": {
+    "mtime": 1795701351.9354217,
+    "seen": 1795792274.74145,
+    "ast_hash": "87ced22aef17eaf60e98709f6baeccb4",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/fixtures/files/C02_bai_giang_mang_may_tinh.pdf": {
+    "mtime": 1795701352.1601722,
+    "seen": 1795792274.741451,
+    "ast_hash": "381d570fc79d3bad9002e83ff349d4d5",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/fixtures/files/C03_de_cuong_hoc_may.pdf": {
+    "mtime": 1795701352.3515637,
+    "seen": 1795792274.741452,
+    "ast_hash": "f654b5112ed8f4772f81e9f3ccd9eca6",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/fixtures/files/C04_tai_lieu_an_toan_thong_tin.pdf": {
+    "mtime": 1795701352.3881047,
+    "seen": 1795792274.741452,
+    "ast_hash": "5aa1a51b432c43a6688525275a495e60",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/fixtures/files/C05_bao_cao_phan_tich_du_lieu.pdf": {
+    "mtime": 1795701352.5245755,
+    "seen": 1795792274.7414532,
+    "ast_hash": "9685f8ea823925d1bc6ef1853e25692e",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/fixtures/files/C06_huong_dan_docker.pdf": {
+    "mtime": 1795701352.736692,
+    "seen": 1795792274.7414541,
+    "ast_hash": "bbd4ef5c9d923962ad4f8caca75b9829",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/fixtures/files/C14_giao_trinh_co_so_du_lieu_ban_nhom_dup.pdf": {
+    "mtime": 1795701354.0331216,
+    "seen": 1795792274.741455,
+    "ast_hash": "87ced22aef17eaf60e98709f6baeccb4",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/fixtures/files/C15_bai_giang_mang_may_tinh_ban_do_an_dup.pdf": {
+    "mtime": 1795701354.0333946,
+    "seen": 1795792274.741455,
+    "ast_hash": "381d570fc79d3bad9002e83ff349d4d5",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/fixtures/files/E01_co_so_du_lieu_nang_cao.pdf": {
+    "mtime": 1795701353.2168412,
+    "seen": 1795792274.7414558,
+    "ast_hash": "df962f37cde5b3508532ece93e28610c",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/fixtures/files/E02_mang_khong_day.pdf": {
+    "mtime": 1795701353.3945878,
+    "seen": 1795792274.741457,
+    "ast_hash": "32e0f7d624ded56e29fd991df5dc6925",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/fixtures/files/E03_hoc_sau.pdf": {
+    "mtime": 1795701353.4946597,
+    "seen": 1795792274.741458,
+    "ast_hash": "565a9b2df423354ba41ac58e6e78eddb",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/fixtures/files/E04_mat_ma_ung_dung.pdf": {
+    "mtime": 1795701353.5297406,
+    "seen": 1795792274.741463,
+    "ast_hash": "7468970f5ae96a6d66027ddb1eb73f95",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/fixtures/files/E05_truc_quan_hoa_du_lieu.pdf": {
+    "mtime": 1795701353.6735253,
+    "seen": 1795792274.7414641,
+    "ast_hash": "052e992536e8dce16ce6676f8ca26b61",
+    "semantic_hash": ""
+  },
+  "backend/tests/evaluation/fixtures/files/E06_kubernetes.pdf": {
+    "mtime": 1795701353.8889647,
+    "seen": 1795792274.7414641,
+    "ast_hash": "43acbdba9028307859f96e3578544d09",
+    "semantic_hash": ""
+  },
+  "docs/qa-screenshots/01_login_page.png": {
+    "mtime": 1795748551.3945227,
+    "seen": 1795792274.74167,
+    "ast_hash": "f09d9f6762696e7786d49dd1a46d0572",
+    "semantic_hash": ""
+  },
+  "docs/qa-screenshots/02_personal_dashboard.png": {
+    "mtime": 1795748565.703907,
+    "seen": 1795792274.74167,
+    "ast_hash": "40c8fe1bc87710f5953df467569d58ce",
+    "semantic_hash": ""
+  },
+  "docs/qa-screenshots/03_create_folder_modal.png": {
+    "mtime": 1795748605.1550827,
+    "seen": 1795792274.7416708,
+    "ast_hash": "9936185ab664e3e28f9bb3784f9ad0f9",
+    "semantic_hash": ""
+  },
+  "docs/qa-screenshots/04_folder_created_success.png": {
+    "mtime": 1795748639.218356,
+    "seen": 1795792274.741672,
+    "ast_hash": "40c8fe1bc87710f5953df467569d58ce",
+    "semantic_hash": ""
+  },
+  "docs/qa-screenshots/05_documents_grid_view.png": {
+    "mtime": 1795748653.8310308,
+    "seen": 1795792274.741674,
+    "ast_hash": "b25cf7af118cb3aaf5c4fd38c4c96004",
+    "semantic_hash": ""
+  },
+  "docs/qa-screenshots/06_documents_list_view.png": {
+    "mtime": 1795748655.1297145,
+    "seen": 1795792274.741674,
+    "ast_hash": "550932d49bf2b12ca95fcf6e99b0b034",
+    "semantic_hash": ""
+  },
+  "docs/qa-screenshots/07_upload_document_modal.png": {
+    "mtime": 1795748690.9501846,
+    "seen": 1795792274.741675,
+    "ast_hash": "8c6696c5e5d8c01871e352d4b781091c",
+    "semantic_hash": ""
+  },
+  "docs/qa-screenshots/08_groups_list.png": {
+    "mtime": 1795748694.4765067,
+    "seen": 1795792274.741676,
+    "ast_hash": "c9c688876f52f9a11257934e4102dfb2",
+    "semantic_hash": ""
+  },
+  "docs/qa-screenshots/09_create_group_modal.png": {
+    "mtime": 1795748735.8290973,
+    "seen": 1795792274.741676,
+    "ast_hash": "994ba1944ea351f521e65fea485797d6",
+    "semantic_hash": ""
+  },
+  "docs/qa-screenshots/10_group_created_detail.png": {
+    "mtime": 1795748738.2751856,
+    "seen": 1795792274.741677,
+    "ast_hash": "a5aa607a8d6bc68d730699bb5502b75e",
+    "semantic_hash": ""
+  },
+  "docs/qa-screenshots/11_group_space_detail.png": {
+    "mtime": 1795748756.1577623,
+    "seen": 1795792274.741678,
+    "ast_hash": "a2478b5f3acabe6fef093cfac2453458",
+    "semantic_hash": ""
+  },
+  "docs/99-luu-tru/minh-hoa-luong-hoat-dong.mp4": {
+    "mtime": 1795760931.445595,
+    "seen": 1795792274.742684,
+    "ast_hash": "4bed56b7b9818744983f4a32f2d553a6",
     "semantic_hash": ""
   },
   "docs-site/package-lock.json": {

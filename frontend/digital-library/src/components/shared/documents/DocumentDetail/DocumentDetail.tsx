@@ -396,6 +396,7 @@ export function DocumentDetail(props: SharedDocumentDetailProps = {}) {
                   isIndexLoading={insights.indexStatus.isLoading}
                   related={insights.related.data?.items}
                   isRelatedLoading={insights.related.isLoading}
+                  relatedError={insights.related.error ? requestErrorLabel(insights.related.error) : null}
                 />
               </div>
             )}
@@ -446,6 +447,12 @@ export function DocumentDetail(props: SharedDocumentDetailProps = {}) {
               isLoadingTagSuggestions={
                 showInsights && insights.tagSuggestions.isLoading
               }
+              tagSuggestionsError={
+                insights.tagSuggestions.error
+                  ? requestErrorLabel(insights.tagSuggestions.error)
+                  : null
+              }
+              onRetryTagSuggestions={() => void insights.tagSuggestions.refetch()}
               viewCount={doc.view_count ?? 0}
               downloadCount={doc.download_count ?? 0}
               shareCount={doc.share_count ?? 0}

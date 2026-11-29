@@ -57,6 +57,8 @@ interface DocumentInfoCardProps {
   isRemovingTag: boolean;
   tagSuggestions?: TagSuggestionsResponse | null;
   isLoadingTagSuggestions?: boolean;
+  tagSuggestionsError?: string | null;
+  onRetryTagSuggestions?: () => void;
   viewCount?: number;
   downloadCount?: number;
   shareCount?: number;
@@ -85,6 +87,8 @@ export function DocumentInfoCard({
   isRemovingTag,
   tagSuggestions,
   isLoadingTagSuggestions,
+  tagSuggestionsError,
+  onRetryTagSuggestions,
   viewCount = 0,
   downloadCount = 0,
   shareCount = 0,
@@ -125,6 +129,8 @@ export function DocumentInfoCard({
         isRemovingTag={isRemovingTag}
         tagSuggestions={tagSuggestions}
         isLoadingTagSuggestions={isLoadingTagSuggestions}
+        tagSuggestionsError={tagSuggestionsError}
+        onRetryTagSuggestions={onRetryTagSuggestions}
       />
 
       {/* Thống kê tương tác */}

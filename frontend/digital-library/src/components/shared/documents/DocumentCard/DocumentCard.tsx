@@ -35,6 +35,8 @@ export interface DocumentItem {
   view_count?: number;
   personal_view_count?: number;
   trending_score?: number;
+  index_status?: string | null;
+  processing_status?: string | null;
   owner?: { name: string; avatar?: string };
 }
 

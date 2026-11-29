@@ -22,6 +22,7 @@ interface TabInsightsProps {
   isIndexLoading: boolean;
   related?: RelatedItem[] | null;
   isRelatedLoading: boolean;
+  relatedError?: string | null;
 }
 
 function statusLabel(index: IndexStatus): string {
@@ -100,6 +101,7 @@ export function TabInsights({
   isIndexLoading,
   related = [],
   isRelatedLoading,
+  relatedError = null,
 }: TabInsightsProps) {
   const isPending = ["pending", "retry"].includes(indexStatus?.status ?? "");
   const relatedItems = related ?? [];
@@ -155,7 +157,11 @@ export function TabInsights({
           </h3>
         </div>
 
-        {isRelatedLoading ? (
+        {relatedError ? (
+          <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+            Không thể tải tài liệu liên quan: {relatedError}. Vui lòng thử lại.
+          </div>
+        ) : isRelatedLoading ? (
           <div className="space-y-2">
             <div className="h-12 animate-pulse rounded-lg bg-gray-100" />
             <div className="h-12 animate-pulse rounded-lg bg-gray-100" />
@@ -184,9 +190,13 @@ export function TabInsights({
               </Link>
             ))}
           </div>
+        ) : indexStatus?.status === "pending" || indexStatus?.status === "queued" ? (
+          <p className="text-xs text-gray-500">
+            Tài liệu chưa lập chỉ mục xong; chưa thể xác định tài liệu liên quan.
+          </p>
         ) : (
           <p className="text-xs text-gray-500">
-            Chưa tìm thấy tài liệu liên quan.
+            Chưa có tài liệu có chung nội dung đã được lập chỉ mục.
           </p>
         )}
       </section>

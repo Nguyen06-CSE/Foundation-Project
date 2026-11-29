@@ -25,6 +25,8 @@ interface DocumentTagSectionProps {
   isRemovingTag: boolean;
   tagSuggestions?: TagSuggestionsResponse | null;
   isLoadingTagSuggestions?: boolean;
+  tagSuggestionsError?: string | null;
+  onRetryTagSuggestions?: () => void;
 }
 
 function suggestionContext(citation: Citation): string {
@@ -46,6 +48,8 @@ export function DocumentTagSection({
   isRemovingTag,
   tagSuggestions,
   isLoadingTagSuggestions = false,
+  tagSuggestionsError = null,
+  onRetryTagSuggestions,
 }: DocumentTagSectionProps) {
   const [selectedTags, setSelectedTags] = useState<TagType[]>(tags);
   const [isTagEditorOpen, setIsTagEditorOpen] = useState(false);
@@ -225,7 +229,16 @@ export function DocumentTagSection({
                   />
                 </div>
 
-                {isLoadingTagSuggestions ? (
+                {tagSuggestionsError ? (
+                  <p className="mb-3 rounded-lg border border-red-200 bg-red-50 p-2.5 text-[11px] text-red-700">
+                    Không thể tải gợi ý nhãn: {tagSuggestionsError}.
+                    {onRetryTagSuggestions && (
+                      <button type="button" className="ml-1 underline" onClick={onRetryTagSuggestions} disabled={isLoadingTagSuggestions}>
+                        {isLoadingTagSuggestions ? "Đang thử lại..." : "Thử lại"}
+                      </button>
+                    )}
+                  </p>
+                ) : isLoadingTagSuggestions ? (
                   <p className="mb-3 text-[11px] text-gray-400">
                     Đang tải gợi ý nhãn...
                   </p>
@@ -307,7 +320,11 @@ export function DocumentTagSection({
                       })}
                     </div>
                   </div>
-                ) : null}
+                ) : (
+                  <p className="mb-3 rounded-lg border border-gray-200 bg-white p-2.5 text-[11px] text-gray-500">
+                    Chưa có gợi ý nhãn dựa trên nội dung đã lập chỉ mục.
+                  </p>
+                )}
 
                 <div className="max-h-36 overflow-y-auto pr-1 flex flex-wrap gap-2 custom-scrollbar">
                   {isLoadingTags ? (

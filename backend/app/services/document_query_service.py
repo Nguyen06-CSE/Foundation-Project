@@ -381,6 +381,15 @@ class DocumentQueryService:
                 pass
 
         # 14. Map kết quả sang DocumentListOut
+        index_status_map: dict[int, str] = {}
+        if items_rows:
+            run_rows = await db.execute(text("""
+                SELECT DISTINCT ON (document_id) document_id, status
+                FROM document_index_runs
+                WHERE document_id = ANY(:ids)
+                ORDER BY document_id, is_active DESC, id DESC
+            """), {"ids": [doc.id for doc, _ in items_rows]})
+            index_status_map = {int(r.document_id): r.status for r in run_rows}
         items_out = []
         for doc, stats in items_rows:
             doc_out = DocumentListOut.model_validate(doc)
@@ -392,6 +401,7 @@ class DocumentQueryService:
             doc_out.download_count = int(stats.download_count) if stats else 0
             doc_out.share_count = int(stats.share_count) if stats else 0
             doc_out.personal_view_count = int(personal_views_map.get(doc.id, 0))
+            doc_out.index_status = index_status_map.get(doc.id)
             items_out.append(doc_out)
 
         total_pages = (total + page_size - 1) // page_size if total > 0 and page_size > 0 else 1

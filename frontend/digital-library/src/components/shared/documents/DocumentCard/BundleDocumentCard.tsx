@@ -7,6 +7,7 @@ import { DocumentContextMenu } from "@/components/shared/documents/DocumentConte
 import type { DocumentCardProps } from "./DocumentCard";
 import { getActivityHeat } from "@/utils/activityHeat";
 import { cn } from "@/utils/cn";
+import { ProcessingProgress } from "./ProcessingProgress";
 
 export const BundleDocumentCard = memo(function BundleDocumentCard({
   document,
@@ -116,6 +117,7 @@ export const BundleDocumentCard = memo(function BundleDocumentCard({
             <span className="h-1 w-1 rounded-full bg-gray-300" />
             <span>{document.updatedAt}</span>
           </p>
+          <ProcessingProgress status={document.index_status || document.processing_status} />
         </div>
 
         {/* Tags */}

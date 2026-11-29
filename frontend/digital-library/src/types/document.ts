@@ -59,6 +59,7 @@ export interface DocumentListItemResponse {
   download_count?: number;
   share_count?: number;
   personal_view_count?: number;
+  index_status?: string | null;
   metadata?: Record<string, any> | null;
 }
 

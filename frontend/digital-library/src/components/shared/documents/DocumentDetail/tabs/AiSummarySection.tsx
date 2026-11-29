@@ -1,6 +1,7 @@
 // src/components/shared/documents/DocumentDetail/tabs/AiSummarySection.tsx
 
 import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { ArrowUpRight, Loader2, Sparkles } from "lucide-react";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { CitationMeta } from "@/components/shared/ai/CitationMeta";
@@ -34,8 +35,15 @@ export function AiSummarySection({
   indexStatus,
   indexError = null,
 }: AiSummarySectionProps) {
-  const elapsedLabel =
-    elapsedMs === null ? "" : ` (${(elapsedMs / 1000).toFixed(1)}s)`;
+  const [waitingMs, setWaitingMs] = useState(0);
+  useEffect(() => {
+    if (!isLoading) { setWaitingMs(0); return; }
+    const started = performance.now();
+    const timer = window.setInterval(() => setWaitingMs(performance.now() - started), 250);
+    return () => window.clearInterval(timer);
+  }, [isLoading]);
+  const activeElapsed = isLoading ? waitingMs : elapsedMs;
+  const elapsedLabel = activeElapsed === null ? "" : ` (${(activeElapsed / 1000).toFixed(1)}s)`;
   const cachedItems = summary?.items ?? [];
   const isPending = ["pending", "retry", "queued", "processing", "indexing"].includes(
     indexStatus?.status ?? "",
@@ -74,7 +82,7 @@ export function AiSummarySection({
       {isLoading ? (
         <p className="flex items-center gap-2 text-xs text-gray-500">
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          Đang tạo tóm tắt...
+          Đang tạo tóm tắt{elapsedLabel}...{waitingMs >= 15000 ? " Đang mất nhiều thời gian hơn bình thường; bạn có thể thử lại sau." : ""}
         </p>
       ) : summary && (summary.text || cachedItems.length > 0) ? (
         <div className="space-y-4">
