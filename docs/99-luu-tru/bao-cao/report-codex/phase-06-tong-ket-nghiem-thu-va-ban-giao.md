@@ -6,7 +6,7 @@ Ngày: 2026-11-28
 
 Đồ án xây dựng thư viện số trên PostgreSQL và webapp, với sáu chức năng: hybrid search, Q&A có citation, summary, tag suggestions, related documents và interest stats. Code đã triển khai các luồng; regression tự động đã chạy. Tuy nhiên acceptance trên DB thật, worker và embedding chưa hoàn tất vì Neon không phân giải được trong môi trường agent; nghiệm thu local được người dùng hoãn sau Phase 6B.
 
-Phase 6B tài liệu hóa: **PASS**. Phase 6A code/test: **PASS có điều kiện**; operational acceptance: **BLOCKED/deferred**. Không đánh dấu toàn bộ dự án PASS.
+Phase 6B tài liệu hóa: **PASS**. Phase 6A code/test: **PASS**; local operational acceptance: **PARTIAL PASS** (index/search/Q&A/summary/stats đã có evidence, permission live/upload matrix còn gap). Không đánh dấu toàn bộ dự án PASS.
 
 ## Traceability matrix
 

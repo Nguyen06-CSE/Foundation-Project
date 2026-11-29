@@ -79,3 +79,7 @@ Cleanup test data: ưu tiên transaction rollback hoặc DB/schema test riêng; 
 ## Tiêu chí đổi Phase 6A BLOCKED → PASS
 
 Migration current=head; fixture ready với tối đa một active run và embedding count > 0; worker chạy độc lập CWD; toàn bộ API/quyền checklist có bằng chứng DB thật; không có log secret/body; test hồi quy và frontend (nếu contract đổi) xanh.
+
+## Actual local gate 2026-11-28
+
+Local PostgreSQL đã sẵn sàng; Alembic head `f2c3d4e5a6b7`, extensions `unaccent 1.1` và `vector 0.8.7`. Document #1085: run 1066 `ready`, attempts 0, no error, active count 1, chunks 9, embeddings 9, coverage full 9/9. Worker root/backend đều no work sau publish. Service runner xác nhận keyword/unaccent/hybrid, Q&A answered/insufficient, summary coverage và stats 7/30; tag/related count 0. Permission live matrix và upload DB transaction chưa chạy, nên gate còn PARTIAL.

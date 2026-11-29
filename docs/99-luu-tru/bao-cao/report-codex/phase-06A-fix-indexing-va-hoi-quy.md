@@ -84,6 +84,13 @@ Không tự đánh dấu nghiệm thu toàn bộ Phase 6A. Các thay đổi khô
 
 Theo quyết định người dùng ngày 2026-11-28, nghiệm thu DB thật/worker #1085 và hồi quy AI được hoãn đến sau Phase 6B, khi PostgreSQL local được cài. Lịch sử Neon/DNS bên dưới được giữ làm bằng chứng, nhưng không còn là công việc cần xử lý trong Phase 6B.
 
+### Cập nhật local PostgreSQL
+
+DB local đã được nghiệm thu read-only/app flow trên cổng 5433. #1085 có run `1066` `ready`, attempts `0`, active run `1`, chunks `9`, embeddings `9`, coverage full `9/9`. Worker từ repository root và `backend/` đều báo `no_available_work` sau khi ready. Runner: `backend/tests/evaluation/run_local_phase6_acceptance.py`.
+
+Kết quả service-level: keyword/unaccent/hybrid trả #1085; Q&A supported `answered` có citation ID, unsupported `insufficient` không citation; summary 9 items/full coverage; stats 7/30 có counts. Tag/related trả count 0. Permission matrix live và upload integration DB chưa hoàn tất; Phase 6A chuyển **PARTIAL PASS**, không full PASS.
+Relevance clarification: query container đúng với fixture #1085 vì tài liệu chứa câu Docker; candidate semantic phía sau không làm case fail. Benchmark rộng vẫn TBD.
+
 - FIX-01: FAIL — chưa có bằng chứng database thật và tài liệu #1085 sau khi chạy worker từ hai thư mục.
 - FIX-02: PASS ở mức code/test tự động; chưa PASS vận hành database thật.
 - FIX-03: PASS ở mức code/test tự động cho các luồng đã có; add-files bundle nay trả 400 `EMPTY_FILE` thay vì bỏ qua âm thầm. Chưa PASS API/database integration cho đủ năm luồng upload.
