@@ -30,6 +30,8 @@ Mỗi tài liệu phân hệ tuân thủ cấu trúc chuẩn mực gồm 6 phầ
 
 Xem thêm [Thùng rác và vòng đời tài liệu khi giải tán nhóm](./09-thung-rac-va-giai-tan-nhom.md).
 
+Chức năng AI/vector là phân hệ bổ sung số **10**, được mô tả tại [Tra cứu, hỗ trợ AI và gợi ý nội dung](./10-tra-cuu-ho-tro-AI-va-goi-y-noi-dung.md). Hồ sơ kế hoạch và bằng chứng chi tiết nằm trong [`docs/99-luu-tru`](../99-luu-tru/README.md).
+
 ## 📋 Biểu Mẫu Chuẩn Hóa
 Để phục vụ việc mở rộng các tính năng mới trong tương lai hoặc làm mẫu báo cáo đồ án, vui lòng tham khảo:
 👉 [**Biểu Mẫu Chuẩn Đặc Tả Tính Năng (Feature Template)**](./template-tai-lieu-tinh-nang.md).

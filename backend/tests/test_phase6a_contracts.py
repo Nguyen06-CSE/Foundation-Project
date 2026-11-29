@@ -25,7 +25,10 @@ class RetryDB:
 
     async def execute(self, statement, params=None):
         self.statements.append((str(statement), params))
-        return SimpleNamespace(scalar_one_or_none=lambda: self.document)
+        return SimpleNamespace(
+            scalar_one_or_none=lambda: self.document,
+            first=lambda: SimpleNamespace(id=1),
+        )
 
     async def commit(self):
         return None

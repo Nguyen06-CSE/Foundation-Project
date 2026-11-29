@@ -23,7 +23,7 @@ def test_migration_chain_sole_head_and_revision_order():
     script = ScriptDirectory.from_config(cfg)
     heads = script.get_heads()
     assert len(heads) == 1, f"Kỳ vọng 1 head duy nhất nhưng nhận {heads}"
-    assert heads[0] == "f2c3d4e5a6b7"
+    assert heads[0] == "b2c3d4e5a6b8"
 
     rev = script.get_revision("b3c4d5e6f7a8")
     assert rev is not None

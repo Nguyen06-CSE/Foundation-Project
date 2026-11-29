@@ -27,6 +27,13 @@ CODE_EXTENSIONS = [
 ]
 
 
+def public_index_status(status: Optional[str]) -> Optional[str]:
+    """Keep the internal `processing` lease state out of list/detail APIs."""
+    if status == "processing":
+        return "pending"
+    return status
+
+
 def _resolve_within_start(within: Optional[str], now: datetime) -> Optional[datetime]:
     """Chuyển giá trị today/7 ngày/30 ngày/năm nay thành mốc thời gian có timezone."""
     if not within:
@@ -389,7 +396,9 @@ class DocumentQueryService:
                 WHERE document_id = ANY(:ids)
                 ORDER BY document_id, is_active DESC, id DESC
             """), {"ids": [doc.id for doc, _ in items_rows]})
-            index_status_map = {int(r.document_id): r.status for r in run_rows}
+            index_status_map = {
+                int(r.document_id): public_index_status(r.status) for r in run_rows
+            }
         items_out = []
         for doc, stats in items_rows:
             doc_out = DocumentListOut.model_validate(doc)

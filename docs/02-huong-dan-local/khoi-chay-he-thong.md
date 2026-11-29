@@ -6,7 +6,7 @@ sidebar_position: 3
 
 # 🚀 KHỞI CHẠY TOÀN BỘ HỆ THỐNG LOCALHOST (STEP-BY-STEP)
 
-Tài liệu này hướng dẫn chi tiết từng câu lệnh từ khi tải mã nguồn đến khi hệ thống hoạt động hoàn chỉnh trên máy cục bộ của bạn.
+Tài liệu này hướng dẫn chạy từ đúng project root `/Users/caotiendattx/Developer/Foundation-Project`. API server và index worker là hai tiến trình riêng; semantic search không hoạt động nếu worker không chạy hoặc provider embedding hết quota.
 
 ---
 
@@ -28,7 +28,7 @@ psql -U postgres -c "CREATE DATABASE elibrary_db ENCODING 'UTF8';"
 
 1. Mở cửa sổ Terminal thứ nhất và di chuyển vào thư mục dự án:
    ```bash
-   cd /Users/caotiendattx/Developer/Foundation-Project/backend
+   cd /Users/caotiendattx/Developer/Foundation-Project
    ```
 
 2. Tạo và kích hoạt môi trường ảo Python (Virtual Environment):
@@ -68,13 +68,13 @@ psql -U postgres -c "CREATE DATABASE elibrary_db ENCODING 'UTF8';"
    # Cho phép kết nối từ Frontend Vite
    CORS_ORIGINS=["http://localhost:5173", "http://127.0.0.1:5173"]
 
-   # API embedding tương thích OpenAI; URL gốc đã gồm /v1
+   # API embedding tương thích OpenAI; để trống nếu chỉ dùng FTS
    EMBEDDING_BASE_URL=https://provider.example/v1
    EMBEDDING_API_KEY=
    EMBEDDING_MODEL=
    # Phải đúng bằng số chiều provider thực sự trả về
    EMBEDDING_DIMENSIONS=0
-   EMBEDDING_BATCH_SIZE=32
+   EMBEDDING_BATCH_SIZE=8
    EOF
    ```
 
@@ -94,29 +94,30 @@ psql -U postgres -c "CREATE DATABASE elibrary_db ENCODING 'UTF8';"
 
 6. Khởi động máy chủ Backend API:
    ```bash
-   uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+   PYTHONPATH=backend .venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
    ```
    > 🌐 Kiểm tra API hoạt động tại: `http://localhost:8000/docs` (Swagger UI).
 
-7. Mở cửa sổ Terminal backend thứ hai và chạy worker lập chỉ mục nội dung:
-   ```bash
-   cd /Users/caotiendattx/Developer/Foundation-Project/backend
-   source venv/bin/activate
-   python -m app.services.index_worker
-   ```
+## Bước 3: Khởi động index worker (terminal riêng)
 
-   Worker đọc Markdown và `documents.content`, bổ sung vị trí trang/slide khi có,
-   gửi từng batch văn bản đến provider embedding rồi ghi vector vào PostgreSQL.
-   Chỉ chạy worker sau khi đã chấp thuận việc gửi nội dung tài liệu đến provider
-   đã cấu hình. Có thể chạy nhiều worker;
-   `FOR UPDATE SKIP LOCKED` bảo đảm một job chỉ được một tiến trình nhận. Để xử lý
-   hết hàng đợi hiện tại rồi thoát, dùng `python -m app.services.index_worker --once`.
-   Lệnh `--once` xử lý toàn bộ hàng đợi và có thể phát sinh nhiều lượt gọi API;
-   nên kiểm tra số job trước khi backfill một kho đã có dữ liệu.
+Từ project root, chạy worker liên tục:
+
+```bash
+cd /Users/caotiendattx/Developer/Foundation-Project
+PYTHONPATH=backend .venv/bin/python -u -m app.services.index_worker
+```
+
+Kiểm tra một tài liệu riêng trước khi xử lý backlog:
+
+```bash
+PYTHONPATH=backend .venv/bin/python -u -m app.services.index_worker --once --document-id <DOCUMENT_ID>
+```
+
+Log thành công cần có `embedding_done` và `outcome=ready_or_empty`. Khi provider trả `429`, chờ theo `Retry-After`; không khởi động nhiều worker đồng thời để né quota.
 
 ---
 
-## Bước 3: Thiết Lập & Khởi Động Frontend (React Vite)
+## Bước 4: Thiết Lập & Khởi Động Frontend (React Vite)
 
 1. Mở cửa sổ Terminal thứ hai và di chuyển vào thư mục Frontend:
    ```bash
@@ -144,20 +145,10 @@ psql -U postgres -c "CREATE DATABASE elibrary_db ENCODING 'UTF8';"
 
 ---
 
-## Bước 4: Kiểm Tra Toàn Diện Hệ Thống (Health Check)
+## Bước 5: Kiểm Tra Toàn Diện Hệ Thống (Health Check)
 
 1. Mở trình duyệt web tại `http://localhost:5173`.
 2. Đăng ký tài khoản người dùng mới (ví dụ: `demo_user` / mật khẩu `Password123!`).
 3. Đăng nhập và thử tải lên một tệp tin PDF bất kỳ vào **Kho cá nhân**.
 4. Kiểm tra thư mục vật lý `backend/storage/` trên máy tính để thấy tệp tin đã được lưu trữ an toàn.
 5. Mở trang chi tiết tài liệu và kiểm tra trạng thái lập chỉ mục chuyển sang **Đã lập chỉ mục**.
-# Khởi động indexing AI/vector
-
-DB local cần extension `unaccent` (migration `b7c8d9e0f1a2`) và `vector` (migration `f2c3d4e5a6b7`), sau đó `alembic upgrade head`. Worker:
-
-```text
-PYTHONPATH=backend .venv/bin/python -u -m app.services.index_worker --once --document-id <id>
-cd backend && PYTHONPATH=. ../.venv/bin/python -u -m app.services.index_worker --once --document-id <id>
-```
-
-Bỏ `--once` để loop; `--document-id` giới hạn tài liệu. Không chạy trên Neon/DB không xác nhận.

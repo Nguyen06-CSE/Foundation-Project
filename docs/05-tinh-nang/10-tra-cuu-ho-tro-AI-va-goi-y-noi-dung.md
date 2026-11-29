@@ -8,7 +8,7 @@ sidebar_position: 10
 
 ## 1. Mục đích & bối cảnh
 
-Sáu chức năng phục vụ sinh viên/giảng viên: hybrid search, Q&A citation, summary, tag suggestions, related và interest stats.
+Sáu chức năng phục vụ sinh viên/giảng viên: hybrid search, Q&A citation, summary, tag suggestions, related và interest stats. Đây là **RAG căn bản có dẫn nguồn**, không phải mô hình sinh văn bản tự do. Câu trả lời và tóm tắt được chọn từ câu gốc trong tài liệu; embedding chỉ dùng để biểu diễn ngữ nghĩa.
 
 ## 2. Luồng nghiệp vụ
 
@@ -32,12 +32,25 @@ Index lifecycle là pending/retry/ready/empty/failed/obsolete; retry reset attem
 
 ## 4. Dữ liệu
 
-Run/chunk/vector theo [ERD AI/vector](../99-luu-tru/ke-hoach/AI-Vector/ke-hoach-AI-chi-tiet.md); FTS dùng tsvector/GIN/unaccent.
+Run/chunk/vector theo [kiến trúc AI/vector](../03-kien-truc/ai-vector-va-rag-co-ban.md) và [ERD](../04-co-so-du-lieu/mo-hinh-thuc-the-erd.md); kế hoạch gốc được lưu tại [99-luu-tru](../99-luu-tru/ke-hoach/AI-Vector/ke-hoach-AI-chi-tiet.md). FTS dùng `tsvector`/GIN/unaccent.
 
 ## 5. API & UI
 
 Search badges dựa trên `match.methods` (`lexical_title`, `lexical_content`, `semantic`); Q&A `/questions`; summary/tag/related dưới `/documents/{id}`; stats `/stats/me`.
 
-## 6. Giới hạn
+## 6. Trạng thái nghiệm thu
 
-Provider/DB thật và benchmark deferred; OCR chuyên biệt Phase 7; advanced QA/generative Phase 8.
+| Chức năng | Trạng thái |
+|---|---|
+| Tìm kiếm kết hợp | Đã tích hợp FTS + semantic + RRF |
+| Q&A có dẫn nguồn | Có citation và từ chối khi chưa đủ căn cứ |
+| Tóm tắt theo mục | Chọn câu gốc và hiển thị coverage |
+| Gợi ý tag | Có tag sẵn có/tag mới, confirm trước khi ghi |
+| Tài liệu liên quan | Có lọc quyền và checksum trùng |
+| Thống kê chủ đề | Có khoảng 7/30 ngày |
+
+Chi tiết số đo đọc trong báo cáo nghiệm thu tương ứng; bảng này không thay thế bằng chứng.
+
+## 7. Giới hạn
+
+Embedding phụ thuộc provider OpenAI-compatible và quota; worker phải chạy riêng. OCR/convert hiện là tiền xử lý, chưa có phần trăm từng stage. Một số tài liệu cũ có thể thiếu file nguồn. OCR chuyên biệt là Phase 7; advanced QA/generative là Phase 8.

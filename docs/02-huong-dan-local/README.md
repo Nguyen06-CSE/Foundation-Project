@@ -4,9 +4,9 @@ sidebar_label: 💻 Hướng dẫn Local
 sidebar_position: 1
 ---
 
-# 💻 HƯỚNG DẪN VẬN HÀNH CỤC BỘ (100% OFFLINE LOCALHOST)
+# 💻 HƯỚNG DẪN VẬN HÀNH CỤC BỘ (LOCALHOST-FIRST)
 
-Chào mừng bạn đến với khu vực hướng dẫn cài đặt và vận hành hệ thống **Foundation Project** hoàn toàn trên môi trường máy tính cá nhân (Localhost / Offline-First).
+Chào mừng bạn đến với khu vực hướng dẫn cài đặt và vận hành hệ thống **Foundation Project** trên môi trường máy tính cá nhân. Phần lõi chạy local; tìm kiếm semantic/AI cần provider embedding nếu được bật.
 
 Tài liệu này được biên soạn đặc biệt phục vụ các thành viên nhóm phát triển, giảng viên hướng dẫn và Hội đồng chấm đồ án có thể thiết lập, chạy thử và kiểm tra toàn bộ các tính năng của nền tảng mà không cần kết nối mạng Internet hay bất kỳ tài khoản dịch vụ đám mây thương mại nào.
 
@@ -35,10 +35,11 @@ Tài liệu này được biên soạn đặc biệt phục vụ các thành vi�
 
 ## ⚡ Điểm Cần Nhớ Khi Chạy Môi Trường Cục Bộ
 
-1. **Chế độ lưu trữ tệp tin**: Đặt `STORAGE_BACKEND=local` trong `backend/.env`. Tệp tin tải lên sẽ được lưu trữ trực tiếp tại thư mục `backend/storage/{owner_id}/`.
-2. **Cơ sở dữ liệu**: Sử dụng PostgreSQL cục bộ tại cổng `5432` với chuỗi kết nối bất đồng bộ:  
-   `DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/elibrary_db`
+1. **Chế độ lưu trữ tệp tin**: Đặt `STORAGE_BACKEND=local` trong `.env`. Tệp tin tải lên sẽ được lưu trữ tại thư mục `storage/{owner_id}/` của project root.
+2. **Cơ sở dữ liệu**: Có thể dùng PostgreSQL local hoặc Neon. Với container nghiệm thu hiện tại: `foundation-local-postgres`, cổng `5433`, database `foundation`, user/password `admin/admin`.
 3. **Frontend API Endpoint**: Trỏ `VITE_API_URL=http://localhost:8000` trong `frontend/digital-library/.env`.
+
+4. **Embedding và worker**: API server không tự chạy worker. Khi bật AI/vector, mở terminal riêng tại project root và chạy `PYTHONPATH=backend .venv/bin/python -u -m app.services.index_worker`. Ghi lại provider/model/dimension trong báo cáo kiểm thử.
 # AI/vector local
 
 Xem [cấu hình embedding](./cau-hinh-va-bien-moi-truong.md), [khởi động worker](./khoi-chay-he-thong.md) và [xử lý sự cố AI/vector](./xu-ly-su-co-local.md). PostgreSQL local verification vẫn deferred; Neon không thay đổi kiến trúc triển khai.

@@ -161,16 +161,18 @@ async def test_semantic_only_failure_does_not_silently_enable_other_fields(monke
 @pytest.mark.asyncio
 async def test_vectors_returns_provider_output_and_swallows_provider_errors(monkeypatch):
     monkeypatch.setattr(
-        evidence_search.embedding_service,
-        "embed",
+        evidence_search.embedding_gateway,
+        "embed_for_search",
         AsyncMock(return_value=[[0.1, 0.2]]),
     )
     assert await evidence_search.vectors(["học máy"]) == [[0.1, 0.2]]
 
-    async def fail(inputs):
-        raise httpx.HTTPError("provider down")
+    from app.services.embedding_errors import EmbeddingRateLimited
 
-    monkeypatch.setattr(evidence_search.embedding_service, "embed", fail)
+    async def fail(inputs):
+        raise EmbeddingRateLimited(seconds=60, scope="minute")
+
+    monkeypatch.setattr(evidence_search.embedding_gateway, "embed_for_search", fail)
     assert await evidence_search.vectors(["học máy"]) == []
 
 

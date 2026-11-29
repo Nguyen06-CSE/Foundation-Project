@@ -37,11 +37,28 @@ async def retry_index(document_id: int, db: AsyncSession = Depends(get_db), user
     info = await evidence_search.run_info(db, user.id, document_id)
     if info["status"] != "failed":
         return {"status": info["status"], "queued": False}
-    await db.execute(text("""UPDATE document_index_runs
-        SET status='pending', attempts=0, next_attempt=now(), last_error=NULL
+    result = await db.execute(text("""UPDATE document_index_runs
+        SET status='pending', attempts=0, publish_attempts=0, recovery_count=0,
+            next_attempt=now(), last_error=NULL,
+            lease_owner=NULL, lease_expires_at=NULL, heartbeat_at=NULL
         WHERE document_id=:doc AND checksum=(SELECT checksum FROM documents WHERE id=:doc)
-          AND status='failed'"""), {"doc": document_id})
+          AND status='failed'
+          AND id = (
+            SELECT id FROM document_index_runs
+            WHERE document_id=:doc AND status='failed'
+            ORDER BY id DESC LIMIT 1
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM document_index_runs open
+            WHERE open.document_id=:doc
+              AND open.status IN ('pending','retry','processing')
+          )
+        RETURNING id"""), {"doc": document_id})
+    queued = result.first() is not None
     await db.commit()
+    if not queued:
+        info = await evidence_search.run_info(db, user.id, document_id)
+        return {"status": info["status"], "queued": False}
     return {"status": "pending", "queued": True}
 
 

@@ -1,13 +1,14 @@
 """PostgreSQL evidence retrieval for personal and group libraries."""
 import json
+import logging
 from urllib.parse import urlencode
 
-import httpx
 from fastapi import HTTPException
 from sqlalchemy import text
 from app.core.config import settings
 
-from app.services import embedding_service
+from app.services import embedding_gateway, embedding_service
+from app.services.embedding_errors import EmbeddingError
 from app.services.search_service import extract_snippet
 from app.services.evidence_text import answer, build_summary_text, normalized, summarize, terms
 
@@ -44,10 +45,18 @@ def url(row, chunk_id, query=None):
     return f"{base}/{row.get('id') or row['document_id']}?{urlencode(args)}"
 
 
+log = logging.getLogger(__name__)
+
+
 async def vectors(inputs):
+    """Embed a query, degrading to keyword-only search on any quota error."""
     try:
-        return await embedding_service.embed(inputs)
-    except (httpx.HTTPError, ValueError, KeyError, TypeError, IndexError):
+        return await embedding_gateway.embed_for_search(inputs)
+    except EmbeddingError as exc:
+        log.warning("event=embedding_skipped caller=search reason=%s", type(exc).__name__)
+        return []
+    except (ValueError, KeyError, TypeError, IndexError):
+        log.warning("event=embedding_skipped caller=search reason=unexpected_response")
         return []
 
 
@@ -56,7 +65,9 @@ async def run_info(db, uid, doc_id):
         WITH visible AS ({_VISIBLE})
         SELECT d.id, d.workspace_id, active.id AS run_id, active.summary,
                coalesce(active.coverage, latest.coverage) AS coverage,
-               coalesce(active.status, latest.status, 'pending') AS status
+               CASE WHEN coalesce(active.status, latest.status, 'pending') = 'processing'
+                    THEN 'pending'
+                    ELSE coalesce(active.status, latest.status, 'pending') END AS status
         FROM visible d LEFT JOIN LATERAL (
            SELECT * FROM document_index_runs WHERE document_id=d.id
              AND checksum=d.checksum AND is_active LIMIT 1

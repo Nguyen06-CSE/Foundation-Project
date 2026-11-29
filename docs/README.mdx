@@ -82,9 +82,9 @@ Hệ thống được chuẩn hóa chính xác vào **3 không gian lưu trữ �
 
 ---
 
-## ⚡ 4. Tổng Quan Ngăn Xếp Công Nghệ (100% Cục Bộ)
+## ⚡ 4. Tổng Quan Ngăn Xếp Công Nghệ (Localhost-First)
 
-Hệ thống được thiết kế theo chuẩn **Offline-First**, hoạt động trơn tru trên máy tính cá nhân phục vụ báo cáo và bảo vệ đồ án:
+Phần lõi hệ thống chạy được trên máy tính cá nhân phục vụ báo cáo và bảo vệ đồ án. Tìm kiếm toàn văn không cần dịch vụ ngoài; chức năng semantic/AI cần provider embedding khi được bật:
 
 - **Backend**: Python FastAPI, kiến trúc bất đồng bộ ASGI với `uvicorn` và `uvloop`.
 - **Cơ sở dữ liệu**: PostgreSQL 15+ cục bộ (`localhost:5432`), truy cập qua SQLAlchemy 2.0 AsyncSession và driver `asyncpg`.
@@ -110,4 +110,4 @@ Hệ thống được thiết kế theo chuẩn **Offline-First**, hoạt độn
 | **04. Cơ Sở Dữ Liệu** | [**`04-co-so-du-lieu/`**](/co-so-du-lieu) | 26 bảng dữ liệu, Sơ đồ ERD, Data Dictionary, Schema Map chi tiết, Alembic và chuyên đề PostgreSQL |
 | **05. Tính Năng** | [**`05-tinh-nang/`**](/tinh-nang) | Đặc tả 7 phân hệ nghiệp vụ: Kho cá nhân, Kho nhóm, Kho học liệu, Tìm kiếm FTS, Preview, Chia sẻ, Hoạt động |
 | **06. Kiểm Thử & Giới Hạn** | [**`06-kiem-thu-va-han-che/`**](/kiem-thu-va-han-che) | Chiến lược QA, kim tự tháp test, ma trận Test Cases và báo cáo giới hạn hệ thống phục vụ hội đồng |
-| **99. Khu Lưu Trữ** | [**`99-luu-tru/`**](/luu-tru/deployment-cu) | Lưu trữ lịch sử: Tài liệu triển khai cloud cũ, tài liệu dự án cũ, phân rã công việc và báo cáo tiến độ |
+| **99. Khu Lưu Trữ** | [**`99-luu-tru/`**](/luu-tru) | Chỉ mục hồ sơ kế hoạch, báo cáo, test-case, minh chứng và tài liệu legacy |

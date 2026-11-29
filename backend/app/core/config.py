@@ -18,7 +18,34 @@ class Settings(BaseSettings):
     EMBEDDING_MODEL: str = ""
     EMBEDDING_DIMENSIONS: int = 0
     EMBEDDING_BATCH_SIZE: int = 32
+    # Google quota is per project, not per API key. Optional: when empty the
+    # limiter scopes by provider host so a single-project deployment still works.
+    GEMINI_PROJECT_ID: str = ""
     INDEX_MAX_RETRIES: int = Field(default=5, ge=1, le=100)
+
+    # --- Embedding quota (0 = client-side limit disabled) ---
+    EMBEDDING_RPM_LIMIT: int = Field(default=0, ge=0)
+    EMBEDDING_TPM_LIMIT: int = Field(default=0, ge=0)
+    EMBEDDING_RPD_LIMIT: int = Field(default=0, ge=0)
+    EMBEDDING_QUOTA_SAFETY_FACTOR: float = Field(default=0.85, gt=0, le=1)
+    EMBEDDING_REQUEST_BURST: int = Field(default=5, ge=1)
+    EMBEDDING_MAX_TOKENS_PER_REQUEST: int = Field(default=0, ge=0)
+    EMBEDDING_INLINE_WAIT_SECONDS: float = Field(default=90, ge=0)
+    EMBEDDING_SEARCH_MAX_WAIT_SECONDS: float = Field(default=1.5, ge=0)
+    EMBEDDING_TIMEOUT_SECONDS: float = Field(default=45, gt=0)
+    EMBEDDING_RETRY_BASE_SECONDS: float = Field(default=5, gt=0)
+    EMBEDDING_RETRY_MAX_SECONDS: float = Field(default=900, gt=0)
+    EMBEDDING_RETRY_JITTER: float = Field(default=0.2, ge=0, le=1)
+    EMBEDDING_RATE_LIMIT_FALLBACK_SECONDS: float = Field(default=60, gt=0)
+    EMBEDDING_QUERY_CACHE_TTL_SECONDS: int = Field(default=604800, ge=0)
+
+    # --- Index worker lease ---
+    INDEX_LEASE_SECONDS: int = Field(default=120, ge=30)
+    INDEX_HEARTBEAT_SECONDS: int = Field(default=30, ge=5)
+    INDEX_MAX_PUBLISH_RETRIES: int = Field(default=10, ge=1)
+    INDEX_MAX_RECOVERIES: int = Field(default=5, ge=1)
+    INDEX_NEW_PER_BACKLOG: int = Field(default=0, ge=0)
+
     SEMANTIC_MIN_SIMILARITY: float = Field(default=0.65, ge=-1, le=1)
     SECRET_KEY: str
 

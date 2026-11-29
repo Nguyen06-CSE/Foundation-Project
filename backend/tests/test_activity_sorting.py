@@ -56,6 +56,8 @@ def test_list_documents_trending_sort_order(client, fake_session, monkeypatch):
     class MockResult:
         def __init__(self, rows):
             self.rows = rows
+        def __iter__(self):
+            return iter(self.rows)
         def all(self):
             return self.rows
         def scalar(self):
@@ -67,6 +69,11 @@ def test_list_documents_trending_sort_order(client, fake_session, monkeypatch):
             return MockResult([(2, 10)])
         if "select count(" in query_str:
             return MockResult([2])
+        if "document_index_runs" in query_str:
+            return MockResult([
+                SimpleNamespace(document_id=1, status="ready"),
+                SimpleNamespace(document_id=2, status="processing"),
+            ])
         # Query chính: doc2 (trending cao) đứng trước doc1
         return MockResult([(doc2, stats2), (doc1, None)])
 

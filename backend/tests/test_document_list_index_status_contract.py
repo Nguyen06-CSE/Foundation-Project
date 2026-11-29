@@ -3,7 +3,7 @@ from types import SimpleNamespace
 import pytest
 from sqlalchemy import text
 
-from app.services.document_query_service import DocumentQueryService
+from app.services.document_query_service import DocumentQueryService, public_index_status
 
 
 class Result:
@@ -32,6 +32,13 @@ async def test_latest_index_status_query_is_single_batch_and_preserves_active_or
     assert len(calls) == 1
     assert "DISTINCT ON (document_id)" in calls[0][0]
     assert calls[0][1] == {"ids": [7, 8]}
+
+
+def test_processing_run_is_exposed_as_pending():
+    assert public_index_status("processing") == "pending"
+    assert public_index_status("retry") == "retry"
+    assert public_index_status("ready") == "ready"
+    assert public_index_status(None) is None
 
 
 def test_document_list_schema_has_nullable_index_status():
