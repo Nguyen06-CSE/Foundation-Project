@@ -158,16 +158,15 @@ Khu vực này tổng hợp các video và ảnh GIF mô tả những luồng ho
     </td>
   </tr>
   <tr>
+   <tr>
     <td width="50%" valign="top">
       <h3>05 · AI - Vector - RAG - Embedding (ngắn gọn)</h3>
-      https://github.com/user-attachments/assets/30932341-445d-44d5-8f22-b66fce437a55
-      <video controls width="100%">
-        <source src="docs/99-luu-tru/vid-minh-hoa-so-do-luong/10-vector-RAG.mp4" type="video/mp4">
-      </video>
+        https://github.com/user-attachments/assets/30932341-445d-44d5-8f22-b66fce437a55
       <p><sub>Tóm tắt nhanh luồng xử lý dữ liệu Vector, Embedding và truy xuất RAG.</sub></p>
     </td>
     <td width="50%" valign="top">
       <h3>05 · AI - Vector - RAG - Embedding (đầy đủ)</h3>
+      <a href="https://drive.google.com/file/d/17rIYI8ocCyz5TLFYJ1NM7kdT8IZ7TN-f/view?usp=sharing" target="_blank"><b>Mở video trên Google Drive</b></a>
       <video controls width="100%">
         <source src="docs/99-luu-tru/vid-minh-hoa-so-do-luong/10-vector-RAG-detail.mp4" type="video/mp4">
       </video>
