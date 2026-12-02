@@ -55,53 +55,196 @@ Hệ thống quy định ba nhóm vai trò chính:
 
 ## Giao diện ứng dụng
 
-Các hình ảnh dưới đây minh họa những màn hình chính trong luồng sử dụng ứng dụng. Ảnh được bố trí theo từng hàng, tối đa ba ảnh mỗi hàng. Khung hiển thị sử dụng chế độ crop để tạo bố cục đồng nhất; tệp ảnh gốc không bị thay đổi.
+Các hình ảnh dưới đây minh họa những màn hình chính và các chức năng tiêu biểu của Foundation Project.
 
-<!-- Các ảnh được tham chiếu theo đường dẫn tương đối từ thư mục gốc repository. -->
+Hình ảnh được bố trí theo dạng bảng **2 cột**, giúp tăng kích thước hiển thị và thuận tiện quan sát chi tiết giao diện. Các ảnh sử dụng đường dẫn tương đối từ thư mục gốc repository.
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/qa-screenshots/01_login_page.png" alt="Trang đăng nhập" width="100%" height="190" style="object-fit: cover;" /><p align="center"><sub>01 · Đăng nhập</sub></p></td>
-    <td width="33%"><img src="docs/qa-screenshots/02_personal_dashboard.png" alt="Dashboard cá nhân" width="100%" height="190" style="object-fit: cover;" /><p align="center"><sub>02 · Dashboard cá nhân</sub></p></td>
-    <td width="33%"><img src="docs/qa-screenshots/03_create_folder_modal.png" alt="Hộp thoại tạo thư mục" width="100%" height="190" style="object-fit: cover;" /><p align="center"><sub>03 · Tạo thư mục</sub></p></td>
+    <td width="50%">
+      <img src="docs/qa-screenshots/01_login_page.png" alt="Trang đăng nhập" width="100%" />
+      <p align="center"><sub>01 · Đăng nhập</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/qa-screenshots/02_personal_dashboard.png" alt="Dashboard cá nhân" width="100%" />
+      <p align="center"><sub>02 · Dashboard cá nhân</sub></p>
+    </td>
   </tr>
   <tr>
-    <td width="33%"><img src="docs/qa-screenshots/04_folder_created_success.png" alt="Thư mục được tạo thành công" width="100%" height="190" style="object-fit: cover;" /><p align="center"><sub>04 · Tạo thư mục thành công</sub></p></td>
-    <td width="33%"><img src="docs/qa-screenshots/05_documents_grid_view.png" alt="Danh sách tài liệu dạng lưới" width="100%" height="190" style="object-fit: cover;" /><p align="center"><sub>05 · Tài liệu dạng lưới</sub></p></td>
-    <td width="33%"><img src="docs/qa-screenshots/06_documents_list_view.png" alt="Danh sách tài liệu dạng danh sách" width="100%" height="190" style="object-fit: cover;" /><p align="center"><sub>06 · Tài liệu dạng danh sách</sub></p></td>
+    <td width="50%">
+      <img src="docs/qa-screenshots/03_create_folder_modal.png" alt="Tạo thư mục" width="100%" />
+      <p align="center"><sub>03 · Tạo thư mục</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/qa-screenshots/04_folder_created_success.png" alt="Tạo thư mục thành công" width="100%" />
+      <p align="center"><sub>04 · Tạo thư mục thành công</sub></p>
+    </td>
   </tr>
   <tr>
-    <td width="33%"><img src="docs/qa-screenshots/07_upload_document_modal.png" alt="Hộp thoại tải tài liệu lên" width="100%" height="190" style="object-fit: cover;" /><p align="center"><sub>07 · Tải tài liệu lên</sub></p></td>
-    <td width="33%"><img src="docs/qa-screenshots/08_groups_list.png" alt="Danh sách nhóm" width="100%" height="190" style="object-fit: cover;" /><p align="center"><sub>08 · Danh sách nhóm</sub></p></td>
-    <td width="33%"><img src="docs/qa-screenshots/09_create_group_modal.png" alt="Hộp thoại tạo nhóm" width="100%" height="190" style="object-fit: cover;" /><p align="center"><sub>09 · Tạo nhóm</sub></p></td>
+    <td width="50%">
+      <img src="docs/qa-screenshots/05_documents_grid_view.png" alt="Tài liệu dạng lưới" width="100%" />
+      <p align="center"><sub>05 · Tài liệu dạng lưới</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/qa-screenshots/06_documents_list_view.png" alt="Tài liệu dạng danh sách" width="100%" />
+      <p align="center"><sub>06 · Tài liệu dạng danh sách</sub></p>
+    </td>
   </tr>
   <tr>
-    <td width="33%"><img src="docs/qa-screenshots/10_group_created_detail.png" alt="Chi tiết nhóm sau khi tạo" width="100%" height="190" style="object-fit: cover;" /><p align="center"><sub>10 · Nhóm đã tạo</sub></p></td>
-    <td width="33%"><img src="docs/qa-screenshots/11_group_space_detail.png" alt="Không gian làm việc nhóm" width="100%" height="190" style="object-fit: cover;" /><p align="center"><sub>11 · Không gian nhóm</sub></p></td>
-    <td width="33%"></td>
+    <td width="50%">
+      <img src="docs/qa-screenshots/07_upload_document_modal.png" alt="Tải tài liệu lên" width="100%" />
+      <p align="center"><sub>07 · Tải tài liệu lên</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/qa-screenshots/08_groups_list.png" alt="Danh sách nhóm" width="100%" />
+      <p align="center"><sub>08 · Danh sách nhóm</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/qa-screenshots/09_create_group_modal.png" alt="Tạo nhóm" width="100%" />
+      <p align="center"><sub>09 · Tạo nhóm</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/qa-screenshots/10_group_created_detail.png" alt="Chi tiết nhóm" width="100%" />
+      <p align="center"><sub>10 · Nhóm đã tạo</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/qa-screenshots/11_group_space_detail.png" alt="Không gian nhóm" width="100%" />
+      <p align="center"><sub>11 · Không gian nhóm</sub></p>
+    </td>
+    <td width="50%"></td>
   </tr>
 </table>
 
-## Video minh họa luồng hoạt động
+## Video và hình ảnh động minh họa
 
-Video dưới đây mô tả luồng thao tác tổng quan của ứng dụng:
+Khu vực này tổng hợp các video và ảnh GIF mô tả những luồng hoạt động tiêu biểu của **Foundation Project**. Nội dung được chia thành từng nhóm chức năng để người xem dễ dàng theo dõi quá trình sử dụng hệ thống.
 
+<h3>LUỒNG HOẠT ĐỘNG CỦA TOÀN HỆ THÔNG</h3>
 <video controls width="100%">
-  <source src="docs/99-luu-tru/minh-hoa-luong-hoat-dong.mp4" type="video/mp4">
-  Trình duyệt không hỗ trợ phát video. Bạn có thể <a href="docs/99-luu-tru/minh-hoa-luong-hoat-dong.mp4">mở video tại đây</a>.
+  <source src="docs/99-luu-tru/vid-minh-hoa-so-do-luong/minh-hoa-luong-hoat-dong-Toan-he-thong.mp4" type="video/mp4">
 </video>
+<p><sub>Video giới thiệu tổng quan toàn bộ luồng hoạt động của ứng dụng.</sub></p>
 
-https://github.com/user-attachments/assets/3ec3ee4c-9da7-4d6c-b4c9-2078d1a5de43
+<br>
 
-Nếu trình xem README trên GitHub không phát video trực tiếp, hãy mở tệp [minh-hoa-luong-hoat-dong.mp4](docs/99-luu-tru/minh-hoa-luong-hoat-dong.mp4).
-
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>01 · Upload tài liệu</h3>
+      <img src="docs/99-luu-tru/vid-minh-hoa-so-do-luong/01-upload-dedup-flow.gif" width="100%" alt="GIF luồng upload và chống trùng lặp tài liệu"/>
+      <p><sub>Minh họa quá trình tải lên và kiểm tra trùng lặp tài liệu cá nhân.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>02 · Không gian NHÓM</h3>
+      <img src="docs/99-luu-tru/vid-minh-hoa-so-do-luong/02-Nhom.gif" width="100%" alt="GIF mời thành viên vào không gian nhóm"/>
+      <p><sub>Minh họa tạo không gian làm việc nhóm và mời thành viên tham gia.</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>03 · Không gian Kho Học Liệu</h3>
+      <video controls width="100%">
+        <source src="docs/99-luu-tru/vid-minh-hoa-so-do-luong/03-duyet-tai-lieu-kho-hoc-lieu.mp4" type="video/mp4">
+      </video>
+      <p><sub>Minh họa quy trình đóng góp và kiểm duyệt tài liệu trên Kho Học Liệu.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>04 · Chia sẻ tài liệu</h3>
+      <video controls width="100%">
+        <source src="docs/99-luu-tru/vid-minh-hoa-so-do-luong/06-chia-se-tai-lieu.mp4" type="video/mp4">
+      </video>
+      <p><sub>Minh họa các tùy chọn chia sẻ và liên kết tài liệu giữa các không gian.</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>05 · AI - Vector - RAG - Embedding (ngắn gọn)</h3>
+      <video controls width="100%">
+        <source src="docs/99-luu-tru/vid-minh-hoa-so-do-luong/10-vector-RAG.mp4" type="video/mp4">
+      </video>
+      <p><sub>Tóm tắt nhanh luồng xử lý dữ liệu Vector, Embedding và truy xuất RAG.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>05 · AI - Vector - RAG - Embedding (đầy đủ)</h3>
+      <video controls width="100%">
+        <source src="docs/99-luu-tru/vid-minh-hoa-so-do-luong/10-vector-RAG-detail.mp4" type="video/mp4">
+      </video>
+      <p><sub>Giải thích chi tiết kiến trúc và quy trình hoạt động của AI - RAG.</sub></p>
+    </td>
+  </tr>
+</table>
 ## Tài liệu dự án
 
-Các tài liệu mô tả chi tiết được lưu trong thư mục `docs/`:
+Foundation Project được xây dựng kèm theo hệ thống tài liệu phục vụ quá trình phân tích, thiết kế, phát triển, kiểm thử và nghiệm thu sản phẩm.
 
-- [Bối cảnh và mục tiêu dự án](docs/boi-canh-va-muc-tieu.md)
-- [Phạm vi sản phẩm và mô hình 3 kho lưu trữ](docs/pham-vi-san-pham.md)
-- [Từ điển thuật ngữ kỹ thuật](docs/thuat-ngu.md)
+Tài liệu được tổ chức theo từng nhóm nội dung. Các tài nguyên có thể được lưu trực tiếp trong repository hoặc trên những nền tảng bên ngoài như Google Drive, Google Docs và Google Slides.
+
+### 1. Tổng quan và phân tích dự án
+
+| Tài liệu | Mô tả | Nguồn |
+|---|---|---|
+| Bối cảnh và mục tiêu | Lý do hình thành, vấn đề cần giải quyết và mục tiêu dự án. | [Xem tài liệu](docs/01-overview/boi-canh-va-muc-tieu.md) |
+| Phạm vi sản phẩm | Phạm vi chức năng và mô hình 3 kho lưu trữ. | [Xem tài liệu](docs/01-overview/pham-vi-san-pham.md) |
+| Từ điển thuật ngữ | Giải thích các thuật ngữ nghiệp vụ và kỹ thuật. | [Xem tài liệu](docs/01-overview/thuat-ngu.md) |
+| Đặc tả yêu cầu | Yêu cầu chức năng và phi chức năng. | [Google Drive](#) |
+
+### 2. Phân tích và thiết kế hệ thống
+
+| Tài liệu | Mô tả | Nguồn |
+|---|---|---|
+| Sơ đồ ERD | Mô hình thực thể và quan hệ cơ sở dữ liệu. | [Xem sơ đồ](https://nguyen06-cse.github.io/Foundation-Project/diagrams/so-do-erd.html) |
+| Use Case Diagram | Sơ đồ các chức năng theo vai trò người dùng. | [Google Drive](#) |
+| Kiến trúc hệ thống | Mô hình tổng thể và cách các thành phần tương tác. | [Google Drive](#) |
+| Thiết kế giao diện | Bản thiết kế UI/UX và luồng trải nghiệm người dùng. | [Figma](#) |
+
+### 3. Tài liệu kỹ thuật
+
+| Tài liệu | Mô tả | Nguồn |
+|---|---|---|
+| Backend | Kiến trúc FastAPI, API và xử lý nghiệp vụ. | [Xem tài liệu](#) |
+| Frontend | Cấu trúc React, quản lý trạng thái và tích hợp API. | [Xem tài liệu](#) |
+| Database | Thiết kế PostgreSQL, bảng dữ liệu, quan hệ và chỉ mục. | [Xem tài liệu](#) |
+| Cơ chế lưu trữ | Quy trình upload, SHA-256, kiểm tra trùng lặp và quản lý tệp. | [Xem tài liệu](#) |
+| API Documentation | Danh sách API và hướng dẫn sử dụng. | [Swagger UI](#) |
+
+### 4. Hướng dẫn sử dụng
+
+| Tài liệu | Đối tượng | Nguồn |
+|---|---|---|
+| Hướng dẫn sinh viên | Quản lý tài liệu cá nhân, nhóm và thư viện cộng đồng. | [Google Drive](#) |
+| Hướng dẫn giảng viên | Quản lý học liệu và thẩm định tài liệu. | [Google Drive](#) |
+| Hướng dẫn quản trị viên | Quản lý người dùng, danh mục và hệ thống. | [Google Drive](#) |
+
+### 5. Kiểm thử và nghiệm thu
+
+| Tài liệu | Mô tả | Nguồn |
+|---|---|---|
+| Test Case | Danh sách các trường hợp kiểm thử chức năng. | [Google Drive](#) |
+| Kết quả kiểm thử | Tổng hợp kết quả và lỗi phát hiện trong quá trình kiểm thử. | [Google Drive](#) |
+| Tiêu chí nghiệm thu | Các tiêu chí đánh giá chất lượng và khả năng vận hành. | [Google Drive](#) |
+
+### 6. Báo cáo và thuyết trình
+
+| Tài liệu | Định dạng | Nguồn |
+|---|---|---|
+| Báo cáo đồ án | DOCX / PDF | [Google Drive](#) |
+| Slide thuyết trình | PPTX / Google Slides | [Google Drive](#) |
+| Đề cương đồ án | DOCX / PDF | [Google Drive](#) |
+| Tài liệu chuẩn bị bảo vệ | DOCX / PDF | [Google Drive](#) |
+
+### 7. Tài nguyên bổ sung
+
+| Tài nguyên | Mô tả | Nguồn |
+|---|---|---|
+| Kho mã nguồn | Mã nguồn chính của dự án. | [GitHub Repository](https://github.com/Nguyen06-CSE/Foundation-Project) |
+| Thiết kế giao diện | Các bản thiết kế và tài nguyên UI/UX. | [Figma](#) |
+| Thư viện số trực tuyến | Truy cập phiên bản demo của ứng dụng. | [Mở ứng dụng](https://macbook-pro-2.taile4a1e8.ts.net/library) |
+
+**Lưu ý:** Những liên kết `#` trong bảng là vị trí chờ cập nhật. Hãy thay thế bằng đường dẫn tài liệu thực tế trước khi công bố README.
 
 ## Tiêu chí nghiệm thu định hướng
 
@@ -121,7 +264,10 @@ Các tài liệu mô tả chi tiết được lưu trong thư mục `docs/`:
 
 </div>
 
+## Truy cập ứng dụng
 
-## bạn hãy truy cập hệ thống tại đây (lưu í không hoạt động khi tôi đóng server)
+Bạn có thể truy cập phiên bản triển khai thử nghiệm tại liên kết bên dưới.
 
-[thư viện số - quản lí tài liệu](https://macbook-pro-2.taile4a1e8.ts.net/library "https://macbook-pro-2.taile4a1e8.ts.net/library")
+[**Thư viện số – Quản lý tài liệu**](https://macbook-pro-2.taile4a1e8.ts.net/library)
+
+> **Lưu ý:** Ứng dụng được triển khai trên máy chủ cá nhân. Đường dẫn chỉ hoạt động khi máy chủ và các dịch vụ liên quan đang được khởi chạy; ứng dụng có thể không truy cập được khi máy chủ tắt.
