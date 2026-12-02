@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">BUG_FIX_REPORT | Thư Viện Số - Foundation Project</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://Nguyen06-CSE.github.io/Foundation-Project/luu-tru/deployment-cu/BUG_FIX_REPORT"><meta data-rh="true" property="og:locale" content="vi"><meta data-rh="true" name="docusaurus_locale" content="vi"><meta data-rh="true" name="docsearch:language" content="vi"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="BUG_FIX_REPORT | Thư Viện Số - Foundation Project"><meta data-rh="true" name="description" content="[!WARNING] TÀI LIỆU LƯU TRỮ LỊCH SỬ"><meta data-rh="true" property="og:description" content="[!WARNING] TÀI LIỆU LƯU TRỮ LỊCH SỬ"><link data-rh="true" rel="icon" href="/Foundation-Project/img/favicon.ico"><link data-rh="true" rel="canonical" href="https://Nguyen06-CSE.github.io/Foundation-Project/luu-tru/deployment-cu/BUG_FIX_REPORT"><link data-rh="true" rel="alternate" href="https://Nguyen06-CSE.github.io/Foundation-Project/luu-tru/deployment-cu/BUG_FIX_REPORT" hreflang="vi"><link data-rh="true" rel="alternate" href="https://Nguyen06-CSE.github.io/Foundation-Project/luu-tru/deployment-cu/BUG_FIX_REPORT" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BUG_FIX_REPORT","item":"https://Nguyen06-CSE.github.io/Foundation-Project/luu-tru/deployment-cu/BUG_FIX_REPORT"}]}</script><link rel="stylesheet" href="/Foundation-Project/assets/css/styles.e73a6fa5.css">
-<script src="/Foundation-Project/assets/js/runtime~main.738b7a49.js" defer="defer"></script>
-<script src="/Foundation-Project/assets/js/main.c1b36674.js" defer="defer"></script>
+<script src="/Foundation-Project/assets/js/runtime~main.ededd6e6.js" defer="defer"></script>
+<script src="/Foundation-Project/assets/js/main.29424f90.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -94,7 +94,7 @@ Do file lưu trên R2 có URL dạng <code>https://pub-xxx.r2.dev/...</code>, ch
 <li class="">Thêm cơ chế Fallback đọc trực tiếp từ Cloudflare R2 nếu DB chưa có cache và tự động lưu ngược lại vào DB.</li>
 </ul>
 </li>
-<li class=""><strong>Đồng Bộ Hóa Upload Hàng Loạt (<a href="/Foundation-Project/assets/files/documents-f91f6f11afe69c2863855dcb1fd5e8a1.py" target="_blank" class=""><code>documents.py</code></a> &amp; <a href="/Foundation-Project/assets/files/groups-66df324b3a872e4a68540d79b1bf8c09.py" target="_blank" class=""><code>groups.py</code></a>)</strong>:
+<li class=""><strong>Đồng Bộ Hóa Upload Hàng Loạt (<a href="/Foundation-Project/assets/files/documents-f91f6f11afe69c2863855dcb1fd5e8a1.py" target="_blank" class=""><code>documents.py</code></a> &amp; <a href="/Foundation-Project/assets/files/groups-49e853187f0f52a0933240a2858ca047.py" target="_blank" class=""><code>groups.py</code></a>)</strong>:
 <ul>
 <li class="">Đưa <code>save_upload_file</code> vào <code>upload_batch_documents</code>, <code>add_files_to_bundle</code> và <code>upload_group_batch_documents</code>. Xóa bỏ hoàn toàn việc ghi file vào ổ cứng local.</li>
 </ul>
@@ -104,7 +104,7 @@ Do file lưu trên R2 có URL dạng <code>https://pub-xxx.r2.dev/...</code>, ch
 <li class="">Hỗ trợ kéo file trực tiếp từ R2 vào bộ nhớ đệm RAM (<code>io.BytesIO</code>) và nén ZIP trả về client.</li>
 </ul>
 </li>
-<li class=""><strong>Sửa Nhận Diện File &amp; Tác Vụ Cập Nhật Ảnh Bìa PDF Nhóm (<a href="/Foundation-Project/assets/files/file_processor-7812da7ee08111fbea19f569e2ed2c97.py" target="_blank" class=""><code>file_processor.py</code></a> &amp; <a href="/Foundation-Project/assets/files/groups-66df324b3a872e4a68540d79b1bf8c09.py" target="_blank" class=""><code>groups.py</code></a>)</strong>:
+<li class=""><strong>Sửa Nhận Diện File &amp; Tác Vụ Cập Nhật Ảnh Bìa PDF Nhóm (<a href="/Foundation-Project/assets/files/file_processor-7812da7ee08111fbea19f569e2ed2c97.py" target="_blank" class=""><code>file_processor.py</code></a> &amp; <a href="/Foundation-Project/assets/files/groups-49e853187f0f52a0933240a2858ca047.py" target="_blank" class=""><code>groups.py</code></a>)</strong>:
 <ul>
 <li class="">Truyền <code>file_path</code> vào <code>get_file_group</code> trong <code>create_thumbnail</code> để nhận diện đuôi file kể cả khi MIME type không rõ ràng.</li>
 <li class="">Nâng cấp endpoint <code>update_group_document_thumbnail</code> hỗ trợ tải tạm PDF từ R2 và upload ảnh bìa mới lên R2.</li>
