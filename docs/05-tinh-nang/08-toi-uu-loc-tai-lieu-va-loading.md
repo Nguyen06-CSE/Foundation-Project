@@ -46,6 +46,36 @@ sequenceDiagram
     Q-->>UI: data mới (isFetching = false) → thay danh sách
 ```
 
+### Quy trình đổi bộ lọc không làm trống danh sách (Stale-While-Revalidate Flow)
+
+**1. Tiếp nhận thay đổi bộ lọc**
+
+Bước 1: Người dùng đổi tab, tag, file type, khoảng thời gian hoặc kiểu sắp xếp trên giao diện.
+
+Bước 2: Hook useDocumentFilters gom các thay đổi vào queryParams và debounce 150ms (riêng ô tìm kiếm giữ debounce 300ms) để tránh gửi request liên tiếp.
+
+Bước 3: Khi queryParams ổn định, hook tạo queryKey mới và chuyển cho TanStack Query.
+
+**2. Giữ danh sách cũ và phản hồi tức thì**
+
+Bước 4: TanStack Query trả placeholderData là danh sách của bộ lọc trước, đồng thời bật isFetching = true.
+
+Bước 5: UI giữ nguyên danh sách cũ, hiển thị dòng "Đang cập nhật...", làm mờ nhẹ danh sách và tạm khóa infinite scroll.
+
+Bước 6: UI ẩn tạm các item chắc chắn không khớp bộ lọc mới (lọc optimistic chỉ áp dụng cho category, file_type, uploaded_within và tag_id).
+
+**3. Gọi API và thay thế bằng dữ liệu thật**
+
+Bước 7: TanStack Query gọi GET /documents/?... kèm AbortSignal.
+
+Bước 8: FastAPI thực hiện truy vấn đã lọc, đếm tổng số bản ghi và hydrate thông tin tag, owner, stats.
+
+Bước 9: PostgreSQL trả về các item phù hợp.
+
+Bước 10: API trả về PaginatedDocuments cho TanStack Query.
+
+Bước 11: TanStack Query nhận dữ liệu mới, đặt isFetching = false và UI thay danh sách cũ bằng kết quả từ server.
+
 Request cũ bị hủy qua `AbortSignal` nếu người dùng đổi filter liên tiếp.
 
 ---

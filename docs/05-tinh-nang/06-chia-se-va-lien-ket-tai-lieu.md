@@ -48,6 +48,56 @@ sequenceDiagram
     end
 ```
 
+### Quy trình chia sẻ tài liệu giữa hai người dùng (Direct Share Flow)
+
+**1. Khởi tạo yêu cầu chia sẻ**
+
+Bước 1: Alice chọn tài liệu cần chia sẻ, chọn người nhận (Bob) và nhập lời nhắn.
+
+Bước 2: UI gửi yêu cầu POST /shares kèm source_document_id, to_user_id và message tới FastAPI Router.
+
+**2. Kiểm tra trùng lặp và ghi nhận lời mời**
+
+Bước 3: API kiểm tra Partial Unique Index uq_document_share_pending để xác định đã có lời mời chia sẻ nào cho cùng tài liệu và cùng người nhận đang ở trạng thái chờ hay chưa.
+
+*Trường hợp đã có lời mời đang chờ Bob duyệt:*
+
+Bước 4: PostgreSQL báo lỗi IntegrityError do vi phạm ràng buộc duy nhất.
+
+Bước 5: API trả về HTTP 400 Bad Request kèm thông báo "Yêu cầu chia sẻ đang chờ xử lý"; UI hiển thị lỗi cho Alice.
+
+*Trường hợp chưa có lời mời trùng:*
+
+Bước 6: API tạo bản ghi trong document_shares với from_user_id, to_user_id và status = 'pending'.
+
+Bước 7: API tạo thông báo trong bảng notifications cho Bob với tiêu đề "Tài liệu mới được chia sẻ".
+
+Bước 8: API phản hồi gửi yêu cầu chia sẻ thành công.
+
+**3. Bob phản hồi lời mời**
+
+Bước 9: Bob nhận thông báo và mở danh sách tài liệu được chia sẻ.
+
+*Nếu Bob chấp thuận (Accept):*
+
+Bước 10: Bob nhấn "Nhận tài liệu".
+
+Bước 11: UI gửi POST /shares/{id}/accept.
+
+Bước 12: API cập nhật document_shares với status = 'accepted'.
+
+Bước 13: API tạo bản sao tài liệu trong Kho cá nhân của Bob (Forking), kế thừa file_path, checksum và file_size từ bản gốc.
+
+Bước 14: API phản hồi; tài liệu xuất hiện trong Kho cá nhân của Bob mà không làm tăng dung lượng lưu trữ.
+
+*Nếu Bob từ chối (Decline):*
+
+Bước 15: Bob nhấn "Từ chối".
+
+Bước 16: UI gửi POST /shares/{id}/decline.
+
+Bước 17: API cập nhật document_shares với status = 'declined'; lời mời không còn hiệu lực.
+
 ---
 
 ## 3. Quy Tắc Nghiệp Vụ & Kiểm Soát Trùng Lặp (Business Rules)

@@ -43,6 +43,40 @@ sequenceDiagram
     UI-->>User: Hiển thị thẻ tài liệu mới kèm thông báo thành công
 ```
 
+### Quy trình xử lý tải lên tài liệu (Document Upload Flow)
+
+**1. Khởi tạo và tiếp nhận yêu cầu**
+
+Bước 1: Người dùng thao tác trên giao diện Personal Dashboard (React), chọn tệp tin từ thiết bị và nhấn nút "Tải lên".
+
+Bước 2: Giao diện (UI) đóng gói dữ liệu tệp tin theo định dạng multipart/form-data và gửi yêu cầu POST /documents/upload tới FastAPI Router.
+
+Bước 3: FastAPI tiếp nhận yêu cầu và chuyển giao dữ liệu cho tầng nghiệp vụ DocumentService để thực hiện băm nội dung nhị phân của tệp bằng thuật toán SHA-256, tạo ra chuỗi định danh duy nhất (checksum).
+
+**2. Kiểm tra trùng lặp (Deduplication) và lưu trữ vật lý**
+
+Bước 4: DocumentService truy vấn cơ sở dữ liệu PostgreSQL (SELECT file_path FROM documents WHERE checksum = :hash AND owner_id = :owner_id) nhằm kiểm tra xem người dùng này đã từng tải lên tệp tin có nội dung giống hệt trước đó hay chưa. Hệ thống rẽ thành 2 nhánh xử lý:
+
+*Trường hợp 1 – Đã tồn tại bản ghi có cùng Checksum (Tệp trùng lặp):*
+
+Bước 5 & 6: PostgreSQL trả về đường dẫn tệp vật lý hiện có (file_path). DocumentService bỏ qua bước lưu trữ đĩa để tiết kiệm dung lượng, đồng thời tạo một bản ghi metadata mới trong bảng documents trỏ tới đường dẫn tệp vật lý cũ.
+
+*Trường hợp 2 – Tệp tin mới hoàn toàn:*
+
+Bước 7 & 8: DocumentService ghi tệp tin mới vào hệ thống lưu trữ cục bộ (Local Filesystem) theo cấu trúc thư mục storage/{owner_id}/{uuid}.{ext}.
+
+Bước 9: Sau khi hệ thống tệp xác nhận ghi thành công, DocumentService thực hiện lưu thông tin metadata của tài liệu (tiêu đề, đường dẫn vật lý mới, mã băm) vào bảng documents trong PostgreSQL.
+
+**3. Khởi tạo thống kê, ghi nhật ký và phản hồi**
+
+Bước 10: DocumentService tiếp tục tạo bản ghi thống kê ban đầu cho tài liệu trong bảng document_stats với lượt xem mặc định bằng 0 (views_count = 0).
+
+Bước 11: Hệ thống ghi nhận lịch sử thao tác tải lên (Action: UPLOAD) vào bảng nhật ký hoạt động (download_logs / activities).
+
+Bước 12: PostgreSQL xác nhận hoàn tất toàn bộ giao dịch (Transaction), đảm bảo tính toàn vẹn dữ liệu giữa các bảng.
+
+Bước 13 & 14: FastAPI Router trả về mã trạng thái HTTP 201 Created kèm theo thông tin metadata của tài liệu vừa tạo cho Personal Dashboard. Giao diện lập tức cập nhật, hiển thị thẻ tài liệu mới và thông báo tải lên thành công cho người dùng.
+
 ---
 
 ## 3. Quy Tắc Nghiệp Vụ & Ràng Buộc (Business Rules)

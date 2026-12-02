@@ -24,6 +24,17 @@ Giúp người dùng đọc nhanh nội dung tài liệu ngay trên trình duy�
 +--------------------------------------------------------------------------------------------------+
 ```
 
+### Cơ chế xem trước theo định dạng tệp (Preview by File Type)
+
+Sơ đồ chia cơ chế xem trước phía trình duyệt thành bốn nhánh theo định dạng tệp:
+
+1. **Tệp PDF**: PDF.js dựng nội dung vector lên HTML5 Canvas, cho phép chuyển trang và phóng to mà không cần tải toàn bộ tệp về máy.
+2. **Tệp Markdown (.md)**: react-markdown kết hợp Prism dựng cây DOM an toàn và đánh dấu cú pháp cho các khối mã.
+3. **Tệp hình ảnh**: thẻ HTML `<img>` hiển thị trực tiếp, hỗ trợ phóng to, thu nhỏ và xoay ảnh.
+4. **Tệp văn phòng**: hệ thống ưu tiên luồng tải xuống hoặc stream, đồng thời hiển thị thông tin tệp và ảnh xem trước trang bìa thay vì dựng lại toàn bộ định dạng.
+
+Mỗi nhánh đều nhận tệp từ API theo cơ chế stream, nên trình duyệt chỉ tải phần nội dung cần hiển thị và có thể yêu cầu thêm dữ liệu khi người dùng chuyển trang hoặc phóng to.
+
 ---
 
 ## 3. Quy Tắc Nghiệp Vụ & An Toàn Nội Dung (Business Rules)

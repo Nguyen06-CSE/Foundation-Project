@@ -46,6 +46,52 @@ sequenceDiagram
     API-->>UI: Cập nhật trạng thái thành công
 ```
 
+### Quy trình nộp và phê duyệt học liệu (Submission & Review Flow)
+
+**1. Nộp hồ sơ**
+
+Bước 1: Người nộp (sinh viên hoặc giảng viên) chọn tài liệu cá nhân, chọn Khoa và Môn học, nhập ghi chú rồi nhấn "Nộp duyệt".
+
+Bước 2: UI gửi yêu cầu POST /library/submit kèm source_document_id, subject_id và note tới FastAPI Router.
+
+Bước 3: API tạo bản ghi hồ sơ trong bảng community_submissions với trạng thái status = 'pending'.
+
+Bước 4: API phản hồi nộp hồ sơ thành công; hồ sơ chuyển vào hàng đợi chờ duyệt.
+
+**2. Tiếp nhận và thẩm định**
+
+Bước 5: Người duyệt (giảng viên hoặc admin) mở danh sách hồ sơ chờ duyệt tại /library/admin/submissions.
+
+Bước 6: UI gọi GET /library/admin/submissions?status=pending.
+
+Bước 7: API trả về danh sách hồ sơ kèm bản xem trước để người duyệt kiểm tra nội dung.
+
+**3. Nhánh phê duyệt (Approve)**
+
+Bước 8: Người duyệt nhấn "Duyệt học liệu".
+
+Bước 9: UI gửi POST /library/admin/submissions/{id}/approve.
+
+Bước 10: API cập nhật community_submissions với status = 'approved', reviewed_by = :uid và reviewed_at = now().
+
+Bước 11: API sao chép tài liệu sang bảng documents với is_community_shared = true, xuất bản vào Kho học liệu số của môn học tương ứng.
+
+Bước 12: API gửi thông báo (Notification) tới người nộp về việc hồ sơ đã được duyệt.
+
+**4. Nhánh từ chối (Reject)**
+
+Bước 13: Người duyệt nhập lý do từ chối và nhấn "Từ chối".
+
+Bước 14: UI gửi POST /library/admin/submissions/{id}/reject kèm reject_reason.
+
+Bước 15: API cập nhật community_submissions với status = 'rejected' và reject_reason = :reason.
+
+Bước 16: API gửi thông báo kèm lý do từ chối tới người nộp.
+
+**5. Phản hồi**
+
+Bước 17: API trả về UI thông báo cập nhật trạng thái thành công; danh sách hồ sơ được làm mới để phản ánh kết quả duyệt hoặc từ chối.
+
 ---
 
 ## 3. Quy Tắc Nghiệp Vụ & Ràng Buộc (Business Rules)

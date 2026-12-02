@@ -34,6 +34,34 @@ sequenceDiagram
     Note over Member,UI: Thành viên truy cập Kho nhóm và xem/tải tài liệu chung
 ```
 
+### Quy trình mời và tham gia nhóm (Workspace Invitation & Join Flow)
+
+**1. Mời thành viên mới**
+
+Bước 1: Trưởng nhóm (Owner) mở giao diện Workspace UI và nhập địa chỉ email của thành viên cần mời.
+
+Bước 2: UI gửi yêu cầu POST /workspaces/{id}/invite tới FastAPI Router.
+
+Bước 3: API tạo bản ghi lời mời trong bảng workspace_invitations với mã token định danh và trạng thái ban đầu status = 'pending'.
+
+Bước 4: API phản hồi tạo lời mời thành công; UI hiển thị liên kết lời mời để Owner gửi cho thành viên.
+
+**2. Chấp nhận lời mời**
+
+Bước 5: Thành viên mới mở liên kết lời mời và nhấn "Chấp nhận".
+
+Bước 6: UI gửi yêu cầu POST /workspaces/join?token={token} tới FastAPI Router.
+
+Bước 7: API thêm bản ghi vào bảng workspace_members với workspace_id, user_id và role = 'member'.
+
+Bước 8: API cập nhật trạng thái lời mời trong bảng workspace_invitations thành 'accepted'.
+
+Bước 9: API phản hồi tham gia thành công; UI chuyển thành viên vào không gian làm việc của nhóm.
+
+**3. Truy cập kho nhóm**
+
+Sau bước 9, thành viên mới có thể truy cập Kho nhóm để xem và tải các tài liệu chung theo quyền của vai trò member. Các thao tác mời, xóa thành viên hoặc thay đổi cấu hình nhóm vẫn thuộc quyền của owner và admin.
+
 ---
 
 ## 3. Quy Tắc Nghiệp Vụ & Phân Quyền (Business Rules)
