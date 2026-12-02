@@ -6,6 +6,8 @@ sidebar_position: 2
 
 # 📊 SƠ ĐỒ THỰC THỂ QUAN HỆ (ERD)
 
+<a href="/Foundation-Project/diagrams/so-do-erd.html" target="_blank" rel="noopener noreferrer">Mở sơ đồ ERD tương tác</a> (mở trong tab mới).
+
 Hệ thống cơ sở dữ liệu **Foundation Project** bao gồm **26 bảng dữ liệu nghiệp vụ**, được tổ chức thành 5 miền chức năng mạch lạc:
 
 1. **Miền Người dùng & Định danh**: `users`, `faculties`, `classes`
