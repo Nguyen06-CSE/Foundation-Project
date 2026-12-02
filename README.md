@@ -160,6 +160,7 @@ Khu vực này tổng hợp các video và ảnh GIF mô tả những luồng ho
   <tr>
     <td width="50%" valign="top">
       <h3>05 · AI - Vector - RAG - Embedding (ngắn gọn)</h3>
+      https://github.com/user-attachments/assets/30932341-445d-44d5-8f22-b66fce437a55
       <video controls width="100%">
         <source src="docs/99-luu-tru/vid-minh-hoa-so-do-luong/10-vector-RAG.mp4" type="video/mp4">
       </video>
