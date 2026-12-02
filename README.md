@@ -145,18 +145,15 @@ Khu vực này tổng hợp các video và ảnh GIF mô tả những luồng ho
     </td>
   </tr>
   <tr>
+   <tr>
     <td width="50%" valign="top">
       <h3>03 · Không gian Kho Học Liệu</h3>
-      <video controls width="100%">
-        <source src="docs/99-luu-tru/vid-minh-hoa-so-do-luong/03-duyet-tai-lieu-kho-hoc-lieu.mp4" type="video/mp4">
-      </video>
+      <img src="docs/99-luu-tru/vid-minh-hoa-so-do-luong/03-duyet-tai-lieu-kho-hoc-lieu.gif" width="100%" alt="GIF duyệt tài liệu kho học liệu"/>
       <p><sub>Minh họa quy trình đóng góp và kiểm duyệt tài liệu trên Kho Học Liệu.</sub></p>
     </td>
     <td width="50%" valign="top">
       <h3>04 · Chia sẻ tài liệu</h3>
-      <video controls width="100%">
-        <source src="docs/99-luu-tru/vid-minh-hoa-so-do-luong/06-chia-se-tai-lieu.mp4" type="video/mp4">
-      </video>
+      <img src="docs/99-luu-tru/vid-minh-hoa-so-do-luong/06-chia-se-tai-lieu.gif" width="100%" alt="GIF chia sẻ tài liệu"/>
       <p><sub>Minh họa các tùy chọn chia sẻ và liên kết tài liệu giữa các không gian.</sub></p>
     </td>
   </tr>
@@ -177,6 +174,7 @@ Khu vực này tổng hợp các video và ảnh GIF mô tả những luồng ho
     </td>
   </tr>
 </table>
+
 ## Tài liệu dự án
 
 Foundation Project được xây dựng kèm theo hệ thống tài liệu phục vụ quá trình phân tích, thiết kế, phát triển, kiểm thử và nghiệm thu sản phẩm.
