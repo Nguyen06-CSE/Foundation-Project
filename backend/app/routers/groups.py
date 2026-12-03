@@ -51,10 +51,11 @@ from app.services.document_service import (
 from app.constants.activity_actions import ActivityAction
 from app.services.file_service import (
     checksum_for_file,
-    download_r2_to_temp_file,
     safe_remove as _safe_remove,
     save_upload_file,
     upload_bytes_to_r2,
+    local_file_copy,
+    local_storage_path,
 )
 from app.services.folder_service import get_folders_with_stats
 from app.services.file_processor import create_thumbnail
@@ -690,28 +691,18 @@ async def update_group_document_thumbnail(
         
     import asyncio
     loop = asyncio.get_event_loop()
-    effective_path = document.file_path
-    temp_file = None
-    if not os.path.exists(effective_path):
-        temp_file = download_r2_to_temp_file(document.file_path, suffix=".pdf")
-        if temp_file and temp_file.exists():
-            effective_path = str(temp_file)
-
-    try:
+    with local_file_copy(document.file_path, suffix=".pdf") as resolved_path:
+        if not resolved_path:
+            raise HTTPException(status_code=404, detail="Tệp tin không tồn tại trên hệ thống lưu trữ")
         thumbnail_path = await loop.run_in_executor(
-            None, create_thumbnail, effective_path, document.file_type, document.id, page_number
+            None, create_thumbnail, str(resolved_path), document.file_type, document.id, page_number
         )
-    finally:
-        if temp_file and temp_file.exists():
-            try:
-                temp_file.unlink()
-            except Exception:
-                pass
 
     if thumbnail_path:
-        if os.path.exists(thumbnail_path):
+        thumbnail_local = local_storage_path(thumbnail_path)
+        if thumbnail_local and thumbnail_local.exists():
             try:
-                with open(thumbnail_path, "rb") as f:
+                with thumbnail_local.open("rb") as f:
                     upload_bytes_to_r2(thumbnail_path, f.read(), "image/jpeg")
             except Exception as up_err:
                 import logging

@@ -9,6 +9,7 @@ from app.core.dependencies import get_current_user
 from app.models.user import User
 from app.models.document import Document
 from app.services import evidence_search
+from app.core.demo_logger import demo_info
 from app.services.group_service import require_write_permission
 
 router = APIRouter(prefix="/documents", tags=["document_insights"])
@@ -74,6 +75,13 @@ async def chunk(document_id: int, chunk_id: int, db: AsyncSession = Depends(get_
 
 @router.post("/{document_id}/questions")
 async def question(document_id: int, payload: Question, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+    # ============================================================
+    # REGION: DEMO LOGGING - AI QUESTION ANSWERING
+    # ============================================================
+    demo_info(f"🤖 Đang tìm nguồn cho câu hỏi: {payload.question}")
+    # ============================================================
+    # END REGION: DEMO LOGGING - AI QUESTION ANSWERING
+    # ============================================================
     return await evidence_search.question(db, user.id, document_id, payload.question)
 
 

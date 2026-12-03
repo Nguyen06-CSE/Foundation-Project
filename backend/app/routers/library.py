@@ -25,6 +25,7 @@ from app.models.document import Document
 from app.models.document_stats import DocumentStats
 from app.models.document_rating import DocumentRating
 from app.models.community_submission import CommunitySubmission
+from app.core.demo_logger import demo_info
 from app.models.download_log import DownloadLog
 from app.models.document_tag import document_tags
 from app.models.tag import Tag
@@ -864,6 +865,16 @@ async def submit_document_to_library(
 
     await db.commit()
     await db.refresh(submission)
+
+    # ============================================================
+    # REGION: DEMO LOGGING - COMMUNITY SUBMISSION
+    # ============================================================
+    demo_info(f"📚 Đã gửi học liệu lên cộng đồng: {src_doc.title}")
+    demo_info("⏳ Học liệu đang chờ Admin duyệt")
+    # ============================================================
+    # END REGION: DEMO LOGGING - COMMUNITY SUBMISSION
+    # ============================================================
+
     background_tasks.add_task(
         _log_activity, db, payload.source_document_id, current_user.id,
         ActivityAction.CONTRIBUTED, "library", None, None, 0,
@@ -1295,6 +1306,14 @@ async def approve_submission(
 
     await db.commit()
     await db.refresh(submission)
+
+    # ============================================================
+    # REGION: DEMO LOGGING - COMMUNITY APPROVAL
+    # ============================================================
+    demo_info(f"✅ Admin đã duyệt và công khai học liệu: {source_doc.title}")
+    # ============================================================
+    # END REGION: DEMO LOGGING - COMMUNITY APPROVAL
+    # ============================================================
 
     submitter = await db.get(User, submission.submitter_id)
 

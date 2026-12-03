@@ -51,7 +51,61 @@ Hệ thống quy định ba nhóm vai trò chính:
 - **Cơ sở dữ liệu:** PostgreSQL, sử dụng các ràng buộc và chỉ mục phù hợp với mô hình dữ liệu.
 - **Tìm kiếm toàn văn:** PostgreSQL Full-Text Search (`tsvector`) kết hợp chỉ mục GIN.
 - **Khử trùng lặp tệp:** SHA-256 checksum để nhận diện các tệp có nội dung giống nhau và hỗ trợ lưu trữ đơn bản.
-- **Triển khai cục bộ:** định hướng Local Deployment / Offline-First, phù hợp cho việc cài đặt và trình diễn trong môi trường nội bộ.
+- **Triển khai cục bộ:** định hướng Localhost-First, phù hợp cho việc cài đặt và trình diễn trong môi trường nội bộ; các chức năng semantic/AI có thể bật thêm provider embedding.
+
+## Tra cứu ngữ nghĩa và hỗ trợ AI
+
+Foundation Project có một lớp xử lý nội dung và truy xuất dựa trên vector, xây dựng trên PostgreSQL. Sau khi tài liệu được tải lên, hệ thống có thể kết hợp nội dung Markdown do bộ chuyển đổi tài liệu tạo ra với phần văn bản OCR lưu trong `document.content`, loại bỏ phần trùng lặp rồi chia thành các đoạn có thể truy nguyên về mục, trang hoặc slide gốc.
+
+Các chức năng hiện có gồm:
+
+- **Tìm kiếm kết hợp:** kết hợp PostgreSQL Full-Text Search với tìm kiếm ngữ nghĩa bằng `pgvector`; kết quả được hợp nhất bằng Reciprocal Rank Fusion. Người dùng có thể nhận biết tài liệu được tìm thấy bằng tiêu đề, nội dung hoặc ngữ nghĩa.
+- **Hỏi đáp căn bản có dẫn nguồn:** trả lời dựa trên các câu hoặc đoạn đã có trong tài liệu, kèm citation để mở lại đúng nguồn. Khi chưa đủ căn cứ, hệ thống trả trạng thái thiếu căn cứ thay vì tự suy đoán.
+- **Tóm tắt theo mục:** chọn các câu đại diện từ nội dung đã lập chỉ mục, giữ thứ tự mục và liên kết từng ý với đoạn nguồn. Tóm tắt được hiển thị cùng phần mô tả và không ghi đè mô tả gốc.
+- **Gợi ý thẻ (tag):** đề xuất cả tag đã tồn tại trong kho và tag mới dựa trên nội dung tài liệu. Người dùng phải xác nhận trước khi dữ liệu được ghi.
+- **Tài liệu liên quan:** tìm các tài liệu có nội dung tương đồng trong phạm vi người dùng được phép đọc, đồng thời loại tài liệu hiện tại và bản sao trùng checksum.
+- **Thống kê chủ đề quan tâm:** tổng hợp môn/khoa, tag và hoạt động đọc trong khoảng 7 hoặc 30 ngày để người dùng nhận biết nhóm nội dung thường quan tâm.
+
+Luồng xử lý được thực hiện bởi `index_worker` chạy riêng với API server. Worker lưu trạng thái `pending`, `retry`, `ready`, `empty` hoặc `failed`, ghi các đoạn vào `document_chunks` và chỉ công bố một bộ index active sau khi xử lý thành công. Các chức năng semantic/AI cần provider embedding tương thích OpenAI; tìm kiếm toàn văn vẫn có thể hoạt động độc lập khi provider không khả dụng.
+
+> **Phạm vi hiện tại:** đây là RAG căn bản dựa trên nội dung gốc, chưa phải hỏi đáp sinh văn bản nâng cao. OCR chuyên biệt theo ngôn ngữ và model sinh câu trả lời local/API là hướng mở rộng sau này. Xem [đặc tả AI/vector](docs/05-tinh-nang/10-tra-cuu-ho-tro-AI-va-goi-y-noi-dung.md), [kiến trúc](docs/03-kien-truc/ai-vector-va-rag-co-ban.md) và [hồ sơ nghiệm thu](docs/06-kiem-thu-va-han-che/kiem-thu-ai-vector-va-ket-qua-nghiem-thu.md).
+
+## Đóng góp cá nhân
+
+Đây là đồ án do **một sinh viên thực hiện toàn bộ**, từ phân tích yêu cầu, thiết kế cơ sở dữ liệu và kiến trúc, xây dựng backend/frontend đến tích hợp xử lý tài liệu, kiểm thử và biên soạn tài liệu. Các đóng góp kỹ thuật trọng tâm nằm ở việc vận dụng và kết hợp các công nghệ để giải quyết những bài toán sau:
+
+- **Tìm kiếm học liệu theo nhiều phương án:** triển khai tìm kiếm từ khóa bằng PostgreSQL Full-Text Search (FTS), xử lý tiếng Việt có dấu/không dấu với `unaccent`, đồng thời tích hợp tìm kiếm ngữ nghĩa bằng embedding và `pgvector`. Với tìm kiếm kết hợp (hybrid), sử dụng Reciprocal Rank Fusion (RRF) để hợp nhất thứ hạng từ tiêu đề, nội dung và ngữ nghĩa, thay vì cộng trực tiếp các điểm số khác thang đo. Kết quả được gom theo tài liệu để tài liệu có nhiều đoạn không chiếm ưu thế chỉ vì độ dài; giao diện nhận thông tin về phương thức đã tìm thấy kết quả. Khi provider embedding không khả dụng, hệ thống thông báo phần ngữ nghĩa không sẵn sàng và vẫn phục vụ các phương thức từ khóa đã được chọn. Xem [mã xử lý truy xuất](backend/app/services/evidence_search.py) và [kiểm thử hybrid](backend/tests/test_hybrid_search.py).
+
+- **Hỏi đáp có căn cứ và truy nguyên nguồn:** xây dựng luồng truy xuất phục vụ RAG căn bản, từ thu thập nội dung Markdown/văn bản trích xuất, loại trùng, chia đoạn đến lưu vị trí nguồn. Phần hỏi đáp lựa chọn câu gốc phù hợp và trả kèm dẫn nguồn; phần tóm tắt giữ thứ tự mục và liên kết về đoạn tài liệu. Hệ thống phân biệt tài liệu chưa lập chỉ mục với trường hợp đã xử lý nhưng không đủ căn cứ trả lời. Phạm vi hiện tại là truy xuất và trích xuất nội dung, chưa tích hợp mô hình sinh câu trả lời nâng cao hay tự huấn luyện mô hình embedding. Xem [kiến trúc AI/vector](docs/03-kien-truc/ai-vector-va-rag-co-ban.md) và [kiểm thử hỏi đáp, dẫn nguồn](backend/tests/test_document_insights.py).
+
+- **Lập chỉ mục nền và xử lý lỗi vận hành:** xây dựng worker chạy riêng với API, quản lý vòng đời lập chỉ mục, chia lô gọi embedding và xử lý giới hạn tần suất của provider. Cơ chế khóa công việc và duy trì quyền xử lý giúp tránh hai worker cùng nhận một tác vụ; checksum được dùng để nhận biết nội dung thay đổi. Bộ chỉ mục mới chỉ được công bố sau khi xử lý thành công, đồng thời có cơ chế thử lại hoặc ghi nhận thất bại. Xem [worker](backend/app/services/index_worker.py) và [kiểm thử lập chỉ mục](backend/tests/test_document_indexing.py).
+
+- **Kết hợp chia sẻ dữ liệu với kiểm soát quyền và vòng đời tệp:** tổ chức mô hình ba kho, kiểm tra quyền truy cập tài liệu trong các luồng truy xuất và dẫn nguồn, đồng thời dùng SHA-256 để nhận diện nội dung trùng lặp. Khi xóa dữ liệu, kiểm tra các tham chiếu còn lại trước khi xóa tệp vật lý để tránh ảnh hưởng đến tài liệu đang dùng chung tệp. Xem [thiết kế phân quyền](docs/03-kien-truc/bao-mat-va-phan-quyen.md) và [kiểm thử lưu trữ, tham chiếu tệp](backend/tests/test_storage_dedup.py).
+
+- **Xây dựng công cụ kiểm chứng giải pháp:** thiết kế bộ dữ liệu đánh giá có tài liệu nhiều định dạng, bản sao trùng nội dung, câu hỏi có đáp án, ngoài quyền và không có căn cứ; xây dựng runner so sánh FTS, vector và hybrid trên cùng dữ liệu. Bên cạnh các ca chức năng, bộ kiểm thử còn bao phủ lỗi provider, chỉ mục cũ, tác vụ đồng thời và dẫn nguồn không còn hợp lệ. Xem [bộ đánh giá tìm kiếm](backend/tests/evaluation/README.md).
+
+## Kết quả đạt được
+
+Sản phẩm đã hiện thực các phân hệ kho cá nhân, kho nhóm và kho học liệu cộng đồng cùng các chức năng tra cứu, chia sẻ và xử lý nội dung được giới thiệu ở trên. Các bằng chứng dưới đây làm rõ mức độ kiểm chứng của những phần kỹ thuật trọng tâm; số liệu được trích từ hồ sơ đã lưu, không phải kết quả chạy lại tại thời điểm chỉnh sửa README.
+
+| Hạng mục | Kết quả và phạm vi xác minh | Minh chứng |
+|---|---|---|
+| Kiểm thử mã nguồn AI/vector | Hồ sơ ghi nhận bộ kiểm thử trọng tâm đạt **54 passed, 12 warnings** sau các thay đổi trạng thái/UI; kiểm tra TypeScript và production build frontend thành công. Đây là kết quả của bộ kiểm thử được chọn, không đại diện cho nghiệm thu toàn hệ thống. | [Hồ sơ nghiệm thu](docs/06-kiem-thu-va-han-che/kiem-thu-ai-vector-va-ket-qua-nghiem-thu.md) |
+| Lập chỉ mục và khai thác nội dung | Lần nghiệm thu được ghi nhận cho tài liệu mẫu `#1085` có một bộ chỉ mục active ở trạng thái `ready`, **9 đoạn/9 embedding**; tìm kiếm, hỏi đáp có/thiếu căn cứ, tóm tắt và thống kê 7/30 ngày đã được chạy ở mức service. | [Kết quả vận hành mẫu](docs/06-kiem-thu-va-han-che/kiem-thu-ai-vector-va-ket-qua-nghiem-thu.md) |
+| Kiểm soát truy xuất theo quyền | Trong benchmark tìm kiếm, cả ba phương án ghi nhận **0/6 truy vấn ngoài quyền làm lộ tài liệu bị cấm**. Kết quả giới hạn trong các tình huống của bộ dữ liệu thử. | [Báo cáo benchmark](backend/tests/evaluation/reports/hybrid_benchmark.md) |
+| Kiểm thử các tình huống lỗi | Đã xây dựng ca kiểm thử fallback khi provider lỗi, nguồn trích dẫn cũ, mất quyền xử lý tác vụ, tranh chấp giữa worker và xóa tệp còn tham chiếu. Việc có ca kiểm thử được phân biệt với kết quả chạy nghiệm thu thực tế. | [Bộ kiểm thử backend](backend/tests/) |
+
+**So sánh các phương án tìm kiếm.** Báo cáo ngày **27/11/2026** sử dụng bộ dữ liệu tổng hợp gồm **30 tài liệu và 60 câu hỏi**: 48 câu có đáp án, 6 câu ngoài quyền và 6 câu không có căn cứ. Hit@5 là tỷ lệ câu hỏi có ít nhất một tài liệu đúng trong 5 kết quả đầu, được tính trên 48 câu có đáp án.
+
+| Phương án | Hit@5 | Thời gian truy xuất p50 | Thời gian truy xuất p95 |
+|---|---:|---:|---:|
+| Từ khóa (FTS) | 89,58% | 288,42 ms | 476,94 ms |
+| Ngữ nghĩa (vector) | 89,58% | 80,92 ms | 135,28 ms |
+| Kết hợp (hybrid/RRF) | 100% | 129,25 ms | 176,94 ms |
+
+Trong lần đo này, hybrid tìm được tài liệu đúng trong top 5 cho toàn bộ câu hỏi có đáp án của bộ thử. Thời gian trên chỉ đo bước truy xuất với **embedding đã được cache**, không phải thời gian từ thao tác trên giao diện đến khi hiển thị kết quả. Xem [báo cáo chi tiết](backend/tests/evaluation/reports/hybrid_benchmark.md) và [dữ liệu kết quả JSON](backend/tests/evaluation/reports/hybrid_benchmark.json).
+
+**Giới hạn của kết quả:** ở cùng benchmark, vector và hybrid vẫn trả kết quả cho cả 6 câu không có căn cứ, trong khi FTS không trả kết quả cho các câu này. Vì vậy, có kết quả tương đồng không đồng nghĩa có bằng chứng trả lời; bước kiểm tra căn cứ của hỏi đáp cần được đánh giá riêng. Bộ dữ liệu còn nhỏ và tổng hợp, nên chưa thể suy rộng thành chất lượng tìm kiếm trên kho học liệu thực tế. Hồ sơ nghiệm thu cũng còn ghi nhận các phần cần xác minh thêm: ma trận quyền trên môi trường chạy thật, tích hợp tải lên, kiểm thử trình duyệt với worker và đánh giá độ liên quan trên dữ liệu rộng hơn.
 
 ## Giao diện ứng dụng
 
@@ -251,7 +305,7 @@ Tài liệu được tổ chức theo từng nhóm nội dung. Các tài nguyên
 | Toàn vẹn dữ liệu | Tệp tải lên và tải xuống giữ nguyên SHA-256 checksum. |
 | Tiết kiệm dung lượng | Nhiều lần tải lên cùng một nội dung không làm phát sinh nhiều bản lưu vật lý. |
 | Hiệu năng tìm kiếm | Hướng đến thời gian phản hồi truy vấn Full-Text Search dưới 100 ms trong môi trường local. |
-| Khả năng vận hành độc lập | Có thể khởi chạy và trình diễn các chức năng khi không có kết nối Internet, theo cấu hình triển khai. |
+| Khả năng vận hành độc lập | Có thể khởi chạy và trình diễn phần lõi trên máy cá nhân; semantic/AI phụ thuộc provider embedding nếu được bật. |
 
 ---
 

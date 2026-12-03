@@ -34,6 +34,7 @@ from app.core.config import s3_client, settings
 from app.core.database import AsyncSessionLocal, get_db
 from app.core.dependencies import get_current_user, get_optional_user
 from app.core.security import decode_access_token
+from app.core.demo_logger import demo_info, demo_warning
 from app.models.document import Document
 from app.models.document_stats import DocumentStats
 from app.models.download_log import DownloadLog
@@ -49,9 +50,10 @@ from app.constants.activity_actions import ActivityAction
 from app.services.file_service import (
     checksum_for_file,
     download_file_from_r2,
-    download_r2_to_temp_file,
     get_file_url,
     get_r2_key_from_path,
+    local_file_copy,
+    local_storage_path,
     safe_remove as _safe_remove,
     save_upload_file,
     upload_bytes_to_r2,
@@ -75,43 +77,60 @@ class AddFromPersonalPayload(BaseModel):
 async def _process_document_background(doc_id: int, file_path: str, mime_type: str):
     """Chạy nền: extract text + tạo thumbnail + generate markdown, hỗ trợ file lưu trên Cloudflare R2"""
     async with AsyncSessionLocal() as db:
-        temp_file = None
         try:
             doc = await db.get(Document, doc_id)
             if not doc:
                 return
 
+            # ============================================================
+            # REGION: DEMO LOGGING - DOCUMENT PROCESSING
+            # ============================================================
+            demo_info(f"🔄 Đang xử lý nội dung tài liệu: {doc.title}")
+            # ============================================================
+            # END REGION: DEMO LOGGING - DOCUMENT PROCESSING
+            # ============================================================
+
             # Nếu tài liệu đã có đầy đủ thumbnail, markdown và content (tái sử dụng từ CAS), bỏ qua xử lý nặng
             if doc.thumbnail_path and doc.markdown_path and doc.content:
                 return
 
-            effective_path = file_path
-            # Nếu file không tồn tại trên ổ đĩa local, tải tạm thời từ Cloudflare R2 về để xử lý
-            if not os.path.exists(effective_path):
-                suffix = Path(file_path).suffix or (Path(doc.title).suffix if doc.title else "")
-                temp_file = download_r2_to_temp_file(file_path, suffix=suffix)
-                if temp_file and temp_file.exists():
-                    effective_path = str(temp_file)
+            suffix = Path(file_path).suffix or (Path(doc.title).suffix if doc.title else "")
+            with local_file_copy(file_path, suffix=suffix) as resolved_path:
+                if not resolved_path:
+                    # ============================================================
+                    # REGION: DEMO LOGGING - DOCUMENT FILE MISSING
+                    # ============================================================
+                    demo_warning("❌ Không tìm thấy file tài liệu trong hệ thống lưu trữ")
+                    # ============================================================
+                    # END REGION: DEMO LOGGING - DOCUMENT FILE MISSING
+                    # ============================================================
+                    if os.getenv("DEMO_MODE", "").lower() not in {"1", "true", "yes", "on"}:
+                        logging.getLogger(__name__).warning(
+                            "Không tìm thấy file nguồn để xử lý document_id=%s", doc_id
+                        )
+                    return
 
-            loop = asyncio.get_event_loop()
-            content = await loop.run_in_executor(
-                None, extract_text, effective_path, mime_type
-            )
-            thumbnail_path = await loop.run_in_executor(
-                None, create_thumbnail, effective_path, mime_type, doc_id
-            )
-            markdown_path = await loop.run_in_executor(
-                None, generate_markdown, effective_path, doc_id
-            )
+                effective_path = str(resolved_path)
+                loop = asyncio.get_event_loop()
+                content = await loop.run_in_executor(
+                    None, extract_text, effective_path, mime_type
+                )
+                thumbnail_path = await loop.run_in_executor(
+                    None, create_thumbnail, effective_path, mime_type, doc_id
+                )
+                markdown_path = await loop.run_in_executor(
+                    None, generate_markdown, effective_path, doc_id
+                )
 
             # Chỉ ghi đè content nếu trích xuất được nội dung mới, không xóa trắng nội dung đã có
             if content and content.strip():
                 doc.content = content
 
-            if thumbnail_path and os.path.exists(thumbnail_path):
+            thumbnail_local = local_storage_path(thumbnail_path)
+            if thumbnail_path and thumbnail_local and thumbnail_local.exists():
                 # Đồng bộ thumbnail lên Cloudflare R2
                 try:
-                    with open(thumbnail_path, "rb") as f:
+                    with thumbnail_local.open("rb") as f:
                         upload_bytes_to_r2(thumbnail_path, f.read(), "image/jpeg")
                 except Exception as up_err:
                     logging.getLogger(__name__).warning(f"Lỗi upload thumbnail lên R2: {up_err}")
@@ -122,35 +141,47 @@ async def _process_document_background(doc_id: int, file_path: str, mime_type: s
                     None, extract_first_image_from_markdown, markdown_path, doc_id
                 )
                 if first_md_img:
-                    if os.path.exists(first_md_img):
+                    first_md_img_local = local_storage_path(first_md_img)
+                    if first_md_img_local and first_md_img_local.exists():
                         try:
-                            with open(first_md_img, "rb") as f:
+                            with first_md_img_local.open("rb") as f:
                                 upload_bytes_to_r2(first_md_img, f.read(), "image/jpeg")
                         except Exception:
                             pass
                     doc.thumbnail_path = first_md_img
 
-            if markdown_path and os.path.exists(markdown_path):
+            markdown_local = local_storage_path(markdown_path)
+            if markdown_path and markdown_local and markdown_local.exists():
                 # Đồng bộ markdown lên Cloudflare R2
                 try:
-                    with open(markdown_path, "rb") as f:
+                    with markdown_local.open("rb") as f:
                         upload_bytes_to_r2(markdown_path, f.read(), "text/markdown")
                 except Exception as md_err:
                     logging.getLogger(__name__).warning(f"Lỗi upload markdown lên R2: {md_err}")
                 doc.markdown_path = markdown_path
 
             await db.commit()
+            # ============================================================
+            # REGION: DEMO LOGGING - DOCUMENT READY
+            # ============================================================
+            completed = []
+            if content and content.strip():
+                completed.append(f"OCR {len(content):,} ký tự")
+            if doc.thumbnail_path:
+                completed.append("ảnh xem trước")
+            if doc.markdown_path:
+                completed.append("Markdown")
+            if completed:
+                demo_info(f"✅ Đã xử lý: {', '.join(completed)}")
+            else:
+                demo_warning("⚠️ Không tạo được nội dung, ảnh xem trước hoặc Markdown")
+            # ============================================================
+            # END REGION: DEMO LOGGING - DOCUMENT READY
+            # ============================================================
         except Exception as e:
             logging.getLogger(__name__).error(
                 f"Background processing lỗi doc {doc_id}: {e}"
             )
-        finally:
-            # Xóa file temp sau khi hoàn tất xử lý
-            if temp_file and temp_file.exists():
-                try:
-                    temp_file.unlink()
-                except Exception:
-                    pass
 
 
 
@@ -764,9 +795,10 @@ async def get_document_file(
         )
 
     # 1. Thử đọc từ local disk
-    if os.path.exists(file_path):
+    local_path = local_storage_path(file_path)
+    if local_path and local_path.exists():
         return FileResponse(
-            path=file_path,
+            path=local_path,
             filename=filename,
             media_type=doc.file_type or "application/octet-stream",
             content_disposition_type=disposition,
@@ -1406,28 +1438,18 @@ async def update_document_thumbnail(
         raise HTTPException(status_code=400, detail="Tính năng này chỉ hỗ trợ PDF")
 
     loop = asyncio.get_event_loop()
-    effective_path = document.file_path
-    temp_file = None
-    if not os.path.exists(effective_path):
-        temp_file = download_r2_to_temp_file(document.file_path, suffix=".pdf")
-        if temp_file and temp_file.exists():
-            effective_path = str(temp_file)
-
-    try:
+    with local_file_copy(document.file_path, suffix=".pdf") as resolved_path:
+        if not resolved_path:
+            raise HTTPException(status_code=404, detail="Tệp tin không tồn tại trên hệ thống lưu trữ")
         thumbnail_path = await loop.run_in_executor(
-            None, create_thumbnail, effective_path, document.file_type, document.id, page_number
+            None, create_thumbnail, str(resolved_path), document.file_type, document.id, page_number
         )
-    finally:
-        if temp_file and temp_file.exists():
-            try:
-                temp_file.unlink()
-            except Exception:
-                pass
     
     if thumbnail_path:
-        if os.path.exists(thumbnail_path):
+        thumbnail_local = local_storage_path(thumbnail_path)
+        if thumbnail_local and thumbnail_local.exists():
             try:
-                with open(thumbnail_path, "rb") as f:
+                with thumbnail_local.open("rb") as f:
                     upload_bytes_to_r2(thumbnail_path, f.read(), "image/jpeg")
             except Exception as up_err:
                 logging.warning(f"Lỗi upload thumbnail lên R2: {up_err}")

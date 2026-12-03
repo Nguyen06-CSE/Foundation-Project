@@ -9,6 +9,7 @@ import argparse
 import asyncio
 import json
 import logging
+import os
 import time
 import uuid
 
@@ -17,6 +18,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.core.config import settings
 from app.core.database import AsyncSessionLocal
+from app.core.demo_logger import demo_info, demo_warning
 from app.services import embedding_gateway, embedding_service
 from app.services.chunking import collect
 from app.services.embedding_errors import (
@@ -35,6 +37,14 @@ log = logging.getLogger(__name__)
 
 class LeaseLost(Exception):
     """The run was recovered, superseded or reclaimed by another worker."""
+
+
+def _format_wait(seconds: float) -> str:
+    minutes = max(1, round(seconds / 60))
+    if minutes < 60:
+        return f"{minutes} phút"
+    hours, remaining = divmod(minutes, 60)
+    return f"{hours} giờ" if not remaining else f"{hours} giờ {remaining} phút"
 
 
 def _lease_params(owner: str) -> dict:
@@ -81,6 +91,13 @@ async def schedule_model_change(document_id=None):
     """Queue a fresh run without replacing the currently served vector set."""
     model = embedding_service.model_key()
     if not model:
+        # ============================================================
+        # REGION: DEMO LOGGING - RAG CONFIGURATION
+        # ============================================================
+        demo_warning("⚠️ RAG/vector chưa chạy: thiếu EMBEDDING_BASE_URL, EMBEDDING_MODEL hoặc EMBEDDING_DIMENSIONS")
+        # ============================================================
+        # END REGION: DEMO LOGGING - RAG CONFIGURATION
+        # ============================================================
         return
     async with AsyncSessionLocal.begin() as db:
         await db.execute(
@@ -340,11 +357,21 @@ async def embed_pending_batches(row: dict, owner: str) -> None:
         for group in groups:
             batch_no += 1
             started = time.monotonic()
+            token_count = estimate_tokens([item["body"] for item in group])
             log.info(
                 "run=%s event=embedding_start batch=%s chunks=%s est_tokens=%s",
-                row["id"], batch_no, len(group),
-                estimate_tokens([item["body"] for item in group]),
+                row["id"], batch_no, len(group), token_count,
             )
+            # ============================================================
+            # REGION: DEMO LOGGING - EMBEDDING BATCH
+            # ============================================================
+            demo_info(
+                f"🧠 Đang tạo embedding batch {batch_no}: "
+                f"{len(group)} đoạn, khoảng {token_count:,} token"
+            )
+            # ============================================================
+            # END REGION: DEMO LOGGING - EMBEDDING BATCH
+            # ============================================================
             vectors = await embedding_gateway.embed_for_worker(
                 [item["body"] for item in group],
                 run_id=row["id"],
@@ -355,6 +382,13 @@ async def embed_pending_batches(row: dict, owner: str) -> None:
                 "run=%s event=embedding_done batch=%s elapsed_s=%.3f",
                 row["id"], batch_no, time.monotonic() - started,
             )
+            # ============================================================
+            # REGION: DEMO LOGGING - EMBEDDING STORED
+            # ============================================================
+            demo_info(f"✅ Đã lưu {len(group)} vector từ batch {batch_no}")
+            # ============================================================
+            # END REGION: DEMO LOGGING - EMBEDDING STORED
+            # ============================================================
 
 
 async def publish_run(row: dict, owner: str) -> bool:
@@ -564,13 +598,13 @@ async def _mark_safely(marker, *args, **kwargs) -> None:
 # ---------------------------------------------------------------------------
 
 
-async def run_owned_work(row: dict, owner: str) -> None:
+async def run_owned_work(row: dict, owner: str) -> bool:
     await collect_and_store(row, owner)
     await embed_pending_batches(row, owner)
-    await publish_run(row, owner)
+    return await publish_run(row, owner)
 
 
-async def supervised_work(row: dict, owner: str) -> None:
+async def supervised_work(row: dict, owner: str) -> bool:
     main = asyncio.create_task(run_owned_work(row, owner))
     heart = asyncio.create_task(heartbeat(row["id"], owner))
     try:
@@ -578,7 +612,7 @@ async def supervised_work(row: dict, owner: str) -> None:
         if heart in done:
             await heart
             raise LeaseLost()
-        await main
+        return await main
     finally:
         for task in (main, heart):
             if not task.done():
@@ -596,26 +630,60 @@ async def step(document_id=None) -> bool:
         "run=%s document_id=%s attempt=%s event=start owner=%s",
         row["id"], row["document_id"], row["attempts"] + 1, owner,
     )
+    # ============================================================
+    # REGION: DEMO LOGGING - INDEX WORKER
+    # ============================================================
+    demo_info(f"🔎 Đang lập chỉ mục và tạo nguồn tìm kiếm cho tài liệu #{row['document_id']}")
+    # ============================================================
+    # END REGION: DEMO LOGGING - INDEX WORKER
+    # ============================================================
     stage = "collect"
     try:
-        await supervised_work(row, owner)
+        published = await supervised_work(row, owner)
+        # ============================================================
+        # REGION: DEMO LOGGING - INDEX READY
+        # ============================================================
+        if published:
+            demo_info("✅ Embedding hoàn tất — tài liệu đã sẵn sàng tìm kiếm và hỏi đáp AI")
+        else:
+            demo_warning("⚠️ Đã tạo vector nhưng chưa thể công bố index; Worker sẽ thử lại")
+        # ============================================================
+        # END REGION: DEMO LOGGING - INDEX READY
+        # ============================================================
     except EmbeddingQuotaWait as exc:
         stage = "quota_wait"
+        # ============================================================
+        # REGION: DEMO LOGGING - EMBEDDING QUOTA
+        # ============================================================
+        demo_warning(f"⏳ Embedding đang chờ quota — thử lại sau khoảng {_format_wait(exc.seconds)}")
+        # ============================================================
+        # END REGION: DEMO LOGGING - EMBEDDING QUOTA
+        # ============================================================
         await _mark_safely(mark_rate_limited, row, owner, exc.seconds, f"QuotaWait: wait={exc.seconds:.1f}s")
     except EmbeddingRateLimited as exc:
         stage = "rate_limited"
+        # ============================================================
+        # REGION: DEMO LOGGING - EMBEDDING RATE LIMIT
+        # ============================================================
+        demo_warning(f"⏳ Embedding bị giới hạn quota — thử lại sau khoảng {_format_wait(exc.seconds)}")
+        # ============================================================
+        # END REGION: DEMO LOGGING - EMBEDDING RATE LIMIT
+        # ============================================================
         await _mark_safely(
             mark_rate_limited, row, owner, exc.seconds,
             f"RateLimited: scope={exc.scope} wait={exc.seconds:.1f}s",
         )
     except EmbeddingRequestTooLarge as exc:
         stage = "config"
+        demo_warning("❌ Batch embedding vượt giới hạn đầu vào")
         await _mark_safely(mark_config_required, row, owner, f"ConfigRequired: input_limit={exc}")
     except EmbeddingConfigurationError as exc:
         stage = "config"
+        demo_warning("❌ Cấu hình embedding chưa hợp lệ")
         await _mark_safely(mark_failed, row, owner, f"ConfigError: {exc}")
     except EmbeddingClientError as exc:
         stage = "client"
+        demo_warning("❌ API embedding từ chối yêu cầu")
         await _mark_safely(mark_failed, row, owner, f"ClientError: {exc}")
     except FileNotFoundError as exc:
         stage = "collect"
@@ -638,6 +706,7 @@ async def step(document_id=None) -> bool:
             cap=settings.EMBEDDING_RETRY_MAX_SECONDS,
             jitter=settings.EMBEDDING_RETRY_JITTER,
         )
+        demo_warning(f"⚠️ Embedding gặp lỗi tạm thời — thử lại sau khoảng {_format_wait(decision.seconds)}")
         await _mark_safely(mark_retry, row, owner, decision.seconds, f"{type(exc).__name__}: {exc}")
     except Exception as exc:
         decision = retry_decision(
@@ -678,7 +747,11 @@ async def run(once, document_id=None):
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    demo_mode = os.getenv("DEMO_MODE", "false").lower() in {"1", "true", "yes", "on"}
+    logging.basicConfig(
+        level=logging.CRITICAL if demo_mode else logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s %(message)s",
+    )
     parser = argparse.ArgumentParser()
     parser.add_argument("--once", action="store_true", help="Drain currently available work")
     parser.add_argument("--document-id", type=int, help="Only process this document; respects locks and retry delay")

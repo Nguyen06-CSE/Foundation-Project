@@ -3,8 +3,9 @@ from __future__ import annotations
 import io
 import os
 import uuid
+from contextlib import contextmanager
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Iterator
 from fastapi import UploadFile
 
 if TYPE_CHECKING:
@@ -162,6 +163,26 @@ def download_r2_to_temp_file(key_or_url: str, suffix: str = "") -> Path | None:
     temp_file = temp_dir / f"{uuid.uuid4().hex}{suffix}"
     temp_file.write_bytes(data)
     return temp_file
+
+
+@contextmanager
+def local_file_copy(key_or_url: str, suffix: str = "") -> Iterator[Path | None]:
+    """Resolve a storage key locally and delete only copies downloaded to temp."""
+    local_path = local_storage_path(key_or_url)
+    resolved_path = (
+        local_path
+        if local_path and local_path.is_file()
+        else download_r2_to_temp_file(key_or_url, suffix)
+    )
+    temporary = bool(
+        resolved_path
+        and (not local_path or resolved_path.resolve() != local_path.resolve())
+    )
+    try:
+        yield resolved_path
+    finally:
+        if temporary and resolved_path:
+            resolved_path.unlink(missing_ok=True)
 
 
 def get_file_url(file_key: str | None) -> str | None:

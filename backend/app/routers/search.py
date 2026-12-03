@@ -9,6 +9,7 @@ from app.models.user import User
 from app.schemas.search import QuickSearchOut, FullSearchOut, MatchField
 from app.services.search_service import SearchService, search_documents
 from app.services import evidence_search
+from app.core.demo_logger import demo_info
 
 router = APIRouter(prefix="/search", tags=["search"])
 
@@ -21,6 +22,13 @@ async def search(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    # ============================================================
+    # REGION: DEMO LOGGING - SEARCH
+    # ============================================================
+    demo_info(f"🔍 Tìm kiếm: {q}")
+    # ============================================================
+    # END REGION: DEMO LOGGING - SEARCH
+    # ============================================================
     return await search_documents(
         db,
         owner_id=current_user.id,
