@@ -18,6 +18,7 @@ from app.services.file_service import (
     remove_file_if_unreferenced,
     save_upload_file,
 )
+from app.core.demo_logger import demo_info
 
 UTC = timezone.utc
 
@@ -53,6 +54,14 @@ async def create_document_from_upload(
     content: str | None = None,
     thumbnail_path: str | None = None,
 ):
+    # ============================================================
+    # REGION: DEMO LOGGING - DOCUMENT UPLOAD
+    # ============================================================
+    demo_info(f"📄 Đã nhận tài liệu: {getattr(upload, 'filename', 'tài liệu')}")
+    # ============================================================
+    # END REGION: DEMO LOGGING - DOCUMENT UPLOAD
+    # ============================================================
+
     # 1. Đọc nội dung file bất đồng bộ từ UploadFile
     file_bytes = await upload.read()
     await upload.seek(0)  # Reset con trỏ file sau khi đọc
@@ -91,7 +100,7 @@ async def create_document_from_upload(
     # Tìm bản active trùng
     existing_active = (
         await db.execute(query_active)
-    ).scalar_one_or_none()
+    ).scalars().first()
     if existing_active:
         raise ValueError(
             f"duplicate_document:{existing_active.id}"
@@ -100,7 +109,7 @@ async def create_document_from_upload(
     # Tìm bản trong thùng rác trùng — trả lỗi đặc biệt để FE xử lý
     existing_trash = (
         await db.execute(query_trash)
-    ).scalar_one_or_none()
+    ).scalars().first()
     if existing_trash:
         raise ValueError(
             f"in_trash:{existing_trash.id}:{existing_trash.title}"
@@ -149,6 +158,13 @@ async def create_document_from_upload(
 
     db.add(document)
     await db.flush()
+    # ============================================================
+    # REGION: DEMO LOGGING - DOCUMENT CREATED
+    # ============================================================
+    demo_info("✅ Tài liệu đã được lưu, đang chờ xử lý nội dung")
+    # ============================================================
+    # END REGION: DEMO LOGGING - DOCUMENT CREATED
+    # ============================================================
     return document
 
 

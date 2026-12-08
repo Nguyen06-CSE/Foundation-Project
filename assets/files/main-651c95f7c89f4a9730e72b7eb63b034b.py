@@ -29,6 +29,7 @@ from app.routers.dashboard import router as dashboard_router
 from app.routers.todos import router as todos_router
 from app.routers.shares import router as shares_router
 from app.routers.document_insights import router as document_insights_router
+from app.core.config import ROOT_DIR
 
 app = FastAPI(
     title="Thư Viện Số - Quản Lí Tài Liệu",
@@ -37,12 +38,13 @@ app = FastAPI(
 )
 
 # Đảm bảo thư mục lưu trữ thumbnail tồn tại và mount static path kèm cache header
-os.makedirs("storage/thumbnails", exist_ok=True)
-os.makedirs("storage/personal", exist_ok=True)
-os.makedirs("storage/groups", exist_ok=True)
-os.makedirs("storage/orphaned", exist_ok=True)
-os.makedirs("storage/community", exist_ok=True)
-os.makedirs("storage/markdowns", exist_ok=True)
+STORAGE_DIR = ROOT_DIR / "storage"
+os.makedirs(STORAGE_DIR / "thumbnails", exist_ok=True)
+os.makedirs(STORAGE_DIR / "personal", exist_ok=True)
+os.makedirs(STORAGE_DIR / "groups", exist_ok=True)
+os.makedirs(STORAGE_DIR / "orphaned", exist_ok=True)
+os.makedirs(STORAGE_DIR / "community", exist_ok=True)
+os.makedirs(STORAGE_DIR / "markdowns", exist_ok=True)
 
 class CachedStaticFiles(StaticFiles):
     """Phục vụ file tĩnh kèm Cache-Control header chuẩn HTTP"""
@@ -53,7 +55,7 @@ class CachedStaticFiles(StaticFiles):
             response.headers["Cache-Control"] = "public, max-age=3600"
         return response
 
-app.mount("/storage", CachedStaticFiles(directory="storage"), name="storage")
+app.mount("/storage", CachedStaticFiles(directory=str(STORAGE_DIR)), name="storage")
 
 app.add_middleware(
     CORSMiddleware,

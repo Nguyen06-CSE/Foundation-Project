@@ -2,13 +2,17 @@
 from __future__ import annotations
 
 import logging
+import os
 import re
 from pathlib import Path
 from typing import Optional
 
+from app.core.demo_logger import demo_warning
+from app.core.config import ROOT_DIR
+
 logger = logging.getLogger(__name__)
 
-STORAGE_DIR = Path("storage")
+STORAGE_DIR = ROOT_DIR / "storage"
 THUMBNAIL_DIR = STORAGE_DIR / "thumbnails"
 MARKDOWN_DIR = STORAGE_DIR / "markdowns"
 THUMBNAIL_DIR.mkdir(parents=True, exist_ok=True)
@@ -53,7 +57,15 @@ def generate_markdown(file_path: str, doc_id: int) -> Optional[str]:
         return f"storage/markdowns/{doc_id}.md"
 
     except Exception as e:
-        logger.warning(f"generate_markdown skip doc_id={doc_id}: {e}")
+        # ============================================================
+        # REGION: DEMO LOGGING - DOCUMENT PROCESSING WARNING
+        # ============================================================
+        demo_warning("⚠️ Một số trang cần OCR nên Markdown chưa được tạo đầy đủ")
+        # ============================================================
+        # END REGION: DEMO LOGGING - DOCUMENT PROCESSING WARNING
+        # ============================================================
+        if os.getenv("DEMO_MODE", "").lower() not in {"1", "true", "yes", "on"}:
+            logger.warning(f"generate_markdown skip doc_id={doc_id}: {e}")
         return None
 
 

@@ -494,6 +494,8 @@ async def test_step_embeds_missing_chunks_in_configured_batches(monkeypatch):
     embed = _install(monkeypatch, db)
     embed.side_effect = [[[0.1, 0.2]], [[0.3, 0.4]]]
     monkeypatch.setattr(index_worker.settings, "EMBEDDING_BATCH_SIZE", 1)
+    demo_messages = []
+    monkeypatch.setattr(index_worker, "demo_info", demo_messages.append)
 
     assert await index_worker.step() is True
 
@@ -503,6 +505,9 @@ async def test_step_embeds_missing_chunks_in_configured_batches(monkeypatch):
         [{"id": 7, "chunk_id": 21, "embedding": json.dumps([0.1, 0.2])}],
         [{"id": 7, "chunk_id": 22, "embedding": json.dumps([0.3, 0.4])}],
     ]
+    assert any("Đang tạo embedding batch 1" in message for message in demo_messages)
+    assert any("Đã lưu 1 vector từ batch 2" in message for message in demo_messages)
+    assert any("Embedding hoàn tất" in message for message in demo_messages)
 
 
 @pytest.mark.asyncio
@@ -513,6 +518,8 @@ async def test_step_rate_limited_does_not_increment_attempts(monkeypatch):
     embed = _install(monkeypatch, db)
     embed.side_effect = EmbeddingRateLimited(seconds=60, scope="minute")
     monkeypatch.setattr(index_worker.settings, "EMBEDDING_BATCH_SIZE", 1)
+    demo_warnings = []
+    monkeypatch.setattr(index_worker, "demo_warning", demo_warnings.append)
 
     assert await index_worker.step() is True
 
@@ -525,6 +532,7 @@ async def test_step_rate_limited_does_not_increment_attempts(monkeypatch):
     assert retry["rate_increment"] == 1
     assert "RateLimited: scope=minute" in retry["error"]
     assert not any("SET is_active=true" in sql for sql, _ in db.executed)
+    assert any("giới hạn quota" in message for message in demo_warnings)
 
 
 @pytest.mark.asyncio

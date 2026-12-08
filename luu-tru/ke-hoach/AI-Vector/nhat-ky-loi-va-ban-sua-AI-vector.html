@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Nhật ký lỗi và bản sửa — AI Vector / Embedding | Thư Viện Số - Foundation Project</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://Nguyen06-CSE.github.io/Foundation-Project/luu-tru/ke-hoach/AI-Vector/nhat-ky-loi-va-ban-sua-AI-vector"><meta data-rh="true" property="og:locale" content="vi"><meta data-rh="true" name="docusaurus_locale" content="vi"><meta data-rh="true" name="docsearch:language" content="vi"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Nhật ký lỗi và bản sửa — AI Vector / Embedding | Thư Viện Số - Foundation Project"><meta data-rh="true" name="description" content="Tài liệu này ghi lại các lỗi phát sinh trong quá trình triển khai, nguyên nhân, cách sửa và trạng thái kiểm chứng."><meta data-rh="true" property="og:description" content="Tài liệu này ghi lại các lỗi phát sinh trong quá trình triển khai, nguyên nhân, cách sửa và trạng thái kiểm chứng."><link data-rh="true" rel="icon" href="/Foundation-Project/img/favicon.ico"><link data-rh="true" rel="canonical" href="https://Nguyen06-CSE.github.io/Foundation-Project/luu-tru/ke-hoach/AI-Vector/nhat-ky-loi-va-ban-sua-AI-vector"><link data-rh="true" rel="alternate" href="https://Nguyen06-CSE.github.io/Foundation-Project/luu-tru/ke-hoach/AI-Vector/nhat-ky-loi-va-ban-sua-AI-vector" hreflang="vi"><link data-rh="true" rel="alternate" href="https://Nguyen06-CSE.github.io/Foundation-Project/luu-tru/ke-hoach/AI-Vector/nhat-ky-loi-va-ban-sua-AI-vector" hreflang="x-default"><link rel="stylesheet" href="/Foundation-Project/assets/css/styles.e73a6fa5.css">
-<script src="/Foundation-Project/assets/js/runtime~main.012c675f.js" defer="defer"></script>
+<script src="/Foundation-Project/assets/js/runtime~main.341bf266.js" defer="defer"></script>
 <script src="/Foundation-Project/assets/js/main.5c74d30b.js" defer="defer"></script>
 </head>
 <body>
@@ -118,7 +118,7 @@
 <li class="">Vòng lặp ở <code>run()</code> chỉ log khi có việc hoặc khi <code>--once</code>; khi rảnh thì <code>sleep(2)</code> không log.</li>
 </ol>
 </li>
-<li class=""><strong>Sửa</strong> trong <a href="/Foundation-Project/assets/files/index_worker-db6e1064615be0a4af8c6d7ad99cbd51.py" target="_blank" class=""><code>index_worker.py</code></a>:</li>
+<li class=""><strong>Sửa</strong> trong <a href="/Foundation-Project/assets/files/index_worker-1f959c4e309dfc0a81f23027e32bdd7e.py" target="_blank" class=""><code>index_worker.py</code></a>:</li>
 </ul>
 <div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">event=worker_idle document_id=None   # mỗi 60 giây</span><br></div></code></pre></div></div>
 <ul>
@@ -161,7 +161,7 @@
 <li class="">So sánh count với <code>len(batch)</code>; mới ném <code>LeaseLost</code> nếu không khớp.</li>
 </ol>
 <ul>
-<li class=""><strong>Regression test:</strong> <code>test_step_commits_multi_chunk_batch_with_rowcount_minus_one</code> trong <a href="/Foundation-Project/assets/files/test_document_indexing-31d3270d2c61d508e4f3c9d2ffe33845.py" target="_blank" class=""><code>test_document_indexing.py</code></a> giả lập <code>rowcount=-1</code> với batch 2 chunk; kỳ vọng vector được commit và <code>SET is_active=true</code> được thực thi.</li>
+<li class=""><strong>Regression test:</strong> <code>test_step_commits_multi_chunk_batch_with_rowcount_minus_one</code> trong <a href="/Foundation-Project/assets/files/test_document_indexing-c2d4ec4028ca43ec67855bc72692f39c.py" target="_blank" class=""><code>test_document_indexing.py</code></a> giả lập <code>rowcount=-1</code> với batch 2 chunk; kỳ vọng vector được commit và <code>SET is_active=true</code> được thực thi.</li>
 <li class=""><strong>Bổ sung quan sát:</strong> khi guard lease từ chối, giờ log thêm:</li>
 </ul>
 <div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">event=lease_guard_failed run=... owner=... state={status, lease_owner, lease_live}</span><br></div></code></pre></div></div>
