@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Foundation Project — Kiến trúc hệ thống",
+    "output": "foundation-system-architecture.html",
+    "quality_profile": "showcase",
+    "viewBox": [1300, 720],
+    "repository": {
+      "url": "https://github.com/Nguyen06-CSE/Foundation-Project",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "4dac692d66267bc49e9844e2b94a0f43cbe16f5e"
+    },
+    "views": [
+      { "id": "request-path", "label": "Luồng request chính", "focus": ["users", "frontend", "api", "postgres", "storage"], "note": "Theo dõi request từ trình duyệt đến API và các lớp lưu trữ." },
+      { "id": "document-processing", "label": "Xử lý tài liệu & AI", "focus": ["frontend", "api", "processor", "worker", "postgres", "embedding"], "note": "Tập trung vào upload, xử lý nền, lập chỉ mục và truy xuất hybrid." },
+      { "id": "security-boundary", "label": "Bảo mật & phân quyền", "focus": ["users", "frontend", "security", "api", "postgres"], "note": "Hiển thị điểm kiểm tra JWT/RBAC trước khi truy cập dữ liệu." }
+    ]
+  },
+  "components": [
+    { "id": "users", "type": "external", "label": "Người dùng", "sublabel": "Sinh viên / Giảng viên / Admin", "pos": [40, 300], "size": [160, 70], "sources": [{ "path": "README.md", "line": 38, "label": "vai trò người dùng" }] },
+    { "id": "frontend", "type": "frontend", "label": "Frontend SPA", "sublabel": "React 18 + Vite · :5173", "pos": [260, 300], "size": [170, 70], "sources": [{ "path": "docs/03-kien-truc/frontend-react.md", "line": 1, "label": "frontend React" }] },
+    { "id": "security", "type": "security", "label": "Auth & RBAC", "sublabel": "JWT · bcrypt · phân quyền", "tag": "security", "pos": [500, 135], "size": [180, 70], "sources": [{ "path": "docs/03-kien-truc/bao-mat-va-phan-quyen.md", "line": 1, "label": "bảo mật và phân quyền" }] },
+    { "id": "api", "type": "backend", "label": "Backend API", "sublabel": "FastAPI · Python · :8000", "pos": [500, 300], "size": [180, 70], "sources": [{ "path": "docs/03-kien-truc/backend-fastapi.md", "line": 1, "label": "FastAPI backend" }] },
+    { "id": "processor", "type": "backend", "label": "Document Processor", "sublabel": "PDF / DOCX / PPTX / image", "pos": [500, 490], "size": [180, 70], "sources": [{ "path": "docs/03-kien-truc/ai-vector-va-rag-co-ban.md", "line": 1, "label": "xử lý nội dung" }] },
+    { "id": "postgres", "type": "database", "label": "PostgreSQL", "sublabel": "FTS · pgvector · metadata", "tag": "persistent state", "pos": [790, 300], "size": [180, 70], "sources": [{ "path": "docs/03-kien-truc/tong-quan-kien-truc.md", "line": 42, "label": "PostgreSQL persistence" }] },
+    { "id": "storage", "type": "database", "label": "Local File Storage", "sublabel": "backend/storage/{owner}/{uuid}", "pos": [790, 610], "size": [180, 70], "sources": [{ "path": "docs/03-kien-truc/he-thong-luu-tru-tap-tin.md", "line": 1, "label": "file storage" }] },
+    { "id": "worker", "type": "backend", "label": "Index Worker", "sublabel": "chunking · retry · active index", "pos": [1040, 490], "size": [180, 70], "sources": [{ "path": "README.md", "line": 112, "label": "index worker" }] },
+    { "id": "embedding", "type": "external", "label": "Embedding Provider", "sublabel": "OpenAI-compatible · optional", "pos": [1040, 135], "size": [180, 70], "sources": [{ "path": "docs/03-kien-truc/ai-vector-va-rag-co-ban.md", "line": 1, "label": "embedding provider" }] }
+  ],
+  "boundaries": [
+    { "kind": "security-group", "label": "Ứng dụng nội bộ / Localhost-first", "wraps": ["frontend", "security", "api", "processor", "postgres", "storage", "worker"] }
+  ],
+  "connections": [
+    { "id": "user-browser", "from": "users", "to": "frontend", "label": "browser", "variant": "emphasis", "labelDy": 55 },
+    { "id": "frontend-api", "from": "frontend", "to": "api", "label": "RESTful JSON", "variant": "emphasis" },
+    { "id": "auth-api", "from": "security", "to": "api", "label": "JWT / RBAC", "variant": "security", "fromSide": "bottom", "toSide": "top", "labelDy": 28 },
+    { "id": "api-db", "from": "api", "to": "postgres", "label": "Async SQL / AsyncSession", "labelDy": -28 },
+    { "id": "api-processor", "from": "api", "to": "processor", "variant": "dashed", "fromSide": "bottom", "toSide": "top" },
+    { "id": "processor-worker", "from": "processor", "to": "worker", "label": "index job", "variant": "dashed" },
+    { "id": "worker-db", "from": "worker", "to": "postgres", "label": "chunks · FTS · vectors", "variant": "dashed", "fromSide": "top", "toSide": "right" },
+    { "id": "worker-embedding", "from": "worker", "to": "embedding", "label": "embedding API", "variant": "dashed", "fromSide": "top", "toSide": "bottom", "labelDy": -52 }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Presentation", "items": ["React SPA tách rời khỏi backend", "RESTful JSON qua Axios"] },
+    { "dot": "emerald", "title": "Application & data", "items": ["FastAPI + service layer", "PostgreSQL FTS/pgvector", "Local storage với SHA-256 deduplication"] },
+    { "dot": "rose", "title": "Processing & security", "items": ["JWT/RBAC kiểm soát truy cập", "Index worker chạy nền, retry và active index", "Embedding provider là tùy chọn"] }
+  ]
+}
