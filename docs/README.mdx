@@ -16,15 +16,15 @@ import {
 } from '@site/src/components/DocsUI';
 
 <HeroSection
-  badgeText="Foundation Project • Localhost-First • 26 Bảng CSDL"
+  badgeText="Foundation Project • Localhost-First • 28 Bảng CSDL"
   title="Cổng Thông Tin & Kiến Trúc"
   gradientTitle="Thư Viện Số Trực Tuyến"
   subtitle="Nền tảng quản lý, lưu trữ và chia sẻ học liệu số phân tầng cho môi trường Đại học với kiến trúc FastAPI RESTful, CSDL PostgreSQL GIN Index, Lưu trữ cục bộ Local Filesystem và cơ chế khử trùng lặp SHA-256."
   stats={[
     { number: '3', label: 'Kho Lưu Trữ Cốt Lõi' },
-    { number: '7', label: 'Phân Hệ Nghiệp Vụ' },
-    { number: '26', label: 'Bảng Dữ Liệu PostgreSQL' },
-    { number: '7', label: 'Bản Migration Tuyến Tính' },
+    { number: '10', label: 'Bài Hướng Dẫn Tính Năng' },
+    { number: '28', label: 'Bảng Dữ Liệu PostgreSQL' },
+    { number: '23', label: 'Bản Migration Tuyến Tính' },
   ]}
 />
 
@@ -88,7 +88,7 @@ Phần lõi hệ thống chạy được trên máy tính cá nhân phục vụ 
 
 - **Backend**: Python FastAPI, kiến trúc bất đồng bộ ASGI với `uvicorn` và `uvloop`.
 - **Cơ sở dữ liệu**: PostgreSQL 15+ cục bộ (`localhost:5432`), truy cập qua SQLAlchemy 2.0 AsyncSession và driver `asyncpg`.
-- **Quản lý Schema**: Quản lý lịch sử di chuyển cấu trúc CSDL bằng Alembic (17 bản migration tuyến tính; HEAD repository `b3c4d5e6f7a8`, chưa deploy Live).
+- **Quản lý Schema**: Quản lý lịch sử di chuyển cấu trúc CSDL bằng Alembic (23 revision, head `b7d8e9f0a1b2` đã kiểm tra trên DB tạm).
 - **Lưu trữ tệp tin**: Hệ thống tập tin cục bộ tại thư mục `backend/storage/{owner_id}/`, kiểm soát trùng lặp qua mã băm SHA-256.
 - **Frontend**: React 18 SPA đóng gói bằng Vite, Tailwind CSS, Lucide React icons và Axios client.
 
@@ -107,7 +107,8 @@ Phần lõi hệ thống chạy được trên máy tính cá nhân phục vụ 
 | **01. Tổng Quan** | [**`01-tong-quan/`**](/tong-quan) | Bối cảnh, mục tiêu, ranh giới phạm vi 3 kho, ma trận phân quyền và từ điển thuật ngữ |
 | **02. Hướng Dẫn Local** | [**`02-huong-dan-local/`**](/huong-dan-local) | Cài đặt môi trường, khởi chạy trọn bộ Backend + Frontend + DB trên localhost trong 5 phút |
 | **03. Kiến Trúc** | [**`03-kien-truc/`**](/kien-truc) | Kiến trúc phân tầng, C4 model, FastAPI backend, React frontend, Local storage và 5 ADR |
-| **04. Cơ Sở Dữ Liệu** | [**`04-co-so-du-lieu/`**](/co-so-du-lieu) | 26 bảng dữ liệu, Sơ đồ ERD, Data Dictionary, Schema Map chi tiết, Alembic và chuyên đề PostgreSQL |
-| **05. Tính Năng** | [**`05-tinh-nang/`**](/tinh-nang) | Đặc tả 7 phân hệ nghiệp vụ: Kho cá nhân, Kho nhóm, Kho học liệu, Tìm kiếm FTS, Preview, Chia sẻ, Hoạt động |
+| **04. Cơ Sở Dữ Liệu** | [**`04-co-so-du-lieu/`**](/co-so-du-lieu) | 28 bảng dữ liệu, Sơ đồ ERD, Data Dictionary, Schema Map chi tiết, Alembic và chuyên đề PostgreSQL |
+| **05. Tính Năng** | [**`05-tinh-nang/`**](/tinh-nang) | 10 bài từ quản lý ba kho đến tìm kiếm, chia sẻ, thùng rác và hỏi đáp có trích dẫn |
 | **06. Kiểm Thử & Giới Hạn** | [**`06-kiem-thu-va-han-che/`**](/kiem-thu-va-han-che) | Chiến lược QA, kim tự tháp test, ma trận Test Cases và báo cáo giới hạn hệ thống phục vụ hội đồng |
+| **07. Cơ chế cốt lõi** | [**Minh hoạ và bảo vệ**](./07-co-che-cot-loi/README.md) | Sơ đồ, kịch bản 5 phút và năm ảnh minh chứng |
 | **99. Khu Lưu Trữ** | [**`99-luu-tru/`**](/luu-tru) | Chỉ mục hồ sơ kế hoạch, báo cáo, test-case, minh chứng và tài liệu legacy |

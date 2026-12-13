@@ -137,7 +137,7 @@ def test_full_search_explicit_fields_contract(client, monkeypatch):
 @pytest.mark.asyncio
 async def test_explicit_lexical_filters_skip_embedding_and_return_true_provenance(monkeypatch):
     embed = AsyncMock()
-    monkeypatch.setattr(evidence_search, "vectors", embed)
+    monkeypatch.setattr(evidence_search, "vectors_with_reason", embed)
     db = FakeDB([_row(semantic_rank=None)])
     result = await evidence_search.search(db, 42, 'Docker', 1, 20, ['title', 'content'])
     embed.assert_not_called()
@@ -149,7 +149,7 @@ async def test_explicit_lexical_filters_skip_embedding_and_return_true_provenanc
 
 @pytest.mark.asyncio
 async def test_lexical_search_normalizes_title_separators_and_prioritizes_phrases(monkeypatch):
-    monkeypatch.setattr(evidence_search, "vectors", AsyncMock(return_value=[]))
+    monkeypatch.setattr(evidence_search, "vectors_with_reason", AsyncMock(return_value=([], {"kind": "provider"})))
     db = FakeDB([_row(semantic_rank=None)])
 
     await evidence_search.search(db, 42, "Chương 4 cây", 1, 20, ["title", "content"])
@@ -265,7 +265,7 @@ async def test_hybrid_search_uses_semantic_vectors_without_fallback(monkeypatch)
 
 @pytest.mark.asyncio
 async def test_hybrid_search_falls_back_to_lexical_when_provider_is_unavailable(monkeypatch):
-    monkeypatch.setattr(evidence_search, "vectors", AsyncMock(return_value=[]))
+    monkeypatch.setattr(evidence_search, "vectors_with_reason", AsyncMock(return_value=([], {"kind": "provider"})))
     db = FakeDB([
         _row(total=2, id=10, title="Tài liệu một", chunk_id=None, document_id=10,
              run_id=None, text=None, heading=None, source=None, location=None),
@@ -308,7 +308,7 @@ async def test_hybrid_search_groups_rrf_scores_by_document(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_hybrid_search_visibility_is_scoped_to_owner_and_group_members(monkeypatch):
-    monkeypatch.setattr(evidence_search, "vectors", AsyncMock(return_value=[]))
+    monkeypatch.setattr(evidence_search, "vectors_with_reason", AsyncMock(return_value=([], {"kind": "provider"})))
     db = FakeDB([_row(total=0, id=None, chunk_id=None, document_id=None)])
 
     await evidence_search.search(db, 42, "học máy", 1, 20)

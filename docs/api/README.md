@@ -19,7 +19,7 @@ Chào mừng bạn đến với tài liệu kỹ thuật API của nền tảng 
 | **Static Storage Path** | `http://localhost:8000/storage/` | Mount cục bộ kèm HTTP Header `Cache-Control: public, max-age=3600` |
 | **Tài liệu Interactive Swagger** | `http://localhost:8000/docs` | FastAPI Swagger UI |
 | **Tài liệu Interactive ReDoc** | `http://localhost:8000/redoc` | FastAPI ReDoc UI |
-| **OpenAPI Specification** | [`openapi.json`](./openapi.json) / [`openapi.yaml`](./openapi.yaml) | Đồng bộ trực tiếp từ FastAPI runtime (128 endpoints) |
+| **OpenAPI Specification** | [`openapi.json`](./openapi.json) / [`openapi.yaml`](./openapi.yaml) | Đồng bộ trực tiếp từ FastAPI runtime (175 thao tác trên 139 đường dẫn) |
 
 ---
 
@@ -41,7 +41,7 @@ Hệ thống API tuân thủ các nguyên tắc cốt lõi:
 | [**Quy ước API (API Conventions)**](./API_CONVENTIONS.md) | Định dạng URL, chuẩn đặt tên, xử lý ngày giờ ISO-8601, phân trang, lọc, sắp xếp | Frontend Devs, Backend Devs |
 | [**Cơ chế Xác thực (Authentication)**](./AUTHENTICATION.md) | Luồng JWT, Bearer token, phân quyền RBAC (Role-Based Access Control) | Security, Fullstack Engineers |
 | [**Xử lý Lỗi (Error Handling)**](./ERROR_HANDLING.md) | Cấu trúc payload lỗi của FastAPI, danh mục mã HTTP Status, hướng dẫn client xử lý lỗi | Frontend Devs, QA Engineers |
-| [**Danh mục Endpoint (API Catalog)**](./API_CATALOG.md) | Bảng tra cứu toàn diện 22 nhóm router, 128 endpoints thực tế trong backend | Tech Leads, Quản lý, Nhà phát triển |
+| [**Danh mục Endpoint (API Catalog)**](./API_CATALOG.md) | Bảng tra cứu toàn diện 175 thao tác trên 139 đường dẫn thực tế trong backend | Tech Leads, Quản lý, Nhà phát triển |
 | [**Đặc tả OpenAPI Spec (YAML)**](./openapi.yaml) | File đặc tả chuẩn OpenAPI 3.1.0 cho Postman / Insomnia / Swagger Editor | API Integrators, QA Automation |
 
 ---

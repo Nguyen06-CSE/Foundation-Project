@@ -9,13 +9,13 @@ sidebar_position: 4
 > **Mục đích:** mô tả toàn bộ cơ sở dữ liệu PostgreSQL của backend bằng lời, theo cách một AI/LLM có thể đọc và suy luận trực tiếp khi viết query, sửa model hoặc debug.
 >
 > **Nguồn đối chiếu (theo thứ tự ưu tiên):**
-> 1. `backend/app/models/*.py` — nguồn chuẩn bậc nhất (cột, kiểu, FK, quan hệ).
+> 1. `backend/app/models/*.py` — ánh xạ ORM, có thể thiếu bảng tạo bằng SQL.
 > 2. `alembic/versions/*.py` — lịch sử DDL, index, trigger.
 > 3. `backend/db/sync_*.py`, `backend/app/main.py` — các thay đổi schema chạy bổ sung lúc khởi động.
 > 4. `backend/app/routers/*.py`, `backend/app/services/*.py` — ngữ nghĩa nghiệp vụ thực tế của từng bảng/cột.
 >
-> **Thời điểm đọc code:** commit `8d5ec848` (2026-11-20).
-> **Số bảng:** 26 bảng dữ liệu (chưa tính `alembic_version`).
+> **Bản mô tả ban đầu:** commit `8d5ec848` (2026-11-20).
+> **Số bảng:** 28 bảng dữ liệu (chưa tính `alembic_version`).
 > **CSDL:** PostgreSQL 15+, truy cập qua SQLAlchemy 2.0 async (`AsyncSession`), migration bằng Alembic.
 
 ---
@@ -39,6 +39,10 @@ sidebar_position: 4
 8. **Bảng dẫn xuất:** `document_stats` là bảng tổng hợp 1:1. Từ revision `c8d9e0f1a2b3`, 100% tài liệu đã có row stats tương ứng và ORM tự động khởi tạo khi tạo document mới (vẫn khuyến nghị dùng `LEFT JOIN` cho an toàn tương thích).
 
 ---
+
+## Đối chiếu ngày 13/12/2026
+
+Ưu tiên [cấu trúc đã kiểm tra tại head](./tu-dien-du-lieu.md#schema) khi viết SQL. Từ `documents` nối `document_index_runs.document_id`, lọc lượt đang hoạt động và cùng checksum, sau đó nối `document_chunks.run_id`. Kiểm tra model trước khi so vector. Hai bảng `embedding_quota_windows` và `embedding_query_cache` độc lập với tài liệu. Kiểm tra `progress_at` khi cần biết lần gần nhất có dữ liệu mới.
 
 ## 1. Mô Hình Tư Duy: Ba Không Gian Tài Liệu
 
@@ -293,7 +297,6 @@ erDiagram
 | `orphaned_at` | TIMESTAMPTZ | YES | |
 | `trash_source` | VARCHAR(30) | YES | Nguồn vào thùng rác; giá trị code dùng: `group_dissolved`. |
 | `trash_group_name` | VARCHAR(150) | YES | Snapshot tên nhóm khi nhóm giải tán. |
-| `trash_batch_id` | INTEGER | YES | *(Đã xóa khỏi DB trong migration `a2b3c4d5e6f7`; giữ ClassVar/schema null để bảo toàn API).* |
 | `is_bundle` | BOOLEAN | NO | DEFAULT false. |
 | `bundle_parent_id` | INTEGER | YES | FK → `documents.id` **ON DELETE CASCADE**; có index. |
 | `created_at` | TIMESTAMPTZ | NO | DEFAULT now(). |
@@ -461,7 +464,6 @@ erDiagram
   - `deleted_by INTEGER NOT NULL` → `users.id` **ON DELETE RESTRICT**
   - `deleted_at TIMESTAMPTZ NOT NULL DEFAULT now()`
   - `purge_at TIMESTAMPTZ NOT NULL` — thời điểm được phép xóa vĩnh viễn.
-- **Quan hệ lịch sử:** 1-n `documents` (`documents.trash_batch_id`).
 - **Chính sách hiện tại:** `TRASH_RETENTION_DAYS = 30`, `EXPIRING_TRASH_DAYS = 3` (cảnh báo UI). Scheduler `cleanup_deleted_documents()` xóa cứng các document có `is_deleted = true AND deleted_at < now - 30 ngày` dựa trên cột `deleted_at` của chính `documents`.
 
 ---
@@ -592,7 +594,6 @@ erDiagram
 | `documents` | `subject_id` | `subjects` | `id` | — |
 | `documents` | `source_document_id` | `documents` | `id` | — |
 | `documents` | `bundle_parent_id` | `documents` | `id` | CASCADE |
-| `documents` | `trash_batch_id` | `trash_batches` | `id` | — |
 | `document_tags` | `document_id` | `documents` | `id` | CASCADE |
 | `document_tags` | `tag_id` | `tags` | `id` | CASCADE |
 | `document_versions` | `document_id` | `documents` | `id` | — |
@@ -797,7 +798,6 @@ Auto-accept share khi `rank(sender) > rank(recipient)`.
 - Xóa bundle: xóa children trước, sau đó xóa cha; file vật lý chỉ xóa nếu không còn row nào khác tham chiếu.
 
 ### 7.4. Thùng rác & Purge
-- Xóa mềm: `is_deleted = true`, `deleted_at = now()`, có thể gán `trash_batch_id`.
 - Khôi phục: `is_deleted = false`, `deleted_at = NULL`.
 - Purge thủ công: chỉ chủ sở hữu (và admin với tài liệu public).
 - Purge tự động: scheduler mỗi ngày, `deleted_at < now() - 30 ngày`.

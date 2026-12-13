@@ -6,7 +6,7 @@ sidebar_position: 3
 
 # 🚀 KHỞI CHẠY TOÀN BỘ HỆ THỐNG LOCALHOST (STEP-BY-STEP)
 
-Tài liệu này hướng dẫn chạy từ đúng project root `/Users/caotiendattx/Developer/Foundation-Project`. API server và index worker là hai tiến trình riêng; semantic search không hoạt động nếu worker không chạy hoặc provider embedding hết quota.
+Mở mỗi terminal tại thư mục gốc chứa `alembic.ini`. API trả lời truy vấn, còn worker lập chỉ mục cho tài liệu mới hoặc thay đổi. Khi worker dừng, vector đã có vẫn tra cứu được nếu phiên bản nội dung và model khớp và có vector truy vấn. Nếu dịch vụ embedding gặp lỗi, tìm kết hợp có thể dùng các trường từ khoá đã chọn. Chỉ chọn ngữ nghĩa thì không tự chuyển sang trường khác.
 
 ---
 
@@ -28,28 +28,28 @@ psql -U postgres -c "CREATE DATABASE elibrary_db ENCODING 'UTF8';"
 
 1. Mở cửa sổ Terminal thứ nhất và di chuyển vào thư mục dự án:
    ```bash
-   cd /Users/caotiendattx/Developer/Foundation-Project
+   cd "$(git rev-parse --show-toplevel)"
    ```
 
 2. Tạo và kích hoạt môi trường ảo Python (Virtual Environment):
    ```bash
    # Tạo môi trường ảo
-   python3 -m venv venv
+   python3 -m venv .venv
 
    # Kích hoạt môi trường ảo:
    # Trên macOS / Linux:
-   source venv/bin/activate
+   source .venv/bin/activate
    # Trên Windows PowerShell:
-   # .\venv\Scripts\Activate.ps1
+   # .\.venv\Scripts\Activate.ps1
    ```
 
 3. Cài đặt các thư viện phụ thuộc:
    ```bash
    pip install --upgrade pip
-   pip install -r requirements.txt
+   pip install -r backend/requirements.txt
    ```
 
-4. Tạo tệp cấu hình môi trường `.env` tại thư mục gốc dự án (backend đọc đúng
+4. Nếu đã có `.env`, chỉ bổ sung các biến thiếu. Với dự án mới, tạo tệp cấu hình môi trường `.env` tại thư mục gốc dự án (backend đọc đúng
    tệp này qua `ROOT_DIR`):
    ```bash
    cat << 'EOF' > .env
@@ -78,7 +78,7 @@ psql -U postgres -c "CREATE DATABASE elibrary_db ENCODING 'UTF8';"
    EOF
    ```
 
-5. Chạy di chuyển lược đồ CSDL bằng Alembic:
+5. Đảm bảo máy chủ PostgreSQL đã cài pgvector và tài khoản có quyền tạo extension. Chạy di chuyển lược đồ CSDL bằng Alembic:
    ```bash
    # Tạo kho đoạn nội dung và bật extension pgvector cho Phase 2
    alembic upgrade head
@@ -87,7 +87,7 @@ psql -U postgres -c "CREATE DATABASE elibrary_db ENCODING 'UTF8';"
    > **Đã xác minh (25/11/2026):** `upgrade head` chạy được từ database hoàn toàn trống, không cần `create_all` hay `stamp` thủ công. Có thể tự kiểm tra trên DB disposable riêng bằng lệnh dưới đây (chỉ chạy khi biến môi trường trỏ tới DB local/disposable, không dùng DB production):
    >
    > ```bash
-   > CLEAN_CHAIN_DATABASE_URL=<url DB trống> backend/.venv/bin/python -m pytest backend/tests/test_migration_clean_chain.py -q
+   > CLEAN_CHAIN_DATABASE_URL=<url DB trống> .venv/bin/python -m pytest backend/tests/test_migration_clean_chain.py -q
    > ```
    >
    > Xem chi tiết tại [Lịch sử Migration Alembic](../04-co-so-du-lieu/alembic-va-tien-hoa-schema.md).
@@ -103,7 +103,7 @@ psql -U postgres -c "CREATE DATABASE elibrary_db ENCODING 'UTF8';"
 Từ project root, chạy worker liên tục:
 
 ```bash
-cd /Users/caotiendattx/Developer/Foundation-Project
+cd "$(git rev-parse --show-toplevel)"
 PYTHONPATH=backend .venv/bin/python -u -m app.services.index_worker
 ```
 
@@ -121,7 +121,7 @@ Log thành công cần có `embedding_done` và `outcome=ready_or_empty`. Khi pr
 
 1. Mở cửa sổ Terminal thứ hai và di chuyển vào thư mục Frontend:
    ```bash
-   cd /Users/caotiendattx/Developer/Foundation-Project/frontend/digital-library
+   cd frontend/digital-library
    ```
 
 2. Cài đặt các gói phụ thuộc:

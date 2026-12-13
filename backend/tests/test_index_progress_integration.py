@@ -308,3 +308,56 @@ async def test_stale_owner_cannot_update_the_new_lease(committed):
     with pytest.raises(index_worker.LeaseLost):
         await index_worker._lock_owned(db, run_id, str(uuid.uuid4()))
     assert await index_worker._lock_owned(db, run_id, live_owner) is True
+
+
+@pytest.mark.asyncio
+async def test_shared_copy_evidence_with_worker_offline(db, monkeypatch):
+    """Reproduce the two-account example in docs/07 without an external provider."""
+    from unittest.mock import AsyncMock
+
+    from fastapi import HTTPException
+
+    from app.models import Document, User
+    from app.routers.shares import _copy_doc_to_user
+
+    owner = await make_user(db)
+    reader = await make_user(db)
+    original = await make_document(db, owner)
+    doc = await db.get(Document, original)
+    doc.content = "Hạn nộp báo cáo là ngày 15 tháng 5."
+    with pytest.raises(HTTPException) as denied:
+        await evidence_search.run_info(db, reader, original)
+    assert denied.value.status_code == 404
+
+    copy = await _copy_doc_to_user(db, doc, reader, await db.get(User, owner))
+    question = "Hạn nộp báo cáo là ngày nào?"
+    pending = await evidence_search.question(db, reader, copy.id, question)
+    assert pending["status"] == "not_ready"
+
+    # Publish one deterministic fixture chunk without running an index worker.
+    monkeypatch.setattr(evidence_search.embedding_service, "model_key", lambda: "demo")
+    run = await only_run(db, copy.id)
+    await db.execute(text("""
+        UPDATE document_index_runs SET status='ready', is_active=true, model='demo'
+        WHERE id=:run
+    """), {"run": run})
+    await db.execute(text("""
+        INSERT INTO document_chunks(run_id, ordinal, body, heading, source, location,
+                                    search_vector, embedding)
+        VALUES (:run, 0, :body, 'Bài tập', 'test', '{}',
+                to_tsvector('simple', unaccent(:body)), '[1,0]')
+    """), {"run": run, "body": doc.content})
+    vectors = AsyncMock(return_value=([[1, 0]], None))
+    monkeypatch.setattr(evidence_search, "vectors_with_reason", vectors)
+    result = await evidence_search.question(db, reader, copy.id, question)
+    assert result["status"] == "answered" and result["answer"] == doc.content
+    assert [c["document_id"] for c in result["citations"]] == [copy.id]
+    unknown = await evidence_search.question(db, reader, copy.id, "Phòng thi ở đâu?")
+    assert unknown["status"] == "insufficient" and not unknown["citations"]
+
+    hybrid = await evidence_search.search(db, reader, "hạn nộp", 1, 10)
+    assert hybrid["items"][0]["match"]["methods"] == ["lexical_content", "semantic"]
+    vectors.return_value = ([], {"kind": "provider"})
+    degraded = await evidence_search.search(db, reader, "hạn nộp", 1, 10)
+    assert degraded["fallback"] and degraded["unavailable_match_fields"] == ["semantic"]
+    assert degraded["items"][0]["match"]["methods"] == ["lexical_content"]

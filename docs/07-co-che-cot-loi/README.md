@@ -11,12 +11,12 @@ An có một đề cương dài 40 trang. Bình cần biết hạn nộp bài. H
 ```mermaid
 flowchart LR
  A["An tải đề cương"] --> B["Kho cá nhân"]
- B --> C{"Bình có quyền đọc?"}
- C -->|Chưa| D["Không trả nội dung"]
- C -->|Có| E["Mở tài liệu và tra cứu"]
+ B --> C{"Bình đã nhận bản sao?"}
+ C -->|Chưa| D["Không đọc được bản riêng của An"]
+ C -->|Có| E["Mở bản trong kho của Bình"]
 ```
 
-An có thể giữ bản riêng trong **kho cá nhân**, cộng tác trong **kho nhóm** hoặc gửi học liệu để xét duyệt vào **kho học liệu**. Đây là ba cách sử dụng. Tệp cá nhân không tự động được công bố. Trong ví dụ này An chia sẻ trực tiếp cho Bình. Nếu có lời mời, Bình chấp nhận trước khi mở.
+An có thể giữ bản riêng trong **kho cá nhân**, cộng tác trong **kho nhóm** hoặc gửi học liệu để xét duyệt vào **kho học liệu**. Đây là ba cách sử dụng. Tệp cá nhân không tự động được công bố. Trong ví dụ này An chia sẻ trực tiếp cho Bình. Khi lượt chia sẻ được chấp nhận (thủ công hoặc tự động), hệ thống tạo bản sao trong kho của Bình. Bình tra cứu trên bản sao có mã tài liệu riêng. Quyền đọc bản gốc của An vẫn được kiểm tra độc lập.
 
 ## 2. Vì sao tải xong vẫn phải chờ?
 
@@ -61,3 +61,5 @@ flowchart LR
 Nếu dịch vụ vector gián đoạn, phần tìm theo từ vẫn có thể trả kết quả khi được chọn. Nếu chỉ chọn tìm theo nghĩa, hãy kiểm tra cảnh báo trước khi kết luận kho không có tài liệu.
 
 **Đọc tiếp** · [Kịch bản bảo vệ](./bao-ve.md) · [Quyền truy cập](../03-kien-truc/bao-mat-va-phan-quyen.md) · [Chi tiết AI và tra cứu](../05-tinh-nang/10-tra-cuu-ho-tro-AI-va-goi-y-noi-dung.md)
+
+[Mở bộ năm ảnh minh chứng để trình chiếu](./minh-chung.md)

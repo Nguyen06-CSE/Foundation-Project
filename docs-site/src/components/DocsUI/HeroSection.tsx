@@ -17,15 +17,15 @@ interface HeroSectionProps {
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
-  badgeText = 'Foundation Project • Localhost-First • 26 Bảng CSDL',
+  badgeText = 'Foundation Project • Localhost-First • 28 Bảng CSDL',
   title = 'Cổng Thông Tin & Kiến Trúc',
   gradientTitle = 'Thư Viện Số Trực Tuyến',
   subtitle = 'Nền tảng quản lý, lưu trữ và chia sẻ học liệu số phân tầng cho môi trường Đại học với kiến trúc FastAPI RESTful, CSDL PostgreSQL GIN Index, Lưu trữ cục bộ Local Filesystem và cơ chế khử trùng lặp SHA-256.',
   stats = [
     { number: '3', label: 'Kho Lưu Trữ Cốt Lõi' },
-    { number: '7', label: 'Phân Hệ Nghiệp Vụ' },
-    { number: '26', label: 'Bảng Dữ Liệu PostgreSQL' },
-    { number: '7', label: 'Bản Migration Tuyến Tính' },
+    { number: '10', label: 'Bài Hướng Dẫn Tính Năng' },
+    { number: '28', label: 'Bảng Dữ Liệu PostgreSQL' },
+    { number: '23', label: 'Bản Migration Tuyến Tính' },
   ],
 }) => {
   return (

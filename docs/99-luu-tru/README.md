@@ -18,7 +18,7 @@ Thư mục này lưu các tài liệu phát sinh trong quá trình phát triển
 - Ý tưởng: [`ke-hoach/AI-Vector/ke-hoach-trien-khai-AI.md`](./ke-hoach/AI-Vector/ke-hoach-trien-khai-AI.md)
 - Kế hoạch Phase: [`ke-hoach/AI-Vector/ke-hoach-AI-chi-tiet.md`](./ke-hoach/AI-Vector/ke-hoach-AI-chi-tiet.md)
 - Vận hành: [`ke-hoach/AI-Vector/huong-dan-van-hanh-AI-vector.md`](./ke-hoach/AI-Vector/huong-dan-van-hanh-AI-vector.md)
-- Báo cáo Phase: [`bao-cao/report-codex/`](./bao-cao/report-codex/)
+- [Báo cáo cải thiện RAG và gợi ý câu hỏi](./bao-cao/report-codex/bao-cao-cai-thien-rag-va-goi-y-cau-hoi.md)
 - Kiểm thử trình duyệt: [`test-case/bao-cao-test-thu-cong-phase-06A-sv-an/report.md`](./test-case/bao-cao-test-thu-cong-phase-06A-sv-an/report.md)
 - Xác minh PostgreSQL local: [`test-case/phase-06A-06B-local-db-verification.md`](./test-case/phase-06A-06B-local-db-verification.md)
 

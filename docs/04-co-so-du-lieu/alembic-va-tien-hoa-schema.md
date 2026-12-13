@@ -6,7 +6,7 @@ sidebar_position: 5
 
 # 🔄 LỊCH SỬ DI CHUYỂN LƯỢC ĐỒ (ALEMBIC MIGRATIONS)
 
-Hệ thống cơ sở dữ liệu của **Foundation Project** được quản lý tiến hóa thông qua công cụ di chuyển lược đồ **Alembic**. Toàn bộ lịch sử DDL/DML migrations được lưu vết qua **18 bản migration** (17 bản cũ + 1 bridge), đã được hợp nhất thành một nhánh duy nhất với HEAD hiện tại là `b3c4d5e6f7a8`.
+Ngày 13/12/2026, PostgreSQL 18.7 tạm có pgvector đã chạy đủ **23 revision** từ DB trống. `alembic current` và `alembic heads` cùng chỉ tới `b7d8e9f0a1b2`. Kết quả tháng 11 bên dưới dùng mốc cũ.
 
 > **Trạng thái triển khai (25/11/2026):** `alembic upgrade head` đã chạy thành công từ **database hoàn toàn trống** trên PostgreSQL 18.6 disposable, kèm kiểm thử downgrade/upgrade vòng bridge và `a2b3c4d5e6f7 ↔ b3c4d5e6f7a8`. Chưa chạy migration này lên Live DB; trạng thái `alembic_version` trên Live cần được xác minh lại trước khi triển khai (xem mục 4).
 
@@ -67,7 +67,17 @@ Hệ thống cơ sở dữ liệu của **Foundation Project** được quản l
                     [ a2b3c4d5e6f7 ] (Drop processing_jobs, trash_batches, trash_batch_id)
                            │
                            ▼
-                    [ b3c4d5e6f7a8 ] (HEAD: shares status, bundle index, community stats, trigram guard)
+                    [ b3c4d5e6f7a8 ] (shares status, bundle index, community stats, trigram guard)
+                             ↓
+                    [ ea41b38547bc ] runs, chunks, trigger
+                             ↓
+                    [ f2c3d4e5a6b7 ] pgvector
+                             ↓
+                    [ a1b2c3d4e5a7 ] lease và bộ đếm
+                             ↓
+                    [ b2c3d4e5a6b8 ] hạn mức và cache
+                             ↓
+                    [ b7d8e9f0a1b2 ] progress_at (HEAD)
 ```
 
 ---
@@ -198,7 +208,7 @@ Hệ thống cơ sở dữ liệu của **Foundation Project** được quản l
 - **Thay đổi DDL**: Drop FK/cột `documents.trash_batch_id`, drop hai bảng legacy.
 - **Lưu ý**: Downgrade khôi phục 2 seed row lịch sử chỉ khi parent tồn tại (`users.id` 6/7 và `workspaces.id` 3/5); trên DB sạch không có các parent này thì bỏ qua seed thay vì `RAISE EXCEPTION`, giúp rollback không bị chặn. Các FK unnamed trong auto-generated downgrade đã được đặt tên tường minh để chạy được với asyncpg.
 
-### 2.17. Bản migration 17 (HEAD): `b3c4d5e6f7a8_sync_schema_shares_bundle_and_community_stats.py`
+### 2.17. Bản migration 17: `b3c4d5e6f7a8_sync_schema_shares_bundle_and_community_stats.py`
 - **Mã Revision**: `b3c4d5e6f7a8` (`down_revision = a2b3c4d5e6f7`)
 - **Mục đích**: Đồng bộ CHECK trạng thái chia sẻ, index bundle, materialized view thống kê cộng đồng và xử lý index trigram trùng.
 - **Thay đổi DDL / DML**:
@@ -256,3 +266,9 @@ alembic downgrade -1
 # Migration AI/vector
 
 `ea41b38547bc` tạo runs/chunks, trigger queue, partial unique indexes và GIN FTS. `f2c3d4e5a6b7` bật extension vector và cột embedding; `b7c8d9e0f1a2` bật unaccent. Xác minh bằng `alembic current`, `alembic heads` và SQL read-only; không downgrade trên DB thật.
+
+## Thay đổi sau khi thêm pgvector
+
+- `a1b2c3d4e5a7` quản lý thời hạn giữ tác vụ của worker và giới hạn lượt xử lý mở.
+- `b2c3d4e5a6b8` tạo `embedding_quota_windows` để chia sẻ hạn mức và `embedding_query_cache` để tái sử dụng vector truy vấn theo model.
+- `b7d8e9f0a1b2` thêm `document_index_runs.progress_at` kiểu timestamptz, cho phép NULL. Worker ghi mốc này cùng giao dịch với đoạn hoặc vector mới. `heartbeat_at` cho biết worker còn giữ tác vụ.

@@ -988,6 +988,22 @@
             }
           },
           {
+            "name": "accessed_within",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Accessed Within"
+            }
+          },
+          {
             "name": "sort",
             "in": "query",
             "required": false,
@@ -1106,6 +1122,16 @@
               "type": "boolean",
               "default": false,
               "title": "Include Deleted"
+            }
+          },
+          {
+            "name": "from_search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "From Search"
             }
           }
         ],
@@ -1994,6 +2020,385 @@
         }
       }
     },
+    "/documents/{document_id}/index-status": {
+      "get": {
+        "tags": [
+          "document_insights"
+        ],
+        "summary": "Index Status",
+        "operationId": "index_status_documents__document_id__index_status_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}/index-retry": {
+      "post": {
+        "tags": [
+          "document_insights"
+        ],
+        "summary": "Retry Index",
+        "operationId": "retry_index_documents__document_id__index_retry_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}/chunks/{chunk_id}": {
+      "get": {
+        "tags": [
+          "document_insights"
+        ],
+        "summary": "Chunk",
+        "operationId": "chunk_documents__document_id__chunks__chunk_id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "chunk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Chunk Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}/questions": {
+      "post": {
+        "tags": [
+          "document_insights"
+        ],
+        "summary": "Question",
+        "operationId": "question_documents__document_id__questions_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Question"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}/question-suggestions": {
+      "get": {
+        "tags": [
+          "document_insights"
+        ],
+        "summary": "Question Suggestions",
+        "operationId": "question_suggestions_documents__document_id__question_suggestions_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}/summary": {
+      "get": {
+        "tags": [
+          "document_insights"
+        ],
+        "summary": "Summary",
+        "operationId": "summary_documents__document_id__summary_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}/tag-suggestions": {
+      "get": {
+        "tags": [
+          "document_insights"
+        ],
+        "summary": "Tag Suggestions",
+        "operationId": "tag_suggestions_documents__document_id__tag_suggestions_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}/related": {
+      "get": {
+        "tags": [
+          "document_insights"
+        ],
+        "summary": "Related",
+        "operationId": "related_documents__document_id__related_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/document-versions/{document_id}": {
       "get": {
         "tags": [
@@ -2506,6 +2911,44 @@
               "default": 20,
               "title": "Page Size"
             }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "keyword",
+                "hybrid"
+              ],
+              "type": "string",
+              "default": "keyword",
+              "title": "Mode"
+            }
+          },
+          {
+            "name": "match_fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "title",
+                      "content",
+                      "semantic"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Match Fields"
+            }
           }
         ],
         "responses": {
@@ -2641,6 +3084,30 @@
         ]
       }
     },
+    "/trash/empty": {
+      "delete": {
+        "tags": [
+          "trash"
+        ],
+        "summary": "Empty Trash",
+        "operationId": "empty_trash_trash_empty_delete",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
     "/trash/{document_id}/restore": {
       "post": {
         "tags": [
@@ -2684,30 +3151,6 @@
             }
           }
         }
-      }
-    },
-    "/trash/empty": {
-      "delete": {
-        "tags": [
-          "trash"
-        ],
-        "summary": "Empty Trash",
-        "operationId": "empty_trash_trash_empty_delete",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ]
       }
     },
     "/trash/{document_id}/purge": {
@@ -3831,6 +4274,22 @@
             }
           },
           {
+            "name": "accessed_within",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Accessed Within"
+            }
+          },
+          {
             "name": "sort",
             "in": "query",
             "required": false,
@@ -3918,6 +4377,16 @@
             "schema": {
               "type": "integer",
               "title": "Document Id"
+            }
+          },
+          {
+            "name": "from_search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "From Search"
             }
           }
         ],
@@ -5432,6 +5901,55 @@
         }
       }
     },
+    "/groups/{group_id}/trash/{document_id}/restore": {
+      "post": {
+        "tags": [
+          "groups"
+        ],
+        "summary": "Restore Group Document",
+        "operationId": "restore_group_document_groups__group_id__trash__document_id__restore_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/groups/{group_id}/trash/empty": {
       "delete": {
         "tags": [
@@ -5484,55 +6002,6 @@
         ],
         "summary": "Permanently Delete Group Document",
         "operationId": "permanently_delete_group_document_groups__group_id__trash__document_id__purge_delete",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "group_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Group Id"
-            }
-          },
-          {
-            "name": "document_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Document Id"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/groups/{group_id}/trash/{document_id}/restore": {
-      "post": {
-        "tags": [
-          "groups"
-        ],
-        "summary": "Restore Group Document",
-        "operationId": "restore_group_document_groups__group_id__trash__document_id__restore_post",
         "security": [
           {
             "OAuth2PasswordBearer": []
@@ -7844,6 +8313,16 @@
               "default": "me",
               "title": "Scope"
             }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 30,
+              "title": "Days"
+            }
           }
         ],
         "responses": {
@@ -9503,7 +9982,7 @@
         "type": "object",
         "title": "DashboardSummaryOut"
       },
-      "DocumentOut": {
+      "DocumentListOut": {
         "properties": {
           "title": {
             "type": "string",
@@ -9625,7 +10104,7 @@
             "type": "string",
             "title": "Checksum"
           },
-          "content": {
+          "preview_text": {
             "anyOf": [
               {
                 "type": "string"
@@ -9634,7 +10113,7 @@
                 "type": "null"
               }
             ],
-            "title": "Content"
+            "title": "Preview Text"
           },
           "metadata": {
             "anyOf": [
@@ -9646,17 +10125,6 @@
               }
             ],
             "title": "Metadata"
-          },
-          "search_vector": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Search Vector"
           },
           "is_important": {
             "type": "boolean",
@@ -9782,6 +10250,27 @@
             "title": "Personal View Count",
             "default": 0
           },
+          "index_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Index Status"
+          },
+          "processing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProcessingOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -9805,6 +10294,353 @@
             },
             "type": "array",
             "title": "Tags"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "id",
+          "owner_id",
+          "file_path",
+          "checksum",
+          "created_at"
+        ],
+        "title": "DocumentListOut"
+      },
+      "DocumentOut": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id"
+          },
+          "workspace_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace Id"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "owner_id": {
+            "type": "integer",
+            "title": "Owner Id"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentOwnerOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_document_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Document Id"
+          },
+          "file_path": {
+            "type": "string",
+            "title": "File Path"
+          },
+          "file_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Type"
+          },
+          "file_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Size"
+          },
+          "thumbnail_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbnail Path"
+          },
+          "markdown_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Markdown Path"
+          },
+          "checksum": {
+            "type": "string",
+            "title": "Checksum"
+          },
+          "preview_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preview Text"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata"
+          },
+          "is_important": {
+            "type": "boolean",
+            "title": "Is Important",
+            "default": false
+          },
+          "is_deleted": {
+            "type": "boolean",
+            "title": "Is Deleted",
+            "default": false
+          },
+          "deleted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deleted At"
+          },
+          "is_orphaned": {
+            "type": "boolean",
+            "title": "Is Orphaned",
+            "default": false
+          },
+          "orphaned_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orphaned At"
+          },
+          "trash_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trash Source"
+          },
+          "trash_group_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trash Group Name"
+          },
+          "trash_batch_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trash Batch Id"
+          },
+          "is_bundle": {
+            "type": "boolean",
+            "title": "Is Bundle",
+            "default": false
+          },
+          "bundle_parent_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bundle Parent Id"
+          },
+          "bundle_children_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bundle Children Count"
+          },
+          "trending_score": {
+            "type": "number",
+            "title": "Trending Score",
+            "default": 0.0
+          },
+          "view_count": {
+            "type": "integer",
+            "title": "View Count",
+            "default": 0
+          },
+          "download_count": {
+            "type": "integer",
+            "title": "Download Count",
+            "default": 0
+          },
+          "share_count": {
+            "type": "integer",
+            "title": "Share Count",
+            "default": 0
+          },
+          "personal_view_count": {
+            "type": "integer",
+            "title": "Personal View Count",
+            "default": 0
+          },
+          "index_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Index Status"
+          },
+          "processing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProcessingOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "tags": {
+            "items": {
+              "$ref": "#/components/schemas/app__schemas__tag__TagOut"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content"
+          },
+          "search_vector": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Vector"
           }
         },
         "type": "object",
@@ -10150,6 +10986,37 @@
         "type": "object",
         "title": "DocumentUpdate"
       },
+      "EmbeddingUnavailableReason": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "quota_wait",
+              "rate_limited",
+              "configuration",
+              "provider",
+              "unexpected_response"
+            ],
+            "title": "Kind"
+          },
+          "retry_after_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retry After Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "EmbeddingUnavailableReason"
+      },
       "FacultyCreate": {
         "properties": {
           "code": {
@@ -10468,6 +11335,30 @@
           "page_size": {
             "type": "integer",
             "title": "Page Size"
+          },
+          "fallback": {
+            "type": "boolean",
+            "title": "Fallback",
+            "default": false
+          },
+          "unavailable_match_fields": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "title",
+                "content",
+                "semantic"
+              ]
+            },
+            "type": "array",
+            "title": "Unavailable Match Fields"
+          },
+          "unavailable_reasons": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/EmbeddingUnavailableReason"
+            },
+            "type": "object",
+            "title": "Unavailable Reasons"
           }
         },
         "type": "object",
@@ -10502,7 +11393,6 @@
             "type": "string",
             "enum": [
               "view",
-              "edit",
               "full"
             ],
             "title": "Default Member Permission",
@@ -10548,7 +11438,6 @@
             "type": "string",
             "enum": [
               "view",
-              "edit",
               "full"
             ],
             "title": "Default Member Permission",
@@ -10608,7 +11497,6 @@
             "type": "string",
             "enum": [
               "view",
-              "edit",
               "full"
             ],
             "title": "My Permission"
@@ -10718,6 +11606,118 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "InterestTopicOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "personal_documents": {
+            "type": "integer",
+            "title": "Personal Documents"
+          },
+          "read_views": {
+            "type": "integer",
+            "title": "Read Views"
+          },
+          "read_documents": {
+            "type": "integer",
+            "title": "Read Documents"
+          },
+          "opened_from_search": {
+            "type": "integer",
+            "title": "Opened From Search"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          },
+          "workspace_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "personal_documents",
+          "read_views",
+          "read_documents",
+          "opened_from_search"
+        ],
+        "title": "InterestTopicOut"
+      },
+      "InterestsOut": {
+        "properties": {
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "personal_documents": {
+            "type": "integer",
+            "title": "Personal Documents"
+          },
+          "read_views": {
+            "type": "integer",
+            "title": "Read Views"
+          },
+          "read_documents": {
+            "type": "integer",
+            "title": "Read Documents"
+          },
+          "opened_from_search": {
+            "type": "integer",
+            "title": "Opened From Search"
+          },
+          "subjects": {
+            "items": {
+              "$ref": "#/components/schemas/InterestTopicOut"
+            },
+            "type": "array",
+            "title": "Subjects"
+          },
+          "faculties": {
+            "items": {
+              "$ref": "#/components/schemas/InterestTopicOut"
+            },
+            "type": "array",
+            "title": "Faculties"
+          },
+          "tags": {
+            "items": {
+              "$ref": "#/components/schemas/InterestTopicOut"
+            },
+            "type": "array",
+            "title": "Tags"
+          }
+        },
+        "type": "object",
+        "required": [
+          "days",
+          "personal_documents",
+          "read_views",
+          "read_documents",
+          "opened_from_search",
+          "subjects",
+          "faculties",
+          "tags"
+        ],
+        "title": "InterestsOut"
+      },
       "InvitationOut": {
         "properties": {
           "id": {
@@ -10751,7 +11751,6 @@
             "type": "string",
             "enum": [
               "view",
-              "edit",
               "full"
             ],
             "title": "Permission Level"
@@ -10856,7 +11855,6 @@
             "type": "string",
             "enum": [
               "view",
-              "edit",
               "full"
             ],
             "title": "Permission Level"
@@ -10915,6 +11913,16 @@
             },
             "type": "array",
             "title": "Activity By Day"
+          },
+          "interests": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InterestsOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -11118,7 +12126,7 @@
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/DocumentOut"
+              "$ref": "#/components/schemas/DocumentListOut"
             },
             "type": "array",
             "title": "Items"
@@ -11215,7 +12223,6 @@
             "type": "string",
             "enum": [
               "view",
-              "edit",
               "full"
             ],
             "title": "Permission Level"
@@ -11294,6 +12301,145 @@
           "status"
         ],
         "title": "PredictedUser"
+      },
+      "ProcessingOut": {
+        "properties": {
+          "run_id": {
+            "type": "integer",
+            "title": "Run Id"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          },
+          "chunks_total": {
+            "type": "integer",
+            "title": "Chunks Total",
+            "default": 0
+          },
+          "vectors_stored": {
+            "type": "integer",
+            "title": "Vectors Stored",
+            "default": 0
+          },
+          "batch_current": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Current"
+          },
+          "batches_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batches Total"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "retry_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retry At"
+          },
+          "server_time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Time"
+          },
+          "heartbeat_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heartbeat At"
+          },
+          "heartbeat_stale": {
+            "type": "boolean",
+            "title": "Heartbeat Stale",
+            "default": false
+          },
+          "last_progress_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Progress At"
+          },
+          "can_retry": {
+            "type": "boolean",
+            "title": "Can Retry",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "state",
+          "server_time"
+        ],
+        "title": "ProcessingOut"
+      },
+      "Question": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 2,
+            "title": "Question"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "Question"
       },
       "QuickSearchOut": {
         "properties": {
@@ -11612,6 +12758,71 @@
         ],
         "title": "RejectedSubmissionBrief"
       },
+      "SearchMatchProvenance": {
+        "properties": {
+          "methods": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "lexical_title",
+                "lexical_content",
+                "semantic"
+              ]
+            },
+            "type": "array",
+            "title": "Methods"
+          },
+          "title_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Rank"
+          },
+          "content_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Rank"
+          },
+          "semantic_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semantic Rank"
+          },
+          "fused_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fused Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "methods"
+        ],
+        "title": "SearchMatchProvenance"
+      },
       "SearchResultItem": {
         "properties": {
           "id": {
@@ -11633,6 +12844,38 @@
           "url": {
             "type": "string",
             "title": "Url"
+          },
+          "snippet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snippet"
+          },
+          "citation": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citation"
+          },
+          "match": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SearchMatchProvenance"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -13053,19 +14296,6 @@
             ],
             "title": "Full Name"
           },
-          "role": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 20
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Role",
-            "default": "student"
-          },
           "student_code": {
             "anyOf": [
               {
@@ -13147,18 +14377,6 @@
               }
             ],
             "title": "Full Name"
-          },
-          "role": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 20
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Role"
           },
           "password": {
             "anyOf": [
@@ -13277,7 +14495,6 @@
             "type": "string",
             "enum": [
               "view",
-              "edit",
               "full"
             ],
             "title": "Default Member Permission",

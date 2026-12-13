@@ -6,7 +6,7 @@ sidebar_position: 5
 
 # Danh Mục Điểm Cuối API (API Catalog)
 
-Tài liệu này đóng vai trò chỉ mục tra cứu toàn diện cho **128 endpoints** được cung cấp bởi hệ thống Backend FastAPI. Các endpoints được phân nhóm logic theo từng mô-đun chức năng nghiệp vụ.
+Tài liệu này đóng vai trò chỉ mục tra cứu toàn diện cho **175 thao tác trên 139 đường dẫn** được cung cấp bởi hệ thống Backend FastAPI. Các endpoints được phân nhóm logic theo từng mô-đun chức năng nghiệp vụ.
 
 > 💡 **Lưu ý**: Để xem chi tiết các trường Request Body, Query Schema và Response JSON cụ thể cho từng endpoint, vui lòng tham khảo file chuẩn [openapi.yaml](./openapi.yaml) hoặc truy cập giao diện tương tác `/docs` khi chạy backend local.
 
@@ -234,18 +234,19 @@ Router `groups` cung cấp 48 endpoints phục vụ làm việc nhóm, trao đ�
 | `PATCH` | `/todos/{todo_id}` | Cập nhật công việc, đánh dấu hoàn thành (`update_todo`) | Bearer Token | Implemented |
 | `DELETE` | `/todos/{todo_id}` | Xóa công việc (`delete_todo`) | Bearer Token | Implemented |
 | `GET` | `/health` | Kiểm tra tình trạng máy chủ (`health_check`) | Public | Implemented |
-# AI/vector endpoints
+## Tra cứu và hỗ trợ AI
 
 | Method | Path | Auth/status |
 |---|---|---|
 | GET | `/search/full` | user; 200, fields/methods/fallback |
-| GET | `/documents/{id}/index-status` | visible user; 200/404 |
-| POST | `/documents/{id}/index-retry` | owner/group write; 200/403/404 |
-| GET | `/documents/{id}/chunks/{chunk}` | visible active citation; 200/404 |
-| POST | `/documents/{id}/questions` | visible; answered/insufficient/not_ready |
-| GET | `/documents/{id}/summary` | visible; summary/coverage |
-| GET | `/documents/{id}/tag-suggestions` | visible |
-| GET | `/documents/{id}/related` | visible |
-| GET | `/stats/me?days=7|30` | user; 200/422 |
+| GET | `/documents/{document_id}/index-status` | visible user; 200/404 |
+| POST | `/documents/{document_id}/index-retry` | owner/group write; 200/403/404 |
+| GET | `/documents/{document_id}/chunks/{chunk_id}` | visible active citation; 200/404 |
+| POST | `/documents/{document_id}/questions` | visible; answered/insufficient/not_ready |
+| GET | `/documents/{document_id}/question-suggestions` | Gợi ý câu hỏi cho tài liệu có quyền đọc, ready/not_ready |
+| GET | `/documents/{document_id}/summary` | visible; summary/coverage |
+| GET | `/documents/{document_id}/tag-suggestions` | visible |
+| GET | `/documents/{document_id}/related` | visible |
+| GET | `/stats/me?days=7 hoặc 30` | user; 200/422 |
 
 Contract details: [feature doc](../05-tinh-nang/10-tra-cuu-ho-tro-AI-va-goi-y-noi-dung.md).

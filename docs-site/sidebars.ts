@@ -4,7 +4,7 @@ import type { SidebarsConfig } from '@docusaurus/plugin-content-docs';
  * Cấu trúc thanh điều hướng đa tầng (Multi-Sidebar Architecture).
  * Phân tách tài liệu thành 5 không gian theo chủ đề kết nối với Top Navbar:
  * 1. guidesSidebar  : Tổng quan, Hướng dẫn Localhost & Kiến trúc hệ thống
- * 2. featuresSidebar: Đặc tả 7 phân hệ tính năng nghiệp vụ cốt lõi
+ * 2. featuresSidebar: Đặc tả 10 bài tính năng
  * 3. apiDataSidebar : Cơ sở dữ liệu PostgreSQL & Hệ thống RESTful API
  * 4. opsSidebar     : Kiểm thử chất lượng (QA) & Đặc tả yêu cầu nghiệp vụ
  * 5. pmSidebar      : Biểu mẫu chuẩn & Khu vực lưu trữ lịch sử (Archive)
@@ -21,7 +21,7 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Minh hoạ và bảo vệ đồ án',
       collapsed: false,
-      items: ['co-che-cot-loi/README', 'co-che-cot-loi/bao-ve'],
+      items: ['co-che-cot-loi/README', 'co-che-cot-loi/bao-ve', 'co-che-cot-loi/minh-chung'],
     },
     {
       type: 'category',
@@ -78,7 +78,7 @@ const sidebars: SidebarsConfig = {
     {
       type: 'doc',
       id: 'tinh-nang/README',
-      label: 'Tổng Quan 7 Phân Hệ Tính Năng',
+      label: 'Tổng quan 10 bài tính năng',
     },
     {
       type: 'category',
@@ -122,6 +122,9 @@ const sidebars: SidebarsConfig = {
       collapsed: false,
       items: ['tinh-nang/nhat-ky-hoat-dong-va-thong-ke'],
     },
+    { type: 'doc', id: 'tinh-nang/toi-uu-loc-tai-lieu-va-loading', label: '8. Lọc tài liệu' },
+    { type: 'doc', id: 'tinh-nang/thung-rac-va-giai-tan-nhom', label: '9. Thùng rác và giải tán nhóm' },
+    { type: 'doc', id: 'tinh-nang/tra-cuu-ho-tro-AI-va-goi-y-noi-dung', label: '10. Tra cứu và hỗ trợ AI' },
   ],
 
   // ── 3. CƠ SỞ DỮ LIỆU & HỆ THỐNG API (DATA & API) ────────────────────

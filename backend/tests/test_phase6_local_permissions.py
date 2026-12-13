@@ -13,8 +13,11 @@ pytestmark = pytest.mark.skipif(not os.getenv("PHASE6_LOCAL_DATABASE_URL"), reas
 async def fixture_db():
     engine = create_async_engine(os.environ["PHASE6_LOCAL_DATABASE_URL"], pool_pre_ping=True)
     maker = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)
-    async with maker() as db:
-        transaction = await db.begin()
+    # Keep endpoint commits inside a savepoint and roll back all fixture rows.
+    async with engine.connect() as connection, maker(
+        bind=connection, join_transaction_mode="create_savepoint"
+    ) as db:
+        transaction = await connection.begin()
         try:
             suffix = os.urandom(6).hex()
             q = lambda sql, **p: db.execute(text(sql), p)
@@ -35,6 +38,7 @@ async def fixture_db():
             tag = (await q("INSERT INTO tags(owner_id,name) VALUES (:o,:n) RETURNING id", o=users["owner"], n=f"p6-tag-{suffix}")).scalar_one()
             yield db, users, ws, doc, run, chunk, tag, fail_doc, fail_run
         finally:
+            await db.close()
             await transaction.rollback()
     await engine.dispose()
 
