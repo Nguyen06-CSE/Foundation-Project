@@ -4,6 +4,7 @@ import { useState, memo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Check } from "lucide-react";
 import { FileIcon } from "@/components/shared/documents/FileIcon";
+import { ProcessingProgress } from "@/components/shared/documents/DocumentCard/ProcessingProgress";
 import { GroupDocumentContextMenu } from "@/pages/group/components/shared/GroupDocumentContextMenu";
 import { formatSize } from "@/utils/formatSize";
 import { formatRelativeDate } from "@/utils/formatDate";
@@ -152,7 +153,7 @@ export default memo(function LocalGroupDocumentCard({
     <div
       id={`doc-${document.id}`}
       className={cn(
-        "group relative flex h-[290px] w-full flex-col overflow-hidden rounded-xl border shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-md",
+        "group relative flex min-h-[290px] w-full flex-col overflow-hidden rounded-xl border shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-md",
         heat.cardBg,
         isSelected
           ? "ring-2 ring-primary-500 border-primary-400"
@@ -258,6 +259,11 @@ export default memo(function LocalGroupDocumentCard({
               </span>
             </div>
           </div>
+
+          <ProcessingProgress
+            processing={document.processing}
+            status={document.index_status}
+          />
         </div>
 
         {/* 4. THẺ TAGS */}

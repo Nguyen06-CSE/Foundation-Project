@@ -14,7 +14,8 @@ from app.models.folder_tag import FolderTag
 from app.models.tag import Tag
 from app.models.download_log import DownloadLog
 from app.constants.activity_actions import ActivityAction
-from app.schemas.document import DocumentListOut, DocumentOut
+from app.schemas.document import DocumentListOut, DocumentOut, ProcessingOut
+from app.services import index_progress
 from app.services.evidence_text import build_summary_text, format_preview_text
 
 CODE_EXTENSIONS = [
@@ -388,17 +389,9 @@ class DocumentQueryService:
                 pass
 
         # 14. Map kết quả sang DocumentListOut
-        index_status_map: dict[int, str] = {}
-        if items_rows:
-            run_rows = await db.execute(text("""
-                SELECT DISTINCT ON (document_id) document_id, status
-                FROM document_index_runs
-                WHERE document_id = ANY(:ids)
-                ORDER BY document_id, is_active DESC, id DESC
-            """), {"ids": [doc.id for doc, _ in items_rows]})
-            index_status_map = {
-                int(r.document_id): public_index_status(r.status) for r in run_rows
-            }
+        processing_map = await index_progress.for_documents(
+            db, [doc.id for doc, _ in items_rows], current_user_id
+        )
         items_out = []
         for doc, stats in items_rows:
             doc_out = DocumentListOut.model_validate(doc)
@@ -410,7 +403,11 @@ class DocumentQueryService:
             doc_out.download_count = int(stats.download_count) if stats else 0
             doc_out.share_count = int(stats.share_count) if stats else 0
             doc_out.personal_view_count = int(personal_views_map.get(doc.id, 0))
-            doc_out.index_status = index_status_map.get(doc.id)
+            processing = processing_map.get(doc.id)
+            doc_out.processing = ProcessingOut.model_validate(processing) if processing else None
+            doc_out.index_status = index_progress.legacy_status(
+                processing["state"] if processing else None
+            )
             items_out.append(doc_out)
 
         total_pages = (total + page_size - 1) // page_size if total > 0 and page_size > 0 else 1

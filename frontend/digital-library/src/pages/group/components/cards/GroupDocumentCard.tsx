@@ -42,6 +42,7 @@ export const GroupDocumentCard = memo(function GroupDocumentCard({
     file_path: document.file_path || null,
     tags: document.tags || [],
     index_status: document.index_status ?? null,
+    processing: document.processing ?? null,
     owner: document.owner
       ? { name: document.owner.name, avatar: document.owner.avatar }
       : undefined,

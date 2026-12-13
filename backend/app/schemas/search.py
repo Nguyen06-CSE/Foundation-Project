@@ -4,6 +4,14 @@ from typing import List, Optional, Any, Literal
 from pydantic import BaseModel, Field
 
 MatchField = Literal["title", "content", "semantic"]
+EmbeddingUnavailableKind = Literal[
+    "quota_wait", "rate_limited", "configuration", "provider", "unexpected_response"
+]
+
+
+class EmbeddingUnavailableReason(BaseModel):
+    kind: EmbeddingUnavailableKind
+    retry_after_seconds: Optional[int] = None
 
 
 class SearchMatchProvenance(BaseModel):
@@ -36,3 +44,4 @@ class FullSearchOut(BaseModel):
     page_size: int
     fallback: bool = False
     unavailable_match_fields: list[MatchField] = Field(default_factory=list)
+    unavailable_reasons: dict[MatchField, EmbeddingUnavailableReason] = Field(default_factory=dict)

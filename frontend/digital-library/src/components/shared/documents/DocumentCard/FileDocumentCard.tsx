@@ -427,7 +427,10 @@ export const FileDocumentCard = memo(function FileDocumentCard({
             <span className="h-1 w-1 rounded-full bg-gray-300" />
             <span>{document.updatedAt}</span>
           </p>
-          <ProcessingProgress status={document.index_status || document.processing_status} />
+          <ProcessingProgress
+            processing={document.processing}
+            status={document.index_status || document.processing_status}
+          />
           {document.owner?.name && (
             <p className="mt-1 truncate text-[11px] font-medium text-primary-600">
               Từ: {document.owner.name}

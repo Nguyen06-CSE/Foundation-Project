@@ -13,8 +13,30 @@ interface SearchResultsProps {
   isError: boolean;
   semanticUnavailable: boolean;
   semanticOnly: boolean;
+  semanticUnavailableReason?: {
+    kind: "quota_wait" | "rate_limited" | "configuration" | "provider" | "unexpected_response";
+    retry_after_seconds?: number;
+  };
   onPrevPage: () => void;
   onNextPage: () => void;
+}
+
+function retryLabel(seconds?: number) {
+  if (!seconds || seconds <= 0) return "";
+  if (seconds >= 3600) return ` khoảng ${Math.ceil(seconds / 3600)} giờ`;
+  return ` khoảng ${Math.ceil(seconds / 60)} phút`;
+}
+
+function unavailableLabel(
+  kind?: "quota_wait" | "rate_limited" | "configuration" | "provider" | "unexpected_response",
+) {
+  if (kind === "quota_wait" || kind === "rate_limited") {
+    return "Dịch vụ tìm kiếm theo nghĩa đang bị giới hạn lượt sử dụng.";
+  }
+  if (kind === "configuration") {
+    return "Tìm kiếm theo nghĩa chưa được cấu hình đầy đủ.";
+  }
+  return "Dịch vụ tìm kiếm theo nghĩa đang gặp lỗi.";
 }
 
 export function SearchResults({
@@ -27,6 +49,7 @@ export function SearchResults({
   isError,
   semanticUnavailable,
   semanticOnly,
+  semanticUnavailableReason,
   onPrevPage,
   onNextPage,
 }: SearchResultsProps) {
@@ -38,9 +61,18 @@ export function SearchResults({
           className="flex items-start gap-2 rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-xs text-yellow-700"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          {semanticOnly
-            ? "Chưa tìm bằng nghĩa được. Vui lòng thử lại hoặc chọn thêm tiêu đề/nội dung."
-            : "Tìm kiếm theo nghĩa chưa sẵn sàng; hệ thống chỉ dùng các trường đã chọn."}
+          <span>
+            {semanticOnly
+              ? "Chưa thực hiện được tìm kiếm bằng nghĩa. Vui lòng thử lại hoặc chọn Tiêu đề hoặc Nội dung."
+              : "Tìm kiếm bằng nghĩa chưa sẵn sàng; hệ thống chỉ dùng tiêu đề/nội dung."}{" "}
+            {unavailableLabel(semanticUnavailableReason?.kind)}{" "}
+            {semanticUnavailableReason?.kind === "quota_wait" ||
+            semanticUnavailableReason?.kind === "rate_limited"
+              ? semanticUnavailableReason.retry_after_seconds
+                ? `Có thể thử lại sau${retryLabel(semanticUnavailableReason.retry_after_seconds)}.`
+                : "Vui lòng thử lại sau."
+              : ""}
+          </span>
         </div>
       )}
 

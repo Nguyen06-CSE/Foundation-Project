@@ -9,7 +9,7 @@ export const SEARCH_MATCH_FIELDS: readonly SearchMatchField[] = [
 ];
 
 export const DEFAULT_MATCH_FIELDS: Record<SearchMode, SearchMatchField[]> = {
-  keyword: ["title", "content"],
+  keyword: ["title", "content", "semantic"],
   hybrid: ["title", "content", "semantic"],
 };
 

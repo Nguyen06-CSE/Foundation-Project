@@ -78,6 +78,34 @@ def test_count_and_year_questions_need_the_requested_fact():
     assert evidence_text.answer("Mô hình OSI ra đời năm nào?", [source])["status"] == "insufficient"
 
 
+def test_vietnamese_leaf_term_is_not_removed_as_lam_and_definition_beats_intro():
+    source = citation(
+        "Chương này giới thiệu Docker image.\n"
+        "Docker image là khuôn mẫu chỉ đọc để tạo container.\n"
+        "Nút lá là nút không có con."
+    )
+    assert evidence_text.answer("Nút lá là gì?", [source])["answer"] == "Nút lá là nút không có con."
+    assert evidence_text.answer("Docker image là gì?", [source])["answer"] == "Docker image là khuôn mẫu chỉ đọc để tạo container."
+    assert evidence_text.answer("Nut la la gi?", [source])["answer"] == "Nút lá là nút không có con."
+
+
+def test_definition_intro_keeps_following_claim_and_question_suggestions_are_grounded():
+    source = citation("Ta có thể định nghĩa cây như sau:\nCây là một tập hợp các nút.\nNút lá là nút không có con.")
+    result = evidence_text.answer("Cây là gì?", [source])
+    assert result["answer"] == "Ta có thể định nghĩa cây như sau: Cây là một tập hợp các nút."
+    suggestions = evidence_text.question_suggestions([source])
+    assert [item["question"] for item in suggestions] == ["Cây là gì?", "Nút lá là gì?"]
+    assert all(item["answer"] in source["text"] for item in suggestions)
+
+
+def test_numbered_procedure_is_returned_as_one_grounded_span():
+    source = citation("Quy trình gồm các bước sau:\n1. Thu thập nội dung.\n2. Lập chỉ mục.\n3. Công bố phiên bản.")
+    result = evidence_text.answer("Quy trình gồm các bước nào?", [source])
+    assert "1. Thu thập nội dung." in result["answer"]
+    assert "2. Lập chỉ mục." in result["answer"]
+    assert "3. Công bố phiên bản." in result["answer"]
+
+
 def test_summary_preserves_section_order_and_deduplicates_same_claim():
     sources = [
         citation("Cơ sở dữ liệu lưu thông tin có cấu trúc.", 11, "Giới thiệu"),
@@ -169,6 +197,19 @@ async def test_question_returns_cited_original_sentence(monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_question_suggestions_use_current_visible_chunks(monkeypatch):
+    info = {"id": 7, "workspace_id": None, "run_id": 2, "summary": None,
+            "coverage": {}, "status": "ready"}
+    source = dict(citation("Nút lá là nút không có con."), workspace_id=None)
+    db = FakeDB([[info], [source]])
+    result = await evidence_search.question_suggestions_for_document(db, 4, 7)
+    assert result["status"] == "ready"
+    assert result["items"][0]["question"] == "Nút lá là gì?"
+    assert result["items"][0]["citation"]["chunk_id"] == 11
+    assert all("WITH visible AS" in sql for sql, _ in db.calls)
+
+
+@pytest.mark.asyncio
 async def test_summary_caches_source_and_partial_coverage():
     coverage = {"state": "partial", "unit": "page", "read": 5, "total": 40}
     info = {"id": 7, "workspace_id": 9, "run_id": 2, "summary": None,
@@ -196,3 +237,25 @@ async def test_chunk_route_rejects_stale_citation():
         await document_insights.chunk(7, 99, db, SimpleNamespace(id=4))
     assert error.value.status_code == 404
     assert error.value.detail == "Đoạn trích không còn hiệu lực"
+
+
+@pytest.mark.asyncio
+async def test_index_status_route_adds_processing_and_keeps_legacy_fields():
+    info = {"id": 7, "workspace_id": None, "run_id": 2, "summary": None,
+            "coverage": {"state": "partial", "unit": "page", "read": 5, "total": 40},
+            "status": "pending"}
+    run = {"document_id": 7, "run_id": 5, "status": "processing",
+           "last_error": "QuotaWait: wait=58.0s", "next_attempt": None,
+           "heartbeat_at": None, "progress_at": None, "can_write": False,
+           "heartbeat_stale": False, "server_time": "2026-12-03T10:00:00+00:00"}
+    counts = {"run_id": 5, "total": 4, "stored": 2}
+    db = FakeDB([[info], [run], [counts]])
+
+    result = await document_insights.index_status(7, db, SimpleNamespace(id=4))
+
+    assert result["status"] == "pending"
+    assert result["coverage"]["read"] == 5
+    assert result["processing"]["state"] == "running"
+    assert result["processing"]["stage"] == "embedding"
+    assert (result["processing"]["chunks_total"], result["processing"]["vectors_stored"]) == (4, 2)
+    assert result["processing"]["server_time"] == "2026-12-03T10:00:00+00:00"

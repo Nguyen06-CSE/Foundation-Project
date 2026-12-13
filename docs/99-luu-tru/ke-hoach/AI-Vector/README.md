@@ -10,3 +10,7 @@
 6. [`nhat-ky-loi-va-ban-sua-AI-vector.md`](./nhat-ky-loi-va-ban-sua-AI-vector.md) — nhật ký lỗi và sửa.
 
 Các tệp phân công OpenCode là hồ sơ lịch sử, không thay thế kế hoạch chi tiết.
+
+## Định hướng bổ sung
+
+- [Hỏi đáp hai tầng và cải thiện nhận diện câu hỏi](./dinh-huong-hoi-dap-hai-tang-va-nhan-dien-cau-hoi.md) — ghi nhận ngày 03/12/2026: tiết kiệm chi phí bằng trích xuất, hướng mở rộng LLM, xử lý tiếng Việt và gợi ý câu hỏi. Đây là đề xuất, chưa phải kết quả triển khai.

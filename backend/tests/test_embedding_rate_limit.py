@@ -156,9 +156,30 @@ def test_retry_decision_uses_body_when_header_missing():
     assert decision.source == "body-retryDelay"
 
 
-def test_retry_decision_day_scope_uses_pacific_midnight():
+def test_retry_decision_day_scope_respects_provider_retry_after():
     now = datetime(2026, 11, 29, 10, 0, tzinfo=UTC)
     response = _response(headers={"Retry-After": "60"}, body={
+        "error": {"details": [{"violations": [{"quotaId": "x/PerDay"}]}]}
+    })
+    decision = rl.retry_decision(response, attempt=0, now=now, jitter=0)
+    assert decision.source == "header-seconds"
+    assert decision.seconds == 60
+
+
+def test_retry_decision_day_scope_uses_body_retry_delay():
+    now = datetime(2026, 11, 29, 10, 0, tzinfo=UTC)
+    response = _response(body={"error": {"details": [
+        {"retryDelay": "37s"},
+        {"violations": [{"quotaId": "x/PerDay"}]},
+    ]}})
+    decision = rl.retry_decision(response, attempt=0, now=now, jitter=0)
+    assert decision.source == "body-retryDelay"
+    assert decision.seconds == 37
+
+
+def test_retry_decision_day_scope_falls_back_to_pacific_midnight():
+    now = datetime(2026, 11, 29, 10, 0, tzinfo=UTC)
+    response = _response(body={
         "error": {"details": [{"violations": [{"quotaId": "x/PerDay"}]}]}
     })
     decision = rl.retry_decision(response, attempt=0, now=now, jitter=0)
@@ -289,6 +310,19 @@ async def test_penalize_blocks_all_acquires(monkeypatch):
     await limiter.penalize(scope="s", seconds=120, reason="minute")
     wait = await limiter.acquire(scope="s", tokens=1, caller="search", max_wait=200)
     assert wait == pytest.approx(120.0)
+
+
+@pytest.mark.asyncio
+async def test_day_penalty_does_not_extend_provider_wait(monkeypatch):
+    _configure(monkeypatch)
+    now = datetime(2026, 11, 29, 10, 0, tzinfo=UTC)
+    row = _row(now)
+    sessions = FakeSessions(row)
+    limiter = rl.QuotaLimiter(session_factory=sessions, now_fn=lambda: now)
+
+    await limiter.penalize(scope="s", seconds=60, reason="day")
+
+    assert row["blocked_until"] == now + timedelta(seconds=60)
 
 
 @pytest.mark.asyncio

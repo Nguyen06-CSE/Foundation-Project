@@ -25,6 +25,23 @@ Hỏi đáp và tóm tắt hiện là **RAG trích xuất**: câu trả lời/t�
 
 ## 2. Thành phần và điểm vào
 
+### Cơ sở lựa chọn cách tiếp cận
+
+AI ngày càng được sử dụng như một trợ lý học tập, giúp người học đặt câu hỏi và tiếp cận kiến thức theo nhu cầu. Trong thư viện số, hỏi đáp và tóm tắt giúp rút ngắn thao tác tìm nội dung trong học liệu dài, đồng thời giữ liên kết đến nguồn để kiểm chứng. Hệ thống ưu tiên tận dụng nội dung đã có thay vì gọi mô hình sinh văn bản cho mọi yêu cầu, qua đó hạn chế chi phí vận hành và các lần xử lý không cần thiết.
+
+Định hướng chức năng gồm hai tầng:
+
+| Tầng | Nhu cầu và cách xử lý | Trạng thái |
+|---|---|---|
+| Cơ bản | Câu hỏi có đáp án trực tiếp trong tài liệu; truy xuất đoạn, chọn câu gốc và trả kèm dẫn nguồn. Tóm tắt chọn các câu đại diện. | Đã có luồng trích xuất; chất lượng nhận diện và lựa chọn đáp án còn cần cải thiện |
+| Nâng cao | Cần giải thích, suy luận hoặc tổng hợp nhiều nguồn; dự kiến kết hợp truy xuất tài liệu được phép đọc với LLM để tạo câu trả lời có căn cứ. | Định hướng phát triển, chưa triển khai hoặc chốt model/local/cloud |
+
+Embedding biểu diễn văn bản thành vector để tìm nội dung liên quan; LLM sinh văn bản tạo phần diễn giải. Vì vậy tầng cơ bản không gọi LLM sinh câu trả lời nhưng vẫn có thể phát sinh chi phí embedding. Một câu hỏi ngắn chưa chắc đơn giản, và một câu hỏi dài vẫn có thể có đáp án trực tiếp. Việc chuyển tầng phải dựa trên yêu cầu và căn cứ tìm được, không chỉ độ dài câu hỏi hoặc việc bộ chọn đáp án trả thiếu căn cứ.
+
+Tầng nâng cao sẽ ưu tiên các model có chất lượng tốt đối với tiếng Việt. Quyết định chạy cục bộ hay dùng dịch vụ đám mây cần dựa trên đánh giá nhu cầu, phần cứng, độ trễ, số người dùng đồng thời và tổng chi phí. Chưa cam kết tự động gọi LLM khi tầng cơ bản không trả lời được. Xem [định hướng và các ý tưởng cải thiện](../99-luu-tru/ke-hoach/AI-Vector/dinh-huong-hoi-dap-hai-tang-va-nhan-dien-cau-hoi.md).
+
+### Các thành phần hiện có
+
 ```mermaid
 flowchart LR
     U[Người dùng] --> UI[Giao diện thư viện]
@@ -53,6 +70,7 @@ flowchart LR
 |---|---|---|
 | Tìm kiếm kết hợp | `GET /search/full?mode=hybrid&q=...` | Trang kết quả tìm kiếm |
 | Hỏi đáp | `POST /documents/{id}/questions` | Tab **Hỏi đáp cùng AI** |
+| Gợi ý câu hỏi | `GET /documents/{id}/question-suggestions` | Các nút gợi ý trong ô hỏi |
 | Tóm tắt | `GET /documents/{id}/summary` | Tab **Mô tả**, mục **Tóm tắt AI** |
 | Trạng thái chỉ mục | `GET /documents/{id}/index-status` | Tab thông tin/insights của tài liệu |
 | Đọc một đoạn nguồn | `GET /documents/{id}/chunks/{chunk_id}` | Citation và liên kết **Mở ngữ cảnh** |
@@ -145,6 +163,19 @@ Client cũ không truyền `mode` vẫn dùng tìm kiếm keyword. Chế độ h
 4. Bộ xử lý so khớp câu hỏi với các câu nguyên văn trong chunk, chọn câu có đủ mức liên quan và giữ citation của chunk. Không gọi mô hình sinh văn bản để tự viết câu trả lời.
 5. Nếu có câu đủ căn cứ, UI hiển thị câu gốc và nguồn. Nếu không, UI báo **“Chưa đủ căn cứ trong tài liệu để trả lời câu hỏi này”** thay vì tạo đáp án suy đoán.
 6. Người dùng chọn citation hoặc **Mở ngữ cảnh** để quay về đoạn nguồn. Endpoint kiểm tra lại quyền và hiệu lực đoạn tại thời điểm đọc.
+
+#### Cải thiện nhận diện câu hỏi và câu trả lời
+
+Luồng hiện tại đã bổ sung các quy tắc an toàn sau:
+
+- Từ dừng tiếng Việt được loại trước khi bỏ dấu, nên các khái niệm như `lá` không bị đồng nhất với từ chức năng `là`.
+- Dòng đánh số Markdown được giữ nguyên; câu dẫn kết thúc bằng dấu hai chấm được ghép với phần liệt kê hoặc mệnh đề ngay sau đó.
+- Với câu hỏi dạng định nghĩa, câu có cấu trúc “chủ thể là ...” được ưu tiên hơn câu giới thiệu chỉ nhắc lại thuật ngữ. Câu dẫn “như sau:” được giữ khi nó đi cùng mệnh đề định nghĩa kế tiếp.
+- Truy vấn toàn văn của hỏi đáp dùng các thuật ngữ nội dung theo phép OR có tiền tố, còn quyền tài liệu, active run và giới hạn truy xuất vẫn được kiểm tra trong SQL.
+
+API `GET /documents/{id}/question-suggestions` tạo tối đa năm gợi ý từ các mệnh đề định nghĩa có trong chunk đang hoạt động. Mỗi gợi ý gồm `question`, `answer` và `citation`; khi index chưa sẵn sàng, API trả `status=not_ready` và danh sách rỗng. Gợi ý chỉ là dữ liệu dẫn đường, không tự gửi câu hỏi và không gọi LLM theo từng phím gõ.
+
+Các quy tắc này là bộ lọc trích xuất có căn cứ, chưa phải bộ hiểu ngôn ngữ tổng quát. Câu hỏi suy luận, hình ảnh không có văn bản, OCR thiếu hoặc mệnh đề không đủ ngữ cảnh vẫn có thể trả `insufficient`.
 
 ## 5. Hành vi của các chức năng còn lại
 

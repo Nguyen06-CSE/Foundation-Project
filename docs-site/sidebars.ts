@@ -19,6 +19,12 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: 'category',
+      label: 'Minh hoạ và bảo vệ đồ án',
+      collapsed: false,
+      items: ['co-che-cot-loi/README', 'co-che-cot-loi/bao-ve'],
+    },
+    {
+      type: 'category',
       label: '1. Tổng Quan Dự Án',
       collapsed: false,
       items: [
@@ -155,6 +161,7 @@ const sidebars: SidebarsConfig = {
       collapsed: false,
       items: [
         'kiem-thu-va-han-che/README',
+        'kiem-thu-va-han-che/ke-hoach-dong-bo-docs',
         'kiem-thu-va-han-che/chien-luoc-va-ke-hoach-kiem-thu',
         'kiem-thu-va-han-che/kich-ban-kiem-thu',
         'kiem-thu-va-han-che/hien-trang-va-gioi-han-he-thong',

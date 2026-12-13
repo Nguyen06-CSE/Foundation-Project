@@ -1,0 +1,30 @@
+PASS  label queued/collecting  got="Đang chờ xử lý"
+PASS  label running/collecting  got="Đang đọc nội dung tài liệu"
+PASS  label running/embedding  got="Đang tạo nguồn tìm kiếm · 2/4 đoạn"
+PASS  label running/publishing  got="Đang hoàn tất chỉ mục"
+PASS  label waiting/collecting  got="Đang chờ lượt xử lý"
+PASS  label waiting/collecting  got="Dịch vụ AI đang giới hạn lượt dùng"
+PASS  label ready/-  got="Sẵn sàng tìm kiếm và hỏi đáp"
+PASS  label failed/-  got="Không thể xử lý"
+PASS  label empty/-  got="Chưa nhận diện được nội dung"
+PASS  percent 2/4  got=50
+PASS  percent collecting = null  got=null
+PASS  percent ready = null (không giả vờ 100%)  got=null
+PASS  percent clamp 100  got=100
+PASS  countdown 58s  got=58
+PASS  countdown quá hạn -> 0  got=0
+PASS  countdown thiếu dữ liệu -> null  got=null
+PASS  formatWait 58  got="58 giây"
+PASS  formatWait 180  got="3 phút"
+PASS  stale -> nhãn cảnh báo  got="Kết nối gián đoạn · 2/4 đoạn"
+PASS  stale -> tone warning  got="warning"
+PASS  stale + collecting  got="Kết nối gián đoạn"
+PASS  poll running  got=3000
+PASS  poll waiting  got=10000
+PASS  poll ready -> dừng  got=false
+PASS  poll hỗn hợp  got=3000
+PASS  poll rỗng -> dừng  got=false
+PASS  legacy processing  got="running"
+PASS  legacy ready  got="Sẵn sàng tìm kiếm và hỏi đáp"
+
+28 passed, 0 failed

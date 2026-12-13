@@ -22,6 +22,7 @@ import { cn } from "@/utils/cn";
 import { documentService } from "@/services/documentService";
 import { formatSize } from "@/utils/formatSize";
 import { getFileExtension } from "@/utils/file";
+import type { ProcessingInfo } from "@/types/ai";
 
 export interface DocCardType {
   id: string;
@@ -46,6 +47,8 @@ export interface DocCardType {
   personal_view_count?: number;
   trending_score?: number;
   share_count?: number;
+  index_status?: string | null;
+  processing?: ProcessingInfo | null;
   metadata?: Record<string, any> | null;
 }
 
@@ -119,6 +122,8 @@ function toListItem(doc: DocCardType): DocumentListItem {
     view_count: doc.view_count,
     personal_view_count: doc.personal_view_count,
     trending_score: doc.trending_score,
+    index_status: doc.index_status ?? null,
+    processing: doc.processing ?? null,
   };
 }
 
@@ -243,6 +248,8 @@ export function PersonalDocumentsSection({
         bundle_children_count: null,
         preview_text: c.preview_text ?? null,
         pages: c.pages ?? null,
+        index_status: c.index_status ?? null,
+        processing: c.processing ?? null,
       }));
       setBundleChildrenMap((prev) => new Map(prev).set(bundleId, mapped));
     } finally {
@@ -425,6 +432,8 @@ export function PersonalDocumentsSection({
                 is_bundle: false,
                 preview_text: c.preview_text ?? null,
                 pages: c.pages ?? null,
+                index_status: c.index_status ?? null,
+                processing: c.processing ?? null,
               }));
             }}
           />

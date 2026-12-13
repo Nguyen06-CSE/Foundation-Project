@@ -1,5 +1,6 @@
 import type { FileTypeMap } from "@/components/shared/documents/FileIcon";
 import type { DocumentAction, DocumentMenuItem } from "@/components/shared/documents/DocumentContextMenu";
+import type { ProcessingInfo } from "@/types/ai";
 
 export interface DocumentTag {
   id: number;
@@ -25,6 +26,7 @@ export interface DocumentItem {
   personal_view_count?: number;
   trending_score?: number;
   index_status?: string | null;
+  processing?: ProcessingInfo | null;
   processing_status?: string | null;
 }
 

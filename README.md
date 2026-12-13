@@ -57,6 +57,10 @@ Hệ thống quy định ba nhóm vai trò chính:
 
 Foundation Project có một lớp xử lý nội dung và truy xuất dựa trên vector, xây dựng trên PostgreSQL. Sau khi tài liệu được tải lên, hệ thống có thể kết hợp nội dung Markdown do bộ chuyển đổi tài liệu tạo ra với phần văn bản OCR lưu trong `document.content`, loại bỏ phần trùng lặp rồi chia thành các đoạn có thể truy nguyên về mục, trang hoặc slide gốc.
 
+Chức năng hỏi đáp và tóm tắt được xây dựng để hỗ trợ người học khai thác học liệu, tra cứu kiến thức và kiểm chứng nguồn. Để tiết kiệm chi phí vận hành, hệ thống ưu tiên trả lời các câu hỏi cơ bản bằng nội dung đã có trong tài liệu: truy xuất đoạn liên quan bằng từ khóa/vector, xếp hạng câu gốc và trả câu trích dẫn kèm nguồn khi đạt điều kiện của bộ chọn đáp án. Tóm tắt cũng chọn câu đại diện thay vì gọi mô hình sinh văn bản. Chất lượng nhận diện câu hỏi vẫn cần cải thiện; độ tương đồng không bảo đảm đáp án đúng.
+
+Hướng phát triển tiếp theo là hỏi đáp hai tầng: giữ luồng trích xuất cho câu hỏi có căn cứ trực tiếp, bổ sung LLM cho nhu cầu giải thích, suy luận hoặc tổng hợp nhiều nguồn. Chưa quyết định triển khai LLM cục bộ hay qua dịch vụ đám mây; lựa chọn sẽ dựa trên nhu cầu, chất lượng tiếng Việt, hạ tầng và chi phí thực đo. Xem [định hướng và kế hoạch cải thiện nhận diện câu hỏi](docs/99-luu-tru/ke-hoach/AI-Vector/dinh-huong-hoi-dap-hai-tang-va-nhan-dien-cau-hoi.md).
+
 Các chức năng hiện có gồm:
 
 - **Tìm kiếm kết hợp:** kết hợp PostgreSQL Full-Text Search với tìm kiếm ngữ nghĩa bằng `pgvector`; kết quả được hợp nhất bằng Reciprocal Rank Fusion. Người dùng có thể nhận biết tài liệu được tìm thấy bằng tiêu đề, nội dung hoặc ngữ nghĩa.

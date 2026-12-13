@@ -355,6 +355,8 @@ export default function BundleDetailPage() {
     markdown_path: child.markdown_path,
     tags: child.tags,
     is_bundle: false,
+    index_status: child.index_status ?? null,
+    processing: child.processing ?? null,
   }));
 
   const mappedListItems: DocumentListItem[] = filteredChildren.map((child) => ({

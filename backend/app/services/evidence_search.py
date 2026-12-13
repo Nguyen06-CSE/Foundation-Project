@@ -7,10 +7,25 @@ from fastapi import HTTPException
 from sqlalchemy import text
 from app.core.config import settings
 
-from app.services import embedding_gateway, embedding_service
-from app.services.embedding_errors import EmbeddingError
+from app.services import embedding_gateway, embedding_service, index_progress
+from app.services.embedding_errors import (
+    EmbeddingClientError,
+    EmbeddingConfigurationError,
+    EmbeddingError,
+    EmbeddingRateLimited,
+    EmbeddingTransientError,
+    EmbeddingQuotaWait,
+)
 from app.services.search_service import extract_snippet
-from app.services.evidence_text import answer, build_summary_text, normalized, summarize, terms
+from app.services.evidence_text import (
+    answer,
+    build_summary_markdown,
+    build_summary_text,
+    normalized,
+    summarize,
+    terms,
+    question_suggestions,
+)
 
 
 # Resolve access inside the same statement that reads content. A revoked membership
@@ -48,33 +63,66 @@ def url(row, chunk_id, query=None):
 log = logging.getLogger(__name__)
 
 
-async def vectors(inputs):
-    """Embed a query, degrading to keyword-only search on any quota error."""
+def _embedding_reason(exc):
+    if isinstance(exc, EmbeddingQuotaWait):
+        kind = "quota_wait"
+    elif isinstance(exc, EmbeddingRateLimited):
+        kind = "rate_limited"
+    elif isinstance(exc, EmbeddingConfigurationError):
+        kind = "configuration"
+    elif isinstance(exc, (EmbeddingTransientError, EmbeddingClientError)):
+        kind = "provider"
+    else:
+        kind = "unexpected_response"
+    reason = {"kind": kind}
+    seconds = getattr(exc, "seconds", None)
+    if seconds is not None:
+        reason["retry_after_seconds"] = max(0, int(round(float(seconds))))
+    return reason
+
+
+async def vectors_with_reason(inputs):
+    """Embed a query, returning a safe UI reason when semantic search degrades."""
     try:
-        return await embedding_gateway.embed_for_search(inputs)
+        vectors = await embedding_gateway.embed_for_search(inputs)
+        if not vectors:
+            return [], {"kind": "unexpected_response"}
+        return vectors, None
     except EmbeddingError as exc:
         log.warning("event=embedding_skipped caller=search reason=%s", type(exc).__name__)
-        return []
+        return [], _embedding_reason(exc)
     except (ValueError, KeyError, TypeError, IndexError):
         log.warning("event=embedding_skipped caller=search reason=unexpected_response")
-        return []
+        return [], {"kind": "unexpected_response"}
+
+
+async def vectors(inputs):
+    return (await vectors_with_reason(inputs))[0]
 
 
 async def run_info(db, uid, doc_id):
+    # An open run outranks the active one: a reindex must not report the old
+    # vector set as the current state.
     result = await db.execute(text(f"""
-        WITH visible AS ({_VISIBLE})
-        SELECT d.id, d.workspace_id, active.id AS run_id, active.summary,
-               coalesce(active.coverage, latest.coverage) AS coverage,
-               CASE WHEN coalesce(active.status, latest.status, 'pending') = 'processing'
-                    THEN 'pending'
-                    ELSE coalesce(active.status, latest.status, 'pending') END AS status
-        FROM visible d LEFT JOIN LATERAL (
-           SELECT * FROM document_index_runs WHERE document_id=d.id
-             AND checksum=d.checksum AND is_active LIMIT 1
-        ) active ON true LEFT JOIN LATERAL (
-           SELECT coverage,status FROM document_index_runs WHERE document_id=d.id
-             AND checksum=d.checksum ORDER BY id DESC LIMIT 1
-        ) latest ON true WHERE d.id=:doc
+        WITH visible AS ({_VISIBLE}), info AS (
+          SELECT d.id, d.workspace_id, active.id AS run_id, active.summary,
+                 coalesce(active.coverage, latest.coverage) AS coverage,
+                 coalesce(current.status, active.status, latest.status, 'pending') AS raw_status
+          FROM visible d LEFT JOIN LATERAL (
+             SELECT * FROM document_index_runs WHERE document_id=d.id
+               AND checksum=d.checksum AND is_active LIMIT 1
+          ) active ON true LEFT JOIN LATERAL (
+             SELECT coverage,status FROM document_index_runs WHERE document_id=d.id
+               AND checksum=d.checksum ORDER BY id DESC LIMIT 1
+          ) latest ON true LEFT JOIN LATERAL (
+             SELECT r.status FROM document_index_runs r WHERE r.document_id=d.id
+               AND r.checksum=d.checksum
+             ORDER BY {index_progress.CURRENT_RUN_ORDER} LIMIT 1
+          ) current ON true WHERE d.id=:doc
+        )
+        SELECT id, workspace_id, run_id, summary, coverage,
+               CASE WHEN raw_status='processing' THEN 'pending' ELSE raw_status END AS status
+        FROM info
     """), {"uid": uid, "doc": doc_id})
     info = result.mappings().first()
     if not info:
@@ -95,7 +143,10 @@ async def chunks(db, uid, doc_id, chunk_id=None):
 
 async def search(db, uid, query, page, page_size, match_fields=None):
     fields = set(match_fields if match_fields is not None else ("title", "content", "semantic"))
-    embedding = await vectors([query]) if "semantic" in fields else []
+    if "semantic" in fields:
+        embedding, semantic_reason = await vectors_with_reason([query])
+    else:
+        embedding, semantic_reason = [], None
     # Keep exact lexical hits, bound semantic candidates at 100 distinct documents.
     # Rank a document once per retrieval method to avoid favoring longer textbooks.
     semantic = """
@@ -112,43 +163,73 @@ async def search(db, uid, query, page, page_size, match_fields=None):
        ORDER BY distance,document_id LIMIT 100
     """ if embedding else "SELECT NULL::integer document_id,NULL::bigint chunk_id,NULL::bigint rank WHERE false"
     rows = await db.execute(text(f"""
-        WITH visible AS ({_VISIBLE}), q AS (SELECT websearch_to_tsquery('simple',unaccent(:q)) AS ts),
+        WITH visible AS ({_VISIBLE}), q AS (
+          SELECT websearch_to_tsquery('simple',unaccent(:q)) AS ts,
+                 regexp_replace(
+                   regexp_replace(
+                     regexp_replace(lower(unaccent(:q)), '([[:alpha:]])([[:digit:]])', '\\1 \\2', 'g'),
+                     '([[:digit:]])([[:alpha:]])', '\\1 \\2', 'g'),
+                   '[^[:alnum:]]+', ' ', 'g') AS norm
+        ),
         title_hits AS (
-          SELECT d.id AS document_id, row_number() OVER (
-            ORDER BY ts_rank(to_tsvector('simple',unaccent(coalesce(d.title,''))),q.ts) DESC,d.id) AS rank
+          SELECT d.id AS document_id,
+            CASE WHEN trim(q.norm) <> '' AND (' ' || trim(regexp_replace(
+              regexp_replace(
+                regexp_replace(lower(unaccent(coalesce(d.title,''))), '([[:alpha:]])([[:digit:]])', '\\1 \\2', 'g'),
+                '([[:digit:]])([[:alpha:]])', '\\1 \\2', 'g'),
+              '[^[:alnum:]]+', ' ', 'g')) || ' ') LIKE '% ' || trim(q.norm) || ' %' THEN 1 ELSE 0 END AS phrase,
+            row_number() OVER (
+            ORDER BY
+              CASE WHEN trim(q.norm) <> '' AND (' ' || trim(regexp_replace(
+                regexp_replace(
+                  regexp_replace(lower(unaccent(coalesce(d.title,''))), '([[:alpha:]])([[:digit:]])', '\\1 \\2', 'g'),
+                  '([[:digit:]])([[:alpha:]])', '\\1 \\2', 'g'),
+                '[^[:alnum:]]+', ' ', 'g')) || ' ') LIKE '% ' || trim(q.norm) || ' %' THEN 1 ELSE 0 END DESC,
+              ts_rank(to_tsvector('simple',unaccent(coalesce(d.title,''))),q.ts) DESC,d.id) AS rank
           FROM visible d,q WHERE :title_enabled
-            AND to_tsvector('simple',unaccent(coalesce(d.title,''))) @@ q.ts
+            AND (to_tsvector('simple',unaccent(coalesce(d.title,''))) @@ q.ts OR
+              (trim(q.norm) <> '' AND (' ' || trim(regexp_replace(
+                regexp_replace(
+                  regexp_replace(lower(unaccent(coalesce(d.title,''))), '([[:alpha:]])([[:digit:]])', '\\1 \\2', 'g'),
+                  '([[:digit:]])([[:alpha:]])', '\\1 \\2', 'g'),
+                '[^[:alnum:]]+', ' ', 'g')) || ' ') LIKE '% ' || trim(q.norm) || ' %'))
         ), lexical_hits AS (
           SELECT d.id AS document_id,NULL::bigint AS chunk_id,
-                 ts_rank(to_tsvector('simple',unaccent(coalesce(d.content,''))),q.ts) AS score
+                 ts_rank(to_tsvector('simple',unaccent(coalesce(d.content,''))),q.ts) AS score,
+                 CASE WHEN trim(q.norm) <> '' AND (' ' || trim(regexp_replace(regexp_replace(regexp_replace(lower(unaccent(coalesce(d.content,''))), '([[:alpha:]])([[:digit:]])', '\\1 \\2', 'g'), '([[:digit:]])([[:alpha:]])', '\\1 \\2', 'g'), '[^[:alnum:]]+', ' ', 'g')) || ' ') LIKE '% ' || trim(q.norm) || ' %' THEN 1 ELSE 0 END AS phrase
           FROM visible d,q WHERE :content_enabled
             AND to_tsvector('simple',unaccent(coalesce(d.content,''))) @@ q.ts
           UNION ALL
-          SELECT d.id,c.id,ts_rank(c.search_vector,q.ts)
+          SELECT d.id,c.id,ts_rank(c.search_vector,q.ts),
+                 CASE WHEN trim(q.norm) <> '' AND (' ' || trim(regexp_replace(regexp_replace(regexp_replace(lower(unaccent(coalesce(c.body,''))), '([[:alpha:]])([[:digit:]])', '\\1 \\2', 'g'), '([[:digit:]])([[:alpha:]])', '\\1 \\2', 'g'), '[^[:alnum:]]+', ' ', 'g')) || ' ') LIKE '% ' || trim(q.norm) || ' %' THEN 1 ELSE 0 END
           FROM visible d {_ACTIVE} JOIN document_chunks c ON c.run_id=r.id CROSS JOIN q
           WHERE :content_enabled AND c.search_vector @@ q.ts
         ), lexical AS (
-          SELECT document_id,chunk_id,row_number() OVER (ORDER BY score DESC,document_id) AS rank
+          SELECT document_id,chunk_id,phrase,row_number() OVER (ORDER BY phrase DESC,score DESC,document_id) AS rank
           FROM (SELECT DISTINCT ON(document_id) document_id,
-                   first_value(chunk_id) OVER (PARTITION BY document_id ORDER BY (chunk_id IS NULL),score DESC,chunk_id) AS chunk_id,
-                   max(score) OVER (PARTITION BY document_id) score FROM lexical_hits) best
+                   first_value(chunk_id) OVER (PARTITION BY document_id ORDER BY phrase DESC,score DESC,(chunk_id IS NULL),chunk_id) AS chunk_id,
+                   max(score) OVER (PARTITION BY document_id) score,
+                   max(phrase) OVER (PARTITION BY document_id) phrase FROM lexical_hits) best
         ), semantic AS ({semantic}), content_semantic AS (
           SELECT coalesce(l.document_id,s.document_id) AS document_id,
-                 coalesce(l.chunk_id,s.chunk_id) AS chunk_id, l.rank AS content_rank,s.rank AS semantic_rank
+                 CASE WHEN l.document_id IS NOT NULL THEN l.chunk_id ELSE s.chunk_id END AS chunk_id,
+                 l.rank AS content_rank,s.rank AS semantic_rank,
+                 coalesce(l.phrase,0) AS content_phrase
           FROM lexical l FULL JOIN semantic s USING(document_id)
         ), fused AS (
           SELECT coalesce(t.document_id,b.document_id) AS id,b.chunk_id,
                  t.rank AS title_rank,b.content_rank,b.semantic_rank,
+                 greatest(coalesce(t.phrase,0),coalesce(b.content_phrase,0)) AS phrase,
                  coalesce(1.0/(60+t.rank),0)+coalesce(1.0/(60+b.content_rank),0)
                    +coalesce(1.0/(60+b.semantic_rank),0) AS score
           FROM title_hits t FULL JOIN content_semantic b USING(document_id)
-        ), page AS (SELECT * FROM fused ORDER BY score DESC,id LIMIT :size OFFSET :offset)
+        ), page AS (SELECT * FROM fused ORDER BY phrase DESC,score DESC,id LIMIT :size OFFSET :offset)
         SELECT totals.total, p.id, d.title, d.workspace_id, c.id AS chunk_id, d.id AS document_id,
                c.run_id,coalesce(c.body,d.content) AS text,c.heading,c.source,c.location,
                p.title_rank,p.content_rank,p.semantic_rank,p.score
         FROM (SELECT count(*) AS total FROM fused) totals LEFT JOIN page p ON true
         LEFT JOIN visible d ON d.id=p.id LEFT JOIN document_chunks c ON c.id=p.chunk_id
-        ORDER BY p.score DESC,p.id
+        ORDER BY p.phrase DESC,p.score DESC,p.id
     """), {"uid": uid, "q": query, "size": page_size, "offset": (page-1)*page_size,
            "vec": json.dumps(embedding[0]) if embedding else None, "model": embedding_service.model_key(),
            "title_enabled": "title" in fields, "content_enabled": "content" in fields,
@@ -172,7 +253,8 @@ async def search(db, uid, query, page, page_size, match_fields=None):
                           "fused_score": float(row["score"]) if row.get("score") is not None else None}})
     unavailable = ["semantic"] if "semantic" in fields and not embedding else []
     return {"items": items, "total": data[0]["total"], "page": page, "page_size": page_size,
-            "fallback": bool(unavailable), "unavailable_match_fields": unavailable}
+            "fallback": bool(unavailable), "unavailable_match_fields": unavailable,
+            "unavailable_reasons": {"semantic": semantic_reason} if semantic_reason else {}}
 
 
 async def question(db, uid, doc_id, query):
@@ -182,22 +264,35 @@ async def question(db, uid, doc_id, query):
     embedding = await vectors([query])
     semantic = """CASE WHEN r.model=:model AND c.embedding IS NOT NULL
                   THEN 1-(c.embedding <=> CAST(:vec AS vector)) ELSE 0 END""" if embedding else "0"
+    query_terms = sorted(terms(query))
+    ts_query = " | ".join(f"{term}:*" for term in query_terms)
     result = await db.execute(text(f"""
         WITH visible AS ({_VISIBLE})
         SELECT {_FIELDS} FROM visible d {_ACTIVE} JOIN document_chunks c ON c.run_id=r.id
         WHERE d.id=:doc ORDER BY ({semantic}) + ts_rank(c.search_vector,
-         plainto_tsquery('simple',unaccent(:q))) DESC, c.ordinal LIMIT 32
-    """), {"uid": uid,"doc": doc_id,"q": query,"model": embedding_service.model_key(),
+         to_tsquery('simple',:qts)) DESC, c.ordinal LIMIT 32
+    """), {"uid": uid,"doc": doc_id,"q": query,"qts": ts_query or "__no_match__",
+           "model": embedding_service.model_key(),
            "vec": json.dumps(embedding[0]) if embedding else None})
     evidence = [cite(row) for row in result.mappings()]
     return answer(query, evidence)
+
+
+async def question_suggestions_for_document(db, uid, doc_id, limit=5):
+    info = await run_info(db, uid, doc_id)
+    if not info["run_id"]:
+        return {"status": "not_ready", "items": [], "index_status": info["status"]}
+    evidence = await chunks(db, uid, doc_id)
+    return {"status": "ready", "items": question_suggestions(evidence, limit),
+            "index_status": info["status"]}
 
 
 async def summary(db, uid, doc_id):
     info = await run_info(db, uid, doc_id)
     if info["summary"] is not None:
         items = info["summary"]
-        return {"text": build_summary_text(items), "items": items, "coverage": info["coverage"] or {}}
+        return {"text": build_summary_text(items), "markdown": build_summary_markdown(items),
+                "items": items, "coverage": info["coverage"] or {}}
     evidence = await chunks(db, uid, doc_id)
     items = summarize(evidence)
     if evidence:
@@ -211,8 +306,9 @@ async def summary(db, uid, doc_id):
         if coverage is None:
             raise HTTPException(409, "Tài liệu vừa được cập nhật")
         await db.commit()
-        return {"text": build_summary_text(items), "items": items, "coverage": coverage}
-    return {"text": "", "items": [], "coverage": info["coverage"] or {}}
+        return {"text": build_summary_text(items), "markdown": build_summary_markdown(items),
+                "items": items, "coverage": coverage}
+    return {"text": "", "markdown": "", "items": [], "coverage": info["coverage"] or {}}
 
 
 async def tag_suggestions(db, uid, doc_id):

@@ -8,7 +8,7 @@ from app.core.database import get_db
 from app.core.dependencies import get_current_user
 from app.models.user import User
 from app.models.document import Document
-from app.services import evidence_search
+from app.services import evidence_search, index_progress
 from app.core.demo_logger import demo_info
 from app.services.group_service import require_write_permission
 
@@ -22,7 +22,12 @@ class Question(BaseModel):
 @router.get("/{document_id}/index-status")
 async def index_status(document_id: int, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
     info = await evidence_search.run_info(db, user.id, document_id)
-    return {"status": info["status"], "coverage": info["coverage"] or {"state": "unknown", "unit": "page", "read": 0, "total": 0}}
+    processing = (await index_progress.for_documents(db, [document_id], user.id)).get(document_id)
+    return {
+        "status": info["status"],
+        "coverage": info["coverage"] or {"state": "unknown", "unit": "page", "read": 0, "total": 0},
+        "processing": processing,
+    }
 
 
 @router.post("/{document_id}/index-retry")
@@ -83,6 +88,11 @@ async def question(document_id: int, payload: Question, db: AsyncSession = Depen
     # END REGION: DEMO LOGGING - AI QUESTION ANSWERING
     # ============================================================
     return await evidence_search.question(db, user.id, document_id, payload.question)
+
+
+@router.get("/{document_id}/question-suggestions")
+async def question_suggestions(document_id: int, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+    return await evidence_search.question_suggestions_for_document(db, user.id, document_id)
 
 
 @router.get("/{document_id}/summary")

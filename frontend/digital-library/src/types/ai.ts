@@ -27,9 +27,49 @@ export interface IndexCoverage {
   total: number;
 }
 
+export type ProcessingState =
+  | "queued"
+  | "running"
+  | "waiting"
+  | "failed"
+  | "ready"
+  | "empty";
+
+export type ProcessingStage = "collecting" | "embedding" | "publishing" | null;
+
+export type ProcessingReason =
+  | "local_quota"
+  | "provider_quota"
+  | "transient_error"
+  | "missing_source"
+  | "invalid_config"
+  | "rejected_request"
+  | "input_limit"
+  | "publish_conflict"
+  | "retry_exhausted"
+  | "unexpected_error";
+
+export interface ProcessingInfo {
+  run_id: number;
+  state: ProcessingState;
+  stage: ProcessingStage;
+  chunks_total: number;
+  vectors_stored: number;
+  batch_current: number | null;
+  batches_total: number | null;
+  reason_code: ProcessingReason | null;
+  retry_at: string | null;
+  server_time: string;
+  heartbeat_at: string | null;
+  heartbeat_stale: boolean;
+  last_progress_at: string | null;
+  can_retry: boolean;
+}
+
 export interface IndexStatus {
   status: string;
   coverage: IndexCoverage;
+  processing?: ProcessingInfo | null;
 }
 
 export interface ChunkContext {
@@ -49,13 +89,27 @@ export interface QuestionAnswer {
   index_status?: string;
 }
 
+export interface QuestionSuggestion {
+  question: string;
+  answer: string;
+  citation: Citation;
+}
+
+export interface QuestionSuggestionsResponse {
+  status: "ready" | "not_ready";
+  items: QuestionSuggestion[];
+  index_status?: string;
+}
+
 export interface SummaryItem {
   text: string;
+  heading?: string | null;
   citation: Citation;
 }
 
 export interface SummaryResponse {
   text: string;
+  markdown?: string;
   items: SummaryItem[];
   coverage: IndexCoverage;
 }

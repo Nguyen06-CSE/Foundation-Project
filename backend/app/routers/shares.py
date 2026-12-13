@@ -19,6 +19,7 @@ from app.models.notification import Notification
 from app.models.tag import Tag
 from app.models.user import User
 from app.models.workspace import Workspace
+from app.schemas.document import ProcessingOut
 from app.schemas.share import (
     DocumentShareOut,
     DocumentShareStatusOut,
@@ -28,6 +29,7 @@ from app.schemas.share import (
     SharePreviewOut,
     ShareRecipientResult,
 )
+from app.services import index_progress
 from app.services.group_service import get_member_permission
 
 router = APIRouter(prefix="/shares", tags=["shares"])
@@ -730,6 +732,10 @@ async def list_received_shares(
         )
         stats_map = {st.document_id: st for st in st_res.scalars().all()}
 
+    processing_map = {}
+    if doc_ids:
+        processing_map = await index_progress.for_documents(db, doc_ids, current_user.id)
+
     out_list: List[DocumentShareOut] = []
     for s in active_shares:
         item = DocumentShareOut.model_validate(s)
@@ -738,6 +744,11 @@ async def list_received_shares(
                 item.document.bundle_children_count = counts_map.get(
                     item.document.id, 0
                 )
+            proc = processing_map.get(item.document.id)
+            item.document.processing = ProcessingOut.model_validate(proc) if proc else None
+            item.document.index_status = index_progress.legacy_status(
+                proc["state"] if proc else None
+            )
             st = stats_map.get(item.document.id)
             if st:
                 item.document.view_count = int(st.view_count or 0)

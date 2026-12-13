@@ -9,11 +9,9 @@ import type { SearchMatchField, SearchMode } from "@/types/search";
 import { Button } from "@/components/ui/Button";
 import {
   DEFAULT_MATCH_FIELDS,
-  SEARCH_MATCH_FIELDS,
   matchFieldsKey,
   parseMatchFields,
 } from "@/utils/searchFields";
-import { SearchModeToggle } from "./components/SearchModeToggle";
 import { SearchFieldFilter } from "./components/SearchFieldFilter";
 import { SearchResults } from "./components/SearchResults";
 
@@ -67,17 +65,11 @@ export function SearchPage() {
     if (newQuery) updateParams({ q: newQuery });
   };
 
-  const handleModeChange = (nextMode: SearchMode) => {
-    updateParams({ mode: nextMode, fields: [...DEFAULT_MATCH_FIELDS[nextMode]] });
-  };
-
   const handleFieldToggle = (field: SearchMatchField) => {
-    const next = fields.includes(field)
-      ? fields.filter((current) => current !== field)
-      : SEARCH_MATCH_FIELDS.filter(
-          (current) => current === field || fields.includes(current),
-        );
-    if (next.length) updateParams({ fields: [...next] });
+    const next = fields.length === 1 && fields.includes(field)
+      ? [...DEFAULT_MATCH_FIELDS[mode]]
+      : [field];
+    updateParams({ fields: next });
   };
 
   const total = data?.total ?? 0;
@@ -86,6 +78,7 @@ export function SearchPage() {
   const items = data?.items ?? [];
   const semanticUnavailable =
     data?.unavailable_match_fields?.includes("semantic") ?? false;
+  const semanticUnavailableReason = data?.unavailable_reasons?.semantic;
   const semanticOnly = fields.length === 1 && fields[0] === "semantic";
 
   return (
@@ -117,7 +110,6 @@ export function SearchPage() {
             </Button>
           </form>
 
-          <SearchModeToggle mode={mode} onChange={handleModeChange} />
           <SearchFieldFilter fields={fields} onToggle={handleFieldToggle} />
         </div>
 
@@ -145,6 +137,7 @@ export function SearchPage() {
             isFetching={isFetching}
             isError={isError}
             semanticUnavailable={semanticUnavailable}
+            semanticUnavailableReason={semanticUnavailableReason}
             semanticOnly={semanticOnly}
             onPrevPage={() => setPage((current) => Math.max(1, current - 1))}
             onNextPage={() =>

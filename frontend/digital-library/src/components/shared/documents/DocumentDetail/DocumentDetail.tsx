@@ -87,7 +87,11 @@ export function DocumentDetail(props: SharedDocumentDetailProps = {}) {
     permissions.canManageTags,
   );
 
+  const [summaryStartedAt, setSummaryStartedAt] = useState<number | null>(null);
   const summaryRequest = useMutation({
+    onMutate: () => {
+      setSummaryStartedAt(performance.now());
+    },
     mutationFn: async (documentId: number): Promise<SummaryRequestResult> => {
       const startedAt = performance.now();
       try {
@@ -141,6 +145,7 @@ export function DocumentDetail(props: SharedDocumentDetailProps = {}) {
   useEffect(() => {
     if (lastSummaryDocIdRef.current === id) return;
     lastSummaryDocIdRef.current = id;
+    setSummaryStartedAt(null);
     summaryRequest.reset();
   }, [id]);
 
@@ -412,6 +417,7 @@ export function DocumentDetail(props: SharedDocumentDetailProps = {}) {
                     }
                     error={summaryError}
                     elapsedMs={summaryElapsedMs}
+                    startedAt={summaryStartedAt}
                     indexStatus={insights.indexStatus.data}
                     indexError={indexError}
                   />

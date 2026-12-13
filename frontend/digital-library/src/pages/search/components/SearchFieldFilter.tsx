@@ -20,30 +20,29 @@ export function SearchFieldFilter({ fields, onToggle }: SearchFieldFilterProps) 
       role="group"
       aria-label="Trường tìm kiếm"
     >
-      <span className="text-xs text-gray-500">Trường:</span>
+      <span className="text-xs text-gray-500">Tìm trong:</span>
       {SEARCH_MATCH_FIELDS.map((field) => {
-        const checked = fields.includes(field);
+        const checked = fields.length === 1 && fields.includes(field);
         return (
-          <label
+          <button
             key={field}
+            type="button"
+            aria-pressed={checked}
+            onClick={() => onToggle(field)}
             className={cn(
-              "inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2 py-1 text-xs",
+              "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors",
               checked
                 ? "border-primary-500 bg-primary-50 text-primary-700"
-                : "border-gray-200 bg-white text-gray-600",
+                : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50",
             )}
           >
-            <input
-              type="checkbox"
-              checked={checked}
-              disabled={checked && fields.length === 1}
-              onChange={() => onToggle(field)}
-              className="h-3.5 w-3.5 rounded border-gray-300 text-primary-600 focus:ring-primary-500 disabled:cursor-not-allowed"
-            />
             {FIELD_LABELS[field]}
-          </label>
+          </button>
         );
       })}
+      {fields.length !== 1 && (
+        <span className="text-xs text-gray-500">Kết hợp</span>
+      )}
     </div>
   );
 }

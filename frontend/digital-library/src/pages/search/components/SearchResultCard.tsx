@@ -28,7 +28,16 @@ function renderIcon(type: string) {
 
 export function SearchResultCard({ item }: SearchResultCardProps) {
   const navigate = useNavigate();
-  const target = searchUrlWithCitation(item.url, item.citation);
+  const rawTarget = searchUrlWithCitation(item.url, item.citation);
+  const hasMatchMetadata = Boolean(item.match);
+  const hasContentMatch = item.match?.methods.includes("lexical_content") ?? false;
+  const target = hasMatchMetadata && !hasContentMatch
+    ? (() => {
+        const url = new URL(rawTarget, window.location.origin);
+        url.searchParams.delete("q");
+        return `${url.pathname}${url.search}`;
+      })()
+    : rawTarget;
   const searchTarget = item.type === "personal_doc" || item.type === "group_doc"
     ? `${target}${target.includes("?") ? "&" : "?"}from_search=1`
     : target;

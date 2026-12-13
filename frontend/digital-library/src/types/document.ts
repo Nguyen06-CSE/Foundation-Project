@@ -1,5 +1,7 @@
 // frontend/digital-library/src/types/document.ts
 
+import type { ProcessingInfo } from "@/types/ai";
+
 export interface Tag {
   id: number;
   name: string;
@@ -60,6 +62,7 @@ export interface DocumentListItemResponse {
   share_count?: number;
   personal_view_count?: number;
   index_status?: string | null;
+  processing?: ProcessingInfo | null;
   metadata?: Record<string, any> | null;
 }
 

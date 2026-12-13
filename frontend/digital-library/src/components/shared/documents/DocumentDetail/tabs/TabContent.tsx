@@ -4,60 +4,7 @@
 // Hỗ trợ highlight an toàn (không dangerouslySetInnerHTML) và tự cuộn tới match đầu tiên.
 
 import { useEffect, useMemo, useRef } from "react";
-
-// --- Helpers ---
-
-/** Vietnamese vowel/diacritic expansion map for accent-insensitive matching. */
-const VI_MAP: Record<string, string> = {
-  a: "[aàáảãạăằắẳẵặâầấẩẫậ]",
-  e: "[eèéẻẽẹêềếểễệ]",
-  i: "[iìíỉĩị]",
-  o: "[oòóỏõọôồốổỗộơờớởỡợ]",
-  u: "[uùúủũụưừứửữự]",
-  y: "[yỳýỷỹỵ]",
-  d: "[dđ]",
-};
-
-function escapeRegex(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function normalize(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d");
-}
-
-/**
- * Build a regex pattern that matches query terms against accented Vietnamese text.
- * Each character expands to a character class covering all diacritics.
- */
-function buildHighlightRegex(query: string): RegExp | null {
-  const terms = [
-    ...new Set(
-      normalize(query)
-        .split(/\s+/)
-        .filter((t) => t.length > 1)
-    ),
-  ]
-    .sort((a, b) => b.length - a.length)
-    .slice(0, 8); // cap to avoid catastrophic backtracking
-  if (terms.length === 0) return null;
-
-  const patterns = terms.map((term) =>
-    term
-      .split("")
-      .map((ch) => VI_MAP[ch] ?? escapeRegex(ch))
-      .join("")
-  );
-  try {
-    return new RegExp(`(${patterns.join("|")})`, "gi");
-  } catch {
-    return null;
-  }
-}
+import { buildHighlightRegex } from "@/utils/searchHighlight";
 
 // --- Component ---
 
@@ -70,8 +17,8 @@ export function TabContent({ content, highlightQuery }: TabContentProps) {
   const firstMatchRef = useRef<HTMLElement | null>(null);
 
   const regex = useMemo(
-    () => (highlightQuery ? buildHighlightRegex(highlightQuery) : null),
-    [highlightQuery]
+    () => (highlightQuery ? buildHighlightRegex(highlightQuery, content) : null),
+    [content, highlightQuery]
   );
 
   // Memoize việc cắt chuỗi OCR lớn để tránh re-split trên mỗi lần component re-render

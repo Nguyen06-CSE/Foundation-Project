@@ -372,6 +372,8 @@ Quản lý công việc cá nhân (Todos) gắn với tài liệu học tập.
 | `updated_at` | `DATETIME` | NOT NULL | - | `utcnow` | Thời điểm sửa đổi |
 # Từ điển AI/vector
 
-`document_index_runs`: `id` bigserial PK, `document_id` integer FK cascade, `checksum` text, `model` text default `''`, `processor` integer default 1, `status` text default pending, `is_active` boolean default false, `attempts` integer default 0, `next_attempt` timestamptz default now, `last_error` nullable text, `coverage` JSONB default `{}`, `summary` nullable JSONB.
+`document_index_runs`: `id` bigserial PK, `document_id` integer FK cascade, `checksum` text, `model` text default `''`, `processor` integer default 1, `status` text default pending, `is_active` boolean default false, `attempts` integer default 0, `next_attempt` timestamptz default now, `last_error` nullable text, `coverage` JSONB default `{}`, `summary` nullable JSONB, `lease_owner` uuid nullable, `lease_expires_at` timestamptz nullable, `heartbeat_at` timestamptz nullable, `rate_limit_count` integer default 0, `last_rate_limited_at` timestamptz nullable, `publish_attempts` integer default 0, `recovery_count` integer default 0, `progress_at` timestamptz nullable (ghi trong cùng transaction với chunk/vector đã commit — dùng để tách "worker còn lease" khỏi "đã có tiến triển").
+
+`last_error` giữ tiền tố mã lỗi (`QuotaWait:`, `RateLimited:`, `PublishConflict:`…) do worker ghi; API chỉ ánh xạ tiền tố sang `processing.reason_code`, không trả nguyên văn lỗi provider.
 
 `document_chunks`: `id` bigserial PK, `run_id` bigint FK cascade, `ordinal` integer, `body/heading/source` text, `location` JSONB, `search_vector` tsvector, `embedding` vector nullable. Unique `(run_id, ordinal)`; source là markdown/page/slide/content.

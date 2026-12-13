@@ -290,7 +290,9 @@ async def collect_and_store(row: dict, owner: str) -> None:
                 ],
             )
         await db.execute(
-            text("UPDATE document_index_runs SET coverage=cast(:coverage AS jsonb) WHERE id=:id"),
+            text(
+                "UPDATE document_index_runs SET coverage=cast(:coverage AS jsonb), progress_at=now() WHERE id=:id"
+            ),
             {"id": row["id"], "coverage": json.dumps(coverage)},
         )
 
@@ -340,6 +342,12 @@ async def _store_vectors(run_id: int, owner: str, batch: list[dict], vectors) ->
         )
         if stored != len(batch):
             raise LeaseLost()
+        # Same transaction as the vectors above: a reader never sees progress
+        # for a batch that was rolled back.
+        await db.execute(
+            text("UPDATE document_index_runs SET progress_at=now() WHERE id=:id"),
+            {"id": run_id},
+        )
 
 
 async def embed_pending_batches(row: dict, owner: str) -> None:

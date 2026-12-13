@@ -3,6 +3,7 @@
 import { type FileTypeMap } from './FileIcon'
 import { formatSize } from '@/utils/formatSize'
 import { formatRelativeDate } from '@/utils/formatDate'
+import type { ProcessingInfo } from '@/types/ai'
 
 export interface DocumentListItem {
   id: string | number
@@ -32,6 +33,8 @@ export interface DocumentListItem {
   view_count?: number
   personal_view_count?: number
   trending_score?: number
+  index_status?: string | null
+  processing?: ProcessingInfo | null
 }
 
 export interface BaseDocumentViewProps {

@@ -193,6 +193,7 @@ export function GroupDocumentsSection({
     bundle_children_count: doc.bundle_children_count ?? null,
     preview_text: doc.preview_text ?? null,
     index_status: doc.index_status ?? null,
+    processing: doc.processing ?? null,
     pages: doc.pages ?? null,
   }));
 

@@ -1,0 +1,15 @@
+# Smoke test API sau khi migrate DB local — 2026-12-03T04:57Z
+# DB: foundation @ 127.0.0.1:5433 (alembic b7d8e9f0a1b2, cột progress_at đã có)
+# uvicorn app.main:app @ 127.0.0.1:8000; token user id 6
+
+GET /documents/?page=1                         -> 200
+GET /documents/2/index-status                  -> 200
+GET /shares/received?limit=5                   -> 200
+
+# Trước khi migrate, hai endpoint đầu trả 500:
+# asyncpg.exceptions.UndefinedColumnError: column r.progress_at does not exist
+
+# Trích payload (bỏ title/owner để không lưu dữ liệu cá nhân):
+list   {"id":1085,"index_status":"ready","processing":{"run_id":1066,"state":"ready","stage":null,"chunks_total":9,"vectors_stored":9,"reason_code":null,"can_retry":false}}
+shares {"id":71,"index_status":"failed","processing":{"run_id":1054,"state":"failed","stage":"collecting","chunks_total":0,"vectors_stored":0,"reason_code":"unexpected_error","can_retry":true}}
+status {"status":"failed","processing":{"run_id":25,"state":"failed","stage":"collecting","chunks_total":0,"vectors_stored":0,"reason_code":"transient_error","can_retry":true}}

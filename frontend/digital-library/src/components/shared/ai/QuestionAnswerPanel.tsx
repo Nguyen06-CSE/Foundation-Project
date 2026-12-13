@@ -1,7 +1,7 @@
 // src/components/shared/ai/QuestionAnswerPanel.tsx
 
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { AlertCircle, Loader2, MessageSquare, Send } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { insightService } from "@/services/insightService";
@@ -27,6 +27,13 @@ export function QuestionAnswerPanel({
   className,
 }: QuestionAnswerPanelProps) {
   const [question, setQuestion] = useState(initialQuestion);
+  const suggestions = useQuery({
+    queryKey: ["document-question-suggestions", documentId],
+    queryFn: () => insightService.getQuestionSuggestions(documentId),
+    enabled: documentId > 0,
+    retry: false,
+    staleTime: 60_000,
+  });
   const answer = useMutation({
     mutationFn: async (value: string): Promise<AnswerRequestResult> => {
       const startedAt = performance.now();
@@ -95,6 +102,27 @@ export function QuestionAnswerPanel({
           {answer.isPending ? "Đang trả lời" : "Hỏi"}
         </Button>
       </form>
+
+      {suggestions.data?.items.length ? (
+        <div className="mt-3">
+          <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-gray-400">
+            Gợi ý câu hỏi từ tài liệu
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {suggestions.data.items.map((item) => (
+              <button
+                key={item.question}
+                type="button"
+                onClick={() => setQuestion(item.question)}
+                className="rounded-full border border-primary-100 bg-primary-50 px-3 py-1.5 text-left text-xs text-primary-700 transition-colors hover:border-primary-300"
+                title="Điền câu hỏi để kiểm tra cùng nguồn trích dẫn"
+              >
+                {item.question}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       {result?.error && (
         <p role="alert" className="mt-3 flex items-start gap-2 text-xs text-red-600">

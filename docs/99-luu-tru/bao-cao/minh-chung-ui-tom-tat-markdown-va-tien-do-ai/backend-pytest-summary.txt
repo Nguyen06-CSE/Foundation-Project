@@ -1,0 +1,15 @@
+# Backend test run — 2026-12-03T04:57Z
+# DB: postgresql+asyncpg://test:test@127.0.0.1:55433/test (disposable review-pg)
+# cmd: TEST_DATABASE_URL=... PYTHONPATH=backend backend/.venv/bin/pytest -q backend/tests
+
+FAILED backend/tests/test_library_counts.py::test_library_document_counts
+FAILED backend/tests/test_library_download_action_filter.py::test_batch1_tag_39_and_library_download_filter
+2 failed, 251 passed, 13 skipped, 24 warnings in 4.31s
+
+# Focused feature tests
+# cmd: TEST_DATABASE_URL=... PYTHONPATH=backend backend/.venv/bin/pytest -q \
+#        backend/tests/test_index_progress.py backend/tests/test_index_progress_integration.py
+20 passed, 12 warnings in 0.60s
+
+# Hai test fail phụ thuộc seed (khoa CNTT, tag id 39) không có trên DB rỗng.
+# Hai file test đó không nằm trong diff của task này.

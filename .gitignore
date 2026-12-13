@@ -60,3 +60,5 @@ docs-site/build/
 
 # --- Create vid from HyperFrame ---
 /video/
+
+/.workbuddy-ai/

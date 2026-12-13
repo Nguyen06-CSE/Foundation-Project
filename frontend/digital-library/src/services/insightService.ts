@@ -5,7 +5,9 @@ import api from "@/services/api";
 import type {
   ChunkContext,
   IndexStatus,
+  ProcessingInfo,
   QuestionAnswer,
+  QuestionSuggestionsResponse,
   RelatedResponse,
   SummaryResponse,
   TagSuggestionsResponse,
@@ -42,6 +44,18 @@ export const insightService = {
   getIndexStatus: (documentId: number) =>
     requiredGet<IndexStatus>(`/documents/${documentId}/index-status`),
 
+  retryIndex: async (
+    documentId: number,
+  ): Promise<{ status: string; queued: boolean; processing?: ProcessingInfo | null }> => {
+    try {
+      const response = await api.post(`/documents/${documentId}/index-retry`);
+      return response.data;
+    } catch (error) {
+      if (isNotFound(error)) throw new Error(NOT_FOUND_MESSAGE);
+      throw error;
+    }
+  },
+
   getChunk: (documentId: number, chunkId: number) =>
     optionalGet<ChunkContext>(`/documents/${documentId}/chunks/${chunkId}`),
 
@@ -60,6 +74,11 @@ export const insightService = {
       throw error;
     }
   },
+
+  getQuestionSuggestions: (documentId: number) =>
+    requiredGet<QuestionSuggestionsResponse>(
+      `/documents/${documentId}/question-suggestions`,
+    ),
 
   getSummary: (documentId: number) =>
     requiredGet<SummaryResponse>(`/documents/${documentId}/summary`),

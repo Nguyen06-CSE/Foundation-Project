@@ -148,12 +148,32 @@ async def test_explicit_lexical_filters_skip_embedding_and_return_true_provenanc
 
 
 @pytest.mark.asyncio
-async def test_semantic_only_failure_does_not_silently_enable_other_fields(monkeypatch):
+async def test_lexical_search_normalizes_title_separators_and_prioritizes_phrases(monkeypatch):
     monkeypatch.setattr(evidence_search, "vectors", AsyncMock(return_value=[]))
+    db = FakeDB([_row(semantic_rank=None)])
+
+    await evidence_search.search(db, 42, "Chương 4 cây", 1, 20, ["title", "content"])
+
+    sql = db.calls[0][0]
+    assert "([[:alpha:]])([[:digit:]])" in sql
+    assert "([[:digit:]])([[:alpha:]])" in sql
+    assert "LIKE '% ' || trim(q.norm) || ' %'" in sql
+    assert "phrase DESC,score DESC" in sql
+    assert "ORDER BY phrase DESC,score DESC,(chunk_id IS NULL)" in sql
+
+
+@pytest.mark.asyncio
+async def test_semantic_only_failure_does_not_silently_enable_other_fields(monkeypatch):
+    monkeypatch.setattr(evidence_search, "vectors_with_reason", AsyncMock(return_value=([], {
+        "kind": "quota_wait", "retry_after_seconds": 90
+    })))
     db = FakeDB([_row(id=None, total=0)])
     result = await evidence_search.search(db, 42, 'Docker', 1, 20, ['semantic'])
     assert result['items'] == []
     assert result['unavailable_match_fields'] == ['semantic']
+    assert result['unavailable_reasons']['semantic'] == {
+        'kind': 'quota_wait', 'retry_after_seconds': 90
+    }
     assert db.calls[0][1]['title_enabled'] is False
     assert db.calls[0][1]['content_enabled'] is False
 
@@ -177,8 +197,37 @@ async def test_vectors_returns_provider_output_and_swallows_provider_errors(monk
 
 
 @pytest.mark.asyncio
+async def test_vectors_with_reason_classifies_failures_without_provider_details(monkeypatch):
+    from app.services.embedding_errors import (
+        EmbeddingConfigurationError, EmbeddingRateLimited, EmbeddingTransientError,
+    )
+
+    for error, expected in [
+        (EmbeddingRateLimited(seconds=60, scope="day", quota_id="secret"),
+         {"kind": "rate_limited", "retry_after_seconds": 60}),
+        (EmbeddingConfigurationError(), {"kind": "configuration"}),
+        (EmbeddingTransientError(status=503, message="secret"), {"kind": "provider"}),
+    ]:
+        async def fail(_inputs, error=error):
+            raise error
+        monkeypatch.setattr(evidence_search.embedding_gateway, "embed_for_search", fail)
+        vectors, reason = await evidence_search.vectors_with_reason(["học máy"])
+        assert vectors == []
+        assert reason == expected
+
+    monkeypatch.setattr(
+        evidence_search.embedding_gateway,
+        "embed_for_search",
+        AsyncMock(return_value=[]),
+    )
+    assert await evidence_search.vectors_with_reason(["học máy"]) == (
+        [], {"kind": "unexpected_response"}
+    )
+
+
+@pytest.mark.asyncio
 async def test_hybrid_search_uses_semantic_vectors_without_fallback(monkeypatch):
-    monkeypatch.setattr(evidence_search, "vectors", AsyncMock(return_value=[[0.1, 0.2]]))
+    monkeypatch.setattr(evidence_search, "vectors_with_reason", AsyncMock(return_value=([[0.1, 0.2]], None)))
     monkeypatch.setattr(
         evidence_search.embedding_service,
         "model_key",
@@ -239,7 +288,7 @@ async def test_hybrid_search_falls_back_to_lexical_when_provider_is_unavailable(
 
 @pytest.mark.asyncio
 async def test_hybrid_search_groups_rrf_scores_by_document(monkeypatch):
-    monkeypatch.setattr(evidence_search, "vectors", AsyncMock(return_value=[[0.1, 0.2]]))
+    monkeypatch.setattr(evidence_search, "vectors_with_reason", AsyncMock(return_value=([[0.1, 0.2]], None)))
     monkeypatch.setattr(evidence_search.embedding_service, "model_key", lambda: "provider|model|2")
     db = FakeDB([_row()])
 
@@ -253,7 +302,7 @@ async def test_hybrid_search_groups_rrf_scores_by_document(monkeypatch):
     assert sql.count("row_number() OVER") == 3
     assert "WHERE distance <= 1-CAST(:min_similarity AS double precision)" in sql
     assert "SELECT count(*) AS total FROM fused" in sql
-    assert "ORDER BY score DESC,id LIMIT :size OFFSET :offset" in sql
+    assert "ORDER BY phrase DESC,score DESC,id LIMIT :size OFFSET :offset" in sql
     assert "LIMIT 100" in sql
 
 

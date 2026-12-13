@@ -1,4 +1,5 @@
 import api from "./api";
+import type { ProcessingInfo } from "@/types/ai";
 import type { User } from "@/types/user";
 
 export interface SharePreviewPayload {
@@ -80,6 +81,8 @@ export interface DocumentMini {
   share_count?: number;
   trending_score?: number;
   metadata?: Record<string, any> | null;
+  index_status?: string | null;
+  processing?: ProcessingInfo | null;
 }
 
 export interface DocumentShareItem {

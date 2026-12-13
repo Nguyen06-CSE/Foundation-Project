@@ -7,6 +7,7 @@ import { BundleDocumentCard } from "./BundleDocumentCard";
 import { cn } from "@/utils/cn";
 import type { FileTypeMap } from "@/components/shared/documents/FileIcon";
 import type { DocumentAction, DocumentMenuItem } from "@/components/shared/documents/DocumentContextMenu";
+import type { ProcessingInfo } from "@/types/ai";
 
 // ======================================================
 // Types
@@ -36,6 +37,7 @@ export interface DocumentItem {
   personal_view_count?: number;
   trending_score?: number;
   index_status?: string | null;
+  processing?: ProcessingInfo | null;
   processing_status?: string | null;
   owner?: { name: string; avatar?: string };
 }

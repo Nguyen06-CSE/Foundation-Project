@@ -18,6 +18,7 @@ import { getFileExtension } from "@/utils/file";
 import { matchesLoadedFilters } from "@/utils/matchesLoadedFilters";
 import { formatSize } from "@/utils/formatSize";
 import { formatRelativeDate } from "@/utils/formatDate";
+import { listPollingInterval } from "@/utils/processing";
 import type { FolderType } from "../components/PersonalFoldersSection";
 import { useDocumentFilters } from "@/hooks/useDocumentFilters";
 import type { Document, PaginatedDocuments } from "@/types/document";
@@ -85,6 +86,9 @@ export function usePersonalDocuments(
     // Giữ danh sách của filter trước trong lúc chờ filter mới -> không render skeleton.
     placeholderData: (prev) => prev,
     staleTime: 30 * 1000,
+    // Chỉ hỏi lại khi trang đang có tài liệu chờ/chạy xử lý.
+    refetchInterval: (query) =>
+      listPollingInterval(query.state.data?.pages.flatMap((page) => page.items) ?? []),
     enabled: Boolean(user?.id),
   });
 
@@ -276,6 +280,7 @@ export function usePersonalDocuments(
         personal_view_count: doc.personal_view_count ?? 0,
         trending_score: doc.trending_score ?? 0,
         index_status: doc.index_status ?? null,
+        processing: doc.processing ?? null,
         share_count: doc.share_count ?? 0,
         metadata: meta,
 

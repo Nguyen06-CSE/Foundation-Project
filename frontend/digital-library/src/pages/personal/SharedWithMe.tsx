@@ -206,6 +206,8 @@ export default function SharedWithMe() {
         trending_score: doc.trending_score ?? 0,
         share_count: doc.share_count ?? 0,
         metadata: doc.metadata ?? null,
+        index_status: doc.index_status ?? null,
+        processing: doc.processing ?? null,
       });
     }
 

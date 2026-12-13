@@ -164,11 +164,7 @@ def retry_decision(
     body_seconds = parse_retry_delay_from_body(payload)
     scope, quota_id = parse_quota_scope(payload)
 
-    if scope == "day":
-        seconds = seconds_until_pacific_midnight(current)
-        source = "day-reset"
-        raw = str(raw_header)[:300] if raw_header else None
-    elif header_seconds is not None:
+    if header_seconds is not None:
         seconds = header_seconds
         source = "header-seconds" if raw_header and _NUMERIC_RETRY_AFTER.fullmatch(str(raw_header).strip()) else "header-date"
         raw = str(raw_header)[:300]
@@ -176,6 +172,10 @@ def retry_decision(
         seconds = body_seconds
         source = "body-retryDelay"
         raw = str(body_seconds)[:300]
+    elif scope == "day":
+        seconds = seconds_until_pacific_midnight(current)
+        source = "day-reset"
+        raw = None
     else:
         seconds = float(rate_limit_fallback)
         source = "fallback"
@@ -361,8 +361,6 @@ class QuotaLimiter:
             return
         now = self._now()
         until = now + timedelta(seconds=seconds)
-        if reason == "day":
-            until = max(until, now + timedelta(seconds=seconds_until_pacific_midnight(now)))
         async with self._sessions.begin() as db:
             await db.execute(
                 text("INSERT INTO embedding_quota_windows(scope) VALUES(:scope) ON CONFLICT DO NOTHING"),

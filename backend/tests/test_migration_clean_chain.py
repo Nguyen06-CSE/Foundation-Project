@@ -13,7 +13,7 @@ from alembic.script import ScriptDirectory
 BRIDGE = "c9d0e1f2a3b4"
 BASE = "dae4972dff87"
 F844 = "f844331e6c1e"
-HEAD = "b2c3d4e5a6b8"
+HEAD = "b7d8e9f0a1b2"
 
 
 def _script() -> ScriptDirectory:

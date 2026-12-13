@@ -45,4 +45,8 @@ export interface FullSearchResponse {
   page_size: number;
   fallback?: boolean;
   unavailable_match_fields?: SearchMatchField[];
+  unavailable_reasons?: Partial<Record<SearchMatchField, {
+    kind: "quota_wait" | "rate_limited" | "configuration" | "provider" | "unexpected_response";
+    retry_after_seconds?: number;
+  }>>;
 }

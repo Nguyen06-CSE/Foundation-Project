@@ -19,10 +19,17 @@ export function useDocumentInsights(
     queryFn: () => insightService.getIndexStatus(documentId),
     enabled: enabled && documentId > 0,
     retry: false,
-    refetchInterval: (query) =>
-      ["pending", "retry"].includes(query.state.data?.status ?? "")
-        ? 3000
-        : false,
+    // Poll only while work is queued/running; back off while a retry is
+    // scheduled and stop at any terminal state. React Query already pauses
+    // interval refetching while the tab is in the background.
+    refetchInterval: (query) => {
+      const processing = query.state.data?.processing;
+      const state = processing?.state;
+      if (state === "queued" || state === "running") return 3000;
+      if (state === "waiting") return 10000;
+      if (state) return false;
+      return ["pending", "retry"].includes(query.state.data?.status ?? "") ? 3000 : false;
+    },
   });
 
   const summary = useQuery({

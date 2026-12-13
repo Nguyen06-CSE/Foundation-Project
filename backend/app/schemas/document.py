@@ -39,6 +39,23 @@ class DocumentOwnerOut(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+class ProcessingOut(BaseModel):
+    run_id: int
+    state: str
+    stage: Optional[str] = None
+    chunks_total: int = 0
+    vectors_stored: int = 0
+    batch_current: Optional[int] = None
+    batches_total: Optional[int] = None
+    reason_code: Optional[str] = None
+    retry_at: Optional[datetime] = None
+    server_time: datetime
+    heartbeat_at: Optional[datetime] = None
+    heartbeat_stale: bool = False
+    last_progress_at: Optional[datetime] = None
+    can_retry: bool = False
+
+
 class DocumentListOut(DocumentBase):
     id: int
     owner_id: int
@@ -70,6 +87,7 @@ class DocumentListOut(DocumentBase):
     share_count: int = 0
     personal_view_count: int = 0
     index_status: Optional[str] = None
+    processing: Optional[ProcessingOut] = None
     created_at: datetime
     updated_at: Optional[datetime] = None
     tags: list[TagOut] = Field(default_factory=list)

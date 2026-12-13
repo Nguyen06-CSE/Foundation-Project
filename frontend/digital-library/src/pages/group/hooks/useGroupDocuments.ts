@@ -12,6 +12,7 @@ import { groupService } from "@/services/groupService";
 import { groupDocumentService } from "@/services/documentService";
 import type { Document, DocumentQueryParams, PaginatedDocuments } from "@/types/document";
 import { matchesLoadedFilters } from "@/utils/matchesLoadedFilters";
+import { listPollingInterval } from "@/utils/processing";
 
 export function useGroupDocuments(
   groupId: number,
@@ -49,6 +50,9 @@ export function useGroupDocuments(
     // Giữ danh sách của filter trước trong lúc chờ filter mới -> không render skeleton.
     placeholderData: (prev) => prev,
     staleTime: 30 * 1000, // 30s cho nhóm
+    // Chỉ hỏi lại khi trang đang có tài liệu chờ/chạy xử lý.
+    refetchInterval: (query) =>
+      listPollingInterval(query.state.data?.pages.flatMap((page) => page.items) ?? []),
     enabled: hasWorkspace && !isNaN(groupId) && groupId > 0 && Boolean(user?.id),
   });
 

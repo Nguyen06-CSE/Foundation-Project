@@ -99,3 +99,7 @@ Hệ thống quy định 3 nhóm vai trò người dùng chính thức:
 Sản phẩm bao gồm sáu chức năng: hybrid search; Q&A có citation; summary; tag suggestions; related documents; interest stats 7/30 ngày. Indexing, chunking, embedding và keyword là nền tảng kỹ thuật. Q&A/summary hiện evidence-based/extractive và gọi embedding API, không phải hệ thống text generation nâng cao.
 
 OCR chuyên biệt được dành cho Phase 7; advanced QA/generative workflows dành cho Phase 8.
+
+Định hướng hỏi đáp gồm hai tầng. Tầng cơ bản truy xuất và chọn câu trả lời có sẵn trong tài liệu đang mở, nhằm tiết kiệm chi phí gọi mô hình sinh văn bản. Tầng nâng cao dự kiến dùng LLM để giải thích, suy luận hoặc tổng hợp nhiều nguồn được phép truy cập. Tầng nâng cao và cơ chế nhận diện nhu cầu để chuyển tầng chưa được triển khai trong phạm vi này; chưa lựa chọn local/cloud hay model cụ thể, ưu tiên đánh giá các model phù hợp tiếng Việt.
+
+Trạng thái thiếu căn cứ ở tầng cơ bản không đồng nghĩa câu hỏi cần LLM: nguyên nhân có thể là nội dung OCR thiếu, chỉ mục chưa sẵn sàng hoặc bộ chọn đáp án chưa nhận diện đúng. Các ý tưởng cải thiện được ghi riêng trong [hồ sơ định hướng hỏi đáp hai tầng](../99-luu-tru/ke-hoach/AI-Vector/dinh-huong-hoi-dap-hai-tang-va-nhan-dien-cau-hoi.md).
