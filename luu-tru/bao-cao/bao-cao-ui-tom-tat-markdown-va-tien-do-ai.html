@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="vi" dir="ltr" class="docs-wrapper plugin-docs plugin-id-default docs-version-current docs-doc-page docs-doc-id-luu-tru/bao-cao/bao-cao-ui-tom-tat-markdown-va-tien-do-ai" data-has-hydrated="false">
+<head>
+<meta charset="UTF-8">
+<meta name="generator" content="Docusaurus v3.10.2">
+<title data-rh="true">Báo cáo: tóm tắt Markdown và tiến độ xử lý AI | Thư Viện Số - Foundation Project</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://Nguyen06-CSE.github.io/Foundation-Project/luu-tru/bao-cao/bao-cao-ui-tom-tat-markdown-va-tien-do-ai"><meta data-rh="true" property="og:locale" content="vi"><meta data-rh="true" name="docusaurus_locale" content="vi"><meta data-rh="true" name="docsearch:language" content="vi"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Báo cáo: tóm tắt Markdown và tiến độ xử lý AI | Thư Viện Số - Foundation Project"><meta data-rh="true" name="description" content="Ngày thực hiện trọn A–E theo ke-hoach-ui-tom-tat-markdown-va-tien-do-ai.md."><meta data-rh="true" property="og:description" content="Ngày thực hiện trọn A–E theo ke-hoach-ui-tom-tat-markdown-va-tien-do-ai.md."><link data-rh="true" rel="icon" href="/Foundation-Project/img/favicon.ico"><link data-rh="true" rel="canonical" href="https://Nguyen06-CSE.github.io/Foundation-Project/luu-tru/bao-cao/bao-cao-ui-tom-tat-markdown-va-tien-do-ai"><link data-rh="true" rel="alternate" href="https://Nguyen06-CSE.github.io/Foundation-Project/luu-tru/bao-cao/bao-cao-ui-tom-tat-markdown-va-tien-do-ai" hreflang="vi"><link data-rh="true" rel="alternate" href="https://Nguyen06-CSE.github.io/Foundation-Project/luu-tru/bao-cao/bao-cao-ui-tom-tat-markdown-va-tien-do-ai" hreflang="x-default"><link rel="stylesheet" href="/Foundation-Project/assets/css/styles.e73a6fa5.css">
+<script src="/Foundation-Project/assets/js/runtime~main.f68b0e62.js" defer="defer"></script>
+<script src="/Foundation-Project/assets/js/main.9471feaa.js" defer="defer"></script>
+</head>
+<body>
+<svg style="display: none;"><defs>
+<symbol id="theme-svg-external-link" viewBox="0 0 24 24"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>!function(){var t=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme")}catch(t){}}();document.documentElement.setAttribute("data-theme",t||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")),document.documentElement.setAttribute("data-theme-choice",t||"system")}(),function(){try{const c=new URLSearchParams(window.location.search).entries();for(var[t,e]of c)if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id="__docusaurus"><link rel="preload" as="image" href="/Foundation-Project/img/logo.svg"><div role="region" aria-label="Chuyển tới nội dung chính"><a class="skipToContent_fXgn" href="#__docusaurus_skipToContent_fallback">Chuyển tới nội dung chính</a></div><nav aria-label="Thanh điều hướng" class="theme-layout-navbar navbar navbar--fixed-top"><div class="navbar__inner"><div class="theme-layout-navbar-left navbar__items"><button aria-label="Đóng - mở thanh điều hướng" aria-expanded="false" class="navbar__toggle clean-btn" type="button"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"></path></svg></button><a class="navbar__brand" href="/Foundation-Project/"><div class="navbar__logo"><img src="/Foundation-Project/img/logo.svg" alt="Foundation Project Logo" class="themedComponent_mlkZ themedComponent--light_NVdE"><img src="/Foundation-Project/img/logo.svg" alt="Foundation Project Logo" class="themedComponent_mlkZ themedComponent--dark_xIcU"></div><b class="navbar__title text--truncate">Digital Library Docs</b></a><a class="navbar__item navbar__link" href="/Foundation-Project/">Tổng Quan &amp; Kiến Trúc</a><a class="navbar__item navbar__link" href="/Foundation-Project/tinh-nang">Đặc Tả Tính Năng</a><a class="navbar__item navbar__link" href="/Foundation-Project/co-so-du-lieu">API &amp; CSDL</a><a class="navbar__item navbar__link" href="/Foundation-Project/kiem-thu-va-han-che">Vận Hành &amp; Kiểm Thử</a><a class="navbar__item navbar__link" href="/Foundation-Project/tinh-nang/template-tai-lieu-tinh-nang">Quản Trị &amp; Quy Chuẩn</a></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><a href="https://github.com/Nguyen06-CSE/Foundation-Project" target="_blank" rel="noopener noreferrer" class="navbar__item navbar__link header-github-link">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a><div class="toggle_vylO colorModeToggle_DEke"><button class="clean-btn toggleButton_gllP toggleButtonDisabled_aARS" type="button" disabled="" title="system mode" aria-label="Chuyển đổi chế độ sáng và tối (hiện tại là system mode)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP lightToggleIcon_pyhR"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP darkToggleIcon_wfgR"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP systemToggleIcon_QzmC"><path fill="currentColor" d="m12 21c4.971 0 9-4.029 9-9s-4.029-9-9-9-9 4.029-9 9 4.029 9 9 9zm4.95-13.95c1.313 1.313 2.05 3.093 2.05 4.95s-0.738 3.637-2.05 4.95c-1.313 1.313-3.093 2.05-4.95 2.05v-14c1.857 0 3.637 0.737 4.95 2.05z"></path></svg></button></div><div class="navbarSearchContainer_Bca1"><div class="navbar__search searchBarContainer_NW3z" dir="ltr"><svg aria-hidden="true" class="searchIcon_T3tP" focusable="false" viewBox="0 0 16 16"><path fill="currentColor" d="M6.02945 10.20327a4.17382 4.17382 0 1 1 4.17382-4.17382 4.15609 4.15609 0 0 1-4.17382 4.17382Zm9.69195 4.2199-4.8225-4.82338A5.88021 5.88021 0 0 0 12.058 6.02856 6.00467 6.00467 0 1 0 9.59979 10.8989l4.82338 4.82338a.89729.89729 0 0 0 1.29912 0 .89749.89749 0 0 0-.00087-1.29909Z"></path></svg><input placeholder="Tìm kiếm..." aria-label="Search" class="navbar__search-input searchInput_YFbd" value=""><div class="loadingRing_RJI3 searchBarLoadingRing_YnHq"><div></div><div></div><div></div><div></div></div></div></div></div></div><div role="presentation" class="navbar-sidebar__backdrop"></div></nav><div id="__docusaurus_skipToContent_fallback" class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class="docsWrapper_hBAB"><button aria-label="Trở lại đầu trang" class="clean-btn theme-back-to-top-button backToTopButton_sjWU" type="button"></button><div class="docRoot_UBD9"><main class="docMainContainer_TBSr docMainContainerEnhanced_lQrH"><div class="container padding-top--md padding-bottom--lg"><div class="row"><div class="col docItemCol_VOVn"><div class="docItemContainer_Djhp"><article><div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button type="button" class="clean-btn tocCollapsibleButton_TO0P">Trên trang này</button></div><div class="theme-doc-markdown markdown"><header><h1>Báo cáo: tóm tắt Markdown và tiến độ xử lý AI</h1></header>
+<p>Ngày thực hiện: 03/12/2026. Phạm vi: trọn A–E theo <code>ke-hoach-ui-tom-tat-markdown-va-tien-do-ai.md</code>.
+Trạng thái: <strong>hoàn thành phần code + test backend + kiểm chứng logic frontend</strong>; <strong>chưa kiểm chứng bằng trình duyệt thật</strong> (lý do ở §9).</p>
+<p>Thư mục bằng chứng: <code>docs/99-luu-tru/bao-cao/minh-chung-ui-tom-tat-markdown-va-tien-do-ai/</code>.</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="1-yêu-cầu-và-nguyên-nhân-gốc">1. Yêu cầu và nguyên nhân gốc<a href="#1-yêu-cầu-và-nguyên-nhân-gốc" class="hash-link" aria-label="Đường dẫn trực tiếp đến 1. Yêu cầu và nguyên nhân gốc" title="Đường dẫn trực tiếp đến 1. Yêu cầu và nguyên nhân gốc" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="11-yêu-cầu">1.1 Yêu cầu<a href="#11-yêu-cầu" class="hash-link" aria-label="Đường dẫn trực tiếp đến 1.1 Yêu cầu" title="Đường dẫn trực tiếp đến 1.1 Yêu cầu" translate="no">​</a></h3>
+<p>Tóm tắt tài liệu phải là <strong>Markdown có cấu trúc</strong> (nhóm theo tiêu đề, không lẫn frontmatter/bảng/code) và <strong>tiến độ xử lý AI</strong> phải bền vững, có thật, hiển thị thống nhất trên DocumentCard và DocumentDetail — giữ nguyên vị trí hỏi đáp và nút tóm tắt, tóm tắt nằm trong tab Mô tả.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="12-nguyên-nhân-gốc-đã-xác-nhận-trên-checkout">1.2 Nguyên nhân gốc (đã xác nhận trên checkout)<a href="#12-nguyên-nhân-gốc-đã-xác-nhận-trên-checkout" class="hash-link" aria-label="Đường dẫn trực tiếp đến 1.2 Nguyên nhân gốc (đã xác nhận trên checkout)" title="Đường dẫn trực tiếp đến 1.2 Nguyên nhân gốc (đã xác nhận trên checkout)" translate="no">​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>#</th><th>Triệu chứng</th><th>Nguyên nhân thật</th></tr></thead><tbody><tr><td>1</td><td>Tóm tắt trả về một đoạn văn dài, không phân nhóm</td><td><code>evidence_text.summarize()</code> nối mọi câu thành text phẳng; <code>summary()</code> chỉ trả <code>text</code> + <code>items</code></td></tr><tr><td>2</td><td>Câu tóm tắt chứa cả frontmatter YAML, dòng bảng, dòng code</td><td><code>summarize()</code> chia câu trên toàn bộ body, không lọc khối không phải văn xuôi; fallback còn chép nguyên dòng thô</td></tr><tr><td>3</td><td>Card hiện &quot;Đang xử lý&quot; chung chung, không biết đang ở bước nào</td><td><code>ProcessingProgress</code> chỉ nhận chuỗi <code>status</code> thô, không có stage/số đoạn</td></tr><tr><td>4</td><td><code>index_status</code> trả <code>processing</code> → <code>pending</code> dù worker đang chạy; reindex mới có thể bị run cũ che</td><td><code>run_info()</code> và <code>_CURRENT_RUNS</code> ưu tiên run <code>is_active</code>, không ưu tiên run đang mở; run <code>failed</code> mới nhất bị run <code>ready</code> cũ che</td></tr><tr><td>5</td><td>Trạng thái run ở list và detail dễ lệch nhau</td><td><code>document_query_service</code> dùng <code>DISTINCT ON</code> riêng; <strong>không phải N+1</strong> — list cũ vẫn chỉ 1 query cho cả trang</td></tr><tr><td>6</td><td>Không phân biệt &quot;đang chờ quota&quot; với &quot;lỗi&quot;</td><td><code>last_error</code> chỉ là chuỗi log, không có mã lý do cho UI</td></tr><tr><td>7</td><td>Không có mốc &quot;lần cuối có tiến độ&quot;</td><td><code>document_index_runs</code> không có cột <code>progress_at</code></td></tr></tbody></table>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="2-cách-làm-và-mức-tái-sử-dụng">2. Cách làm và mức tái sử dụng<a href="#2-cách-làm-và-mức-tái-sử-dụng" class="hash-link" aria-label="Đường dẫn trực tiếp đến 2. Cách làm và mức tái sử dụng" title="Đường dẫn trực tiếp đến 2. Cách làm và mức tái sử dụng" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="21-nguyên-tắc-đã-theo">2.1 Nguyên tắc đã theo<a href="#21-nguyên-tắc-đã-theo" class="hash-link" aria-label="Đường dẫn trực tiếp đến 2.1 Nguyên tắc đã theo" title="Đường dẫn trực tiếp đến 2.1 Nguyên tắc đã theo" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Một nguồn dữ liệu cho object <code>processing</code></strong>: <code>index_progress.for_documents()</code> sinh object cho list, detail và <code>/shares/received</code>. <code>evidence_search.run_info()</code> vẫn có SQL riêng cho <code>status</code>/<code>coverage</code>, nhưng dùng chung hằng <code>CURRENT_RUN_ORDER</code> để không lệch thứ tự chọn run.</li>
+<li class=""><strong>Không thêm endpoint song song</strong>: chỉ mở rộng <code>GET /documents/{id}/index-status</code> và payload danh sách sẵn có.</li>
+<li class=""><strong>Không bịa số</strong>: <code>percent</code> chỉ tính từ <code>vectors_stored / chunks_total</code> (số vector thật). Coverage trang (<code>read/total</code>) hiển thị <strong>tách riêng</strong>, không dùng làm phần trăm embedding. <code>batch_current</code>/<code>batches_total</code> trả <code>null</code> vì worker không phơi số batch ra DB.</li>
+<li class=""><strong>Không parse log/emoji</strong>: <code>reason_code</code> suy ra từ <strong>tiền tố mã lỗi</strong> worker đã ghi (<code>QuotaWait</code>, <code>RateLimited</code>, …), không đọc nội dung log tự do.</li>
+<li class=""><strong>Không đổi thuật toán</strong> Q&amp;A, related, tag, quota, mô tả người dùng, quyền truy cập hay publish nguyên tử.</li>
+<li class=""><strong>Không xoá file nào</strong> của người dùng; không đụng Neon.</li>
+<li class=""><strong>Chi phí query đã đo lại</strong>: list dùng 2 query batch cho N tài liệu (chạy + đếm vector), không N+1. <code>index-status</code> dùng 3 query khi có run (<code>run_info</code> + <code>_CURRENT_RUNS</code> + <code>_COUNTS</code>), 2 query khi chưa có run.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="22-tái-sử-dụng">2.2 Tái sử dụng<a href="#22-tái-sử-dụng" class="hash-link" aria-label="Đường dẫn trực tiếp đến 2.2 Tái sử dụng" title="Đường dẫn trực tiếp đến 2.2 Tái sử dụng" translate="no">​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Đã dùng lại</th><th>Ở đâu</th></tr></thead><tbody><tr><td><code>evidence_text.summarize/build_summary_text</code></td><td>Giữ <code>build_summary_text</code>; <code>summarize()</code> chỉ đổi nguồn câu sang <code>prose_sentences()</code> và thêm fallback dẫn nguồn; thêm <code>build_summary_markdown()</code></td></tr><tr><td>Cache <code>document_index_runs.summary</code> (JSONB)</td><td>Không đổi cơ chế cache; chỉ thêm khoá <code>markdown</code> vào response</td></tr><tr><td><code>react-markdown</code> + <code>remark-gfm</code></td><td>Đã có trong dự án, dùng cho <code>MarkdownText.tsx</code> (không thêm thư viện)</td></tr><tr><td>TanStack Query <code>refetchInterval</code> dạng hàm</td><td>Đã dùng trong dự án, áp cho cả list và detail</td></tr><tr><td><code>useQueryClient</code> / <code>useMutation</code></td><td>Có sẵn, dùng cho nút &quot;Thử lại&quot;</td></tr><tr><td>Token Tailwind (<code>primary-*</code>, <code>gray-*</code>, <code>amber-*</code>)</td><td>Không hardcode màu mới ngoài token hiện có</td></tr><tr><td><code>lucide-react</code> icon set</td><td><code>CheckCircle2</code>, <code>Loader2</code>, <code>AlertCircle</code>, <code>Circle</code>, <code>Clock</code>, <code>RefreshCw</code></td></tr></tbody></table>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="23-ponytail-và-graphify">2.3 ponytail và graphify<a href="#23-ponytail-và-graphify" class="hash-link" aria-label="Đường dẫn trực tiếp đến 2.3 ponytail và graphify" title="Đường dẫn trực tiếp đến 2.3 ponytail và graphify" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>ponytail</strong> (<code>~/.agents/skills/ponytail/SKILL.md</code>): dùng ở mức <code>full</code> khi viết/sửa code — kiểm tra trước khi thêm abstraction, ưu tiên sửa hàm có sẵn thay vì tạo lớp mới. Đã áp dụng thực chất ở: giữ <code>summarize()</code> và bổ sung hàm phụ thay vì viết lại; đặt <code>processingView()</code> là hàm thuần không state thay vì tạo context/provider.</li>
+<li class=""><strong>graphify</strong>: dùng để lần luồng dữ liệu <code>index_worker → document_index_runs → index_progress → router/list → hook → component</code> trước khi sửa, nhằm xác định đúng điểm chèn thay vì sửa lan man.</li>
+<li class=""><strong>Lưu ý trung thực</strong>: <code>ponytail</code> không nằm trong repo/home/plugin cache ở lần tìm đầu tiên; chỉ tìm thấy sau khi được nhắc, tại <code>~/.agents/skills/ponytail/SKILL.md</code>. <code>graphify</code> được dùng như công cụ lần luồng ở mức đọc mã nguồn, <strong>không</strong> sinh báo cáo đồ thị riêng — không có output đồ thị nào được tạo ra.</li>
+</ul>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="3-contract-trước--sau-và-migration">3. Contract trước / sau và migration<a href="#3-contract-trước--sau-và-migration" class="hash-link" aria-label="Đường dẫn trực tiếp đến 3. Contract trước / sau và migration" title="Đường dẫn trực tiếp đến 3. Contract trước / sau và migration" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="31-get-documentsidindex-status">3.1 <code>GET /documents/{id}/index-status</code><a href="#31-get-documentsidindex-status" class="hash-link" aria-label="Đường dẫn trực tiếp đến 31-get-documentsidindex-status" title="Đường dẫn trực tiếp đến 31-get-documentsidindex-status" translate="no">​</a></h3>
+<p><strong>Trước</strong></p>
+<div class="language-json codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-json codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token punctuation" style="color:#393A34">{</span><span class="token plain"> </span><span class="token property" style="color:#36acaa">&quot;status&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&quot;pending&quot;</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> </span><span class="token property" style="color:#36acaa">&quot;coverage&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">{</span><span class="token plain"> </span><span class="token property" style="color:#36acaa">&quot;read&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">5</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> </span><span class="token property" style="color:#36acaa">&quot;total&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">40</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> </span><span class="token property" style="color:#36acaa">&quot;unit&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&quot;page&quot;</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> </span><span class="token property" style="color:#36acaa">&quot;state&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&quot;partial&quot;</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">}</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">}</span><br></div></code></pre></div></div>
+<p><strong>Sau</strong> (thêm khoá <code>processing</code>, giữ nguyên <code>status</code> và <code>coverage</code>)</p>
+<div class="language-json codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-json codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token punctuation" style="color:#393A34">{</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  </span><span class="token property" style="color:#36acaa">&quot;status&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&quot;pending&quot;</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  </span><span class="token property" style="color:#36acaa">&quot;coverage&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">{</span><span class="token plain"> </span><span class="token property" style="color:#36acaa">&quot;read&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">5</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> </span><span class="token property" style="color:#36acaa">&quot;total&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">40</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> </span><span class="token property" style="color:#36acaa">&quot;unit&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&quot;page&quot;</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> </span><span class="token property" style="color:#36acaa">&quot;state&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&quot;partial&quot;</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">}</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  </span><span class="token property" style="color:#36acaa">&quot;processing&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">{</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token property" style="color:#36acaa">&quot;run_id&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">63</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token property" style="color:#36acaa">&quot;state&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&quot;running&quot;</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token property" style="color:#36acaa">&quot;stage&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&quot;embedding&quot;</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token property" style="color:#36acaa">&quot;chunks_total&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">4</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token property" style="color:#36acaa">&quot;vectors_stored&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">2</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token property" style="color:#36acaa">&quot;batch_current&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token null keyword" style="color:#00009f">null</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token property" style="color:#36acaa">&quot;batches_total&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token null keyword" style="color:#00009f">null</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token property" style="color:#36acaa">&quot;reason_code&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token null keyword" style="color:#00009f">null</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token property" style="color:#36acaa">&quot;retry_at&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token null keyword" style="color:#00009f">null</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token property" style="color:#36acaa">&quot;server_time&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&quot;2026-12-03T03:54:51.010063+00:00&quot;</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token property" style="color:#36acaa">&quot;heartbeat_at&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&quot;2026-12-03T03:38:52.875155+00:00&quot;</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token property" style="color:#36acaa">&quot;heartbeat_stale&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token boolean" style="color:#36acaa">true</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token property" style="color:#36acaa">&quot;last_progress_at&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&quot;2026-12-03T03:38:34.875155+00:00&quot;</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    </span><span class="token property" style="color:#36acaa">&quot;can_retry&quot;</span><span class="token operator" style="color:#393A34">:</span><span class="token plain"> </span><span class="token boolean" style="color:#36acaa">false</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  </span><span class="token punctuation" style="color:#393A34">}</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token punctuation" style="color:#393A34">}</span><br></div></code></pre></div></div>
+<p>Bằng chứng: <code>minh-chung-.../api-index-status-running.json</code>, <code>.../api-index-status-waiting.json</code>.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="32-danh-sách-tài-liệu">3.2 Danh sách tài liệu<a href="#32-danh-sách-tài-liệu" class="hash-link" aria-label="Đường dẫn trực tiếp đến 3.2 Danh sách tài liệu" title="Đường dẫn trực tiếp đến 3.2 Danh sách tài liệu" translate="no">​</a></h3>
+<p><code>DocumentListOut.processing</code> giờ là <code>ProcessingOut</code> có kiểu (không còn <code>dict</code>), gồm đúng các trường ở §3.1. <code>index_status</code> (legacy) vẫn được set bằng <code>index_progress.legacy_status(state)</code> nên client cũ không vỡ. <code>/shares/received</code> cũng batch <code>for_documents()</code> và trả cùng object trong <code>document.processing</code>, nên card shared/bundle có dữ liệu tiến độ. Bằng chứng: <code>api-fixed-smoke.txt</code>.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="33-get-documentsidsummary">3.3 <code>GET /documents/{id}/summary</code><a href="#33-get-documentsidsummary" class="hash-link" aria-label="Đường dẫn trực tiếp đến 33-get-documentsidsummary" title="Đường dẫn trực tiếp đến 33-get-documentsidsummary" translate="no">​</a></h3>
+<p>Thêm <code>markdown</code> (chuỗi Markdown nhóm theo tiêu đề); <code>text</code> và <code>items</code> <strong>giữ nguyên shape</strong>. Nội dung <code>text</code> thay đổi có chủ ý: <code>summarize()</code> chỉ lấy câu từ <code>prose_sentences()</code> nên frontmatter/bảng/code không còn; tài liệu chỉ có bảng/code nhận một câu dẫn tới nguồn thay vì dòng thô. Cache cũ vẫn được trả nguyên trạng và <code>build_summary_markdown()</code> nhóm theo <code>heading</code> (thiếu heading thì gom nhóm mặc định). Bằng chứng: <code>api-summary-markdown.json</code> (payload trước khi siết fallback) và các test <code>test_summary_never_leaks_*</code>, <code>test_summary_points_to_the_source_*</code>.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="34-post-documentsidindex-retry">3.4 <code>POST /documents/{id}/index-retry</code><a href="#34-post-documentsidindex-retry" class="hash-link" aria-label="Đường dẫn trực tiếp đến 34-post-documentsidindex-retry" title="Đường dẫn trực tiếp đến 34-post-documentsidindex-retry" translate="no">​</a></h3>
+<p><strong>Không đổi</strong> response (<code>{&quot;status&quot;,&quot;queued&quot;}</code>) — đã thử mở rộng nhưng làm vỡ <code>test_phase6a_contracts</code>, nên revert để giữ contract.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="35-migration">3.5 Migration<a href="#35-migration" class="hash-link" aria-label="Đường dẫn trực tiếp đến 3.5 Migration" title="Đường dẫn trực tiếp đến 3.5 Migration" translate="no">​</a></h3>
+<p><code>alembic/versions/b7d8e9f0a1b2_index_run_progress_at.py</code> (<code>down_revision = b2c3d4e5a6b8</code>):</p>
+<div class="language-sql codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-sql codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token keyword" style="color:#00009f">ALTER</span><span class="token plain"> </span><span class="token keyword" style="color:#00009f">TABLE</span><span class="token plain"> document_index_runs </span><span class="token keyword" style="color:#00009f">ADD</span><span class="token plain"> </span><span class="token keyword" style="color:#00009f">COLUMN</span><span class="token plain"> progress_at timestamptz</span><span class="token punctuation" style="color:#393A34">;</span><span class="token plain">   </span><span class="token comment" style="color:#999988;font-style:italic">-- upgrade</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">ALTER</span><span class="token plain"> </span><span class="token keyword" style="color:#00009f">TABLE</span><span class="token plain"> document_index_runs </span><span class="token keyword" style="color:#00009f">DROP</span><span class="token plain"> </span><span class="token keyword" style="color:#00009f">COLUMN</span><span class="token plain"> progress_at</span><span class="token punctuation" style="color:#393A34">;</span><span class="token plain">              </span><span class="token comment" style="color:#999988;font-style:italic">-- downgrade</span><br></div></code></pre></div></div>
+<ul>
+<li class="">Chỉ <strong>một head</strong>: <code>b7d8e9f0a1b2</code> (<code>alembic heads</code> → <code>b7d8e9f0a1b2 (head)</code>).</li>
+<li class="">Đã chạy <code>alembic upgrade head</code> trên <strong>DB local</strong> <code>foundation</code> (127.0.0.1:5433) và <strong>DB disposable</strong> <code>review-pg</code> (127.0.0.1:55433); <code>alembic current</code> = <code>b7d8e9f0a1b2</code>, cột <code>progress_at</code> đã tồn tại. <strong>Không</strong> chạy trên Neon.</li>
+<li class="">Cột nullable, không backfill → không khoá bảng, không ảnh hưởng dữ liệu cũ.</li>
+<li class="">Sự cố 500 lúc đầu là do DB local còn ở <code>b2c3d4e5a6b8</code>; sau migrate, ba endpoint smoke (<code>/documents/</code>, <code>/documents/2/index-status</code>, <code>/shares/received</code>) đều trả 200 — xem <code>api-fixed-smoke.txt</code>.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="36-tương-thích">3.6 Tương thích<a href="#36-tương-thích" class="hash-link" aria-label="Đường dẫn trực tiếp đến 3.6 Tương thích" title="Đường dẫn trực tiếp đến 3.6 Tương thích" translate="no">​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Tình huống</th><th>Hành vi</th></tr></thead><tbody><tr><td>Client cũ chỉ đọc <code>status</code></td><td>Vẫn nhận giá trị như trước (<code>pending</code>/<code>retry</code>/<code>ready</code>/<code>failed</code>/<code>empty</code>)</td></tr><tr><td>Client cũ đọc <code>summary.text</code></td><td>Cùng shape; nội dung đã lọc frontmatter/bảng/code nên có thể ngắn hơn; cache cũ vẫn trả nguyên</td></tr><tr><td>Client cũ đọc <code>/shares/received</code></td><td>Không đổi field cũ; chỉ thêm <code>document.processing</code></td></tr><tr><td>Cache <code>summary</code> cũ thiếu <code>heading</code></td><td><code>build_summary_markdown()</code> gom vào nhóm mặc định — có test riêng</td></tr><tr><td>Row danh sách cũ không có <code>processing</code></td><td><code>processingView(null, legacyStatus)</code> map từ <code>LEGACY</code> — có test riêng</td></tr><tr><td>Worker đang chạy bản cũ (chưa ghi <code>progress_at</code>)</td><td><code>last_progress_at</code> = <code>null</code>, UI bỏ qua dòng đó thay vì hiện sai</td></tr></tbody></table>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="4-bảng-file--sửathêm--mục-đích--số-dòng-thêm--số-dòng-xóa">4. Bảng file | sửa/thêm | mục đích | số dòng thêm | số dòng xóa<a href="#4-bảng-file--sửathêm--mục-đích--số-dòng-thêm--số-dòng-xóa" class="hash-link" aria-label="Đường dẫn trực tiếp đến 4. Bảng file | sửa/thêm | mục đích | số dòng thêm | số dòng xóa" title="Đường dẫn trực tiếp đến 4. Bảng file | sửa/thêm | mục đích | số dòng thêm | số dòng xóa" translate="no">​</a></h2>
+<p>Số liệu lấy bằng <code>git diff --numstat HEAD</code> cho file đã track và <code>wc -l</code> cho file mới, <strong>đã loại</strong> hai file có thay đổi từ trước không phải việc của tôi (<code>backend/app/services/embedding_rate_limit.py</code>, <code>backend/tests/test_embedding_rate_limit.py</code>).</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="41-backend">4.1 Backend<a href="#41-backend" class="hash-link" aria-label="Đường dẫn trực tiếp đến 4.1 Backend" title="Đường dẫn trực tiếp đến 4.1 Backend" translate="no">​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>File</th><th>Loại</th><th>Mục đích</th><th>Thêm</th><th>Xóa</th></tr></thead><tbody><tr><td><code>backend/app/services/index_progress.py</code></td><td>thêm</td><td>Sinh object <code>processing</code>; batch 2 query cho danh sách; hằng <code>CURRENT_RUN_ORDER</code> dùng chung</td><td>163</td><td>0</td></tr><tr><td><code>backend/app/services/evidence_text.py</code></td><td>sửa</td><td><code>prose_sentences()</code> lọc frontmatter/bảng/code (cả bảng không có pipe ngoài); fallback dẫn nguồn; <code>build_summary_markdown()</code></td><td>86</td><td>3</td></tr><tr><td><code>backend/app/services/evidence_search.py</code></td><td>sửa</td><td><code>run_info()</code> dùng <code>CURRENT_RUN_ORDER</code>; <code>summary()</code> trả thêm <code>markdown</code></td><td>35</td><td>18</td></tr><tr><td><code>backend/app/services/index_worker.py</code></td><td>sửa</td><td>Ghi <code>progress_at</code> cùng transaction với batch vector</td><td>9</td><td>1</td></tr><tr><td><code>backend/app/services/document_query_service.py</code></td><td>sửa</td><td>Batch <code>processing_map</code>, validate <code>ProcessingOut</code></td><td>10</td><td>13</td></tr><tr><td><code>backend/app/routers/document_insights.py</code></td><td>sửa</td><td><code>index-status</code> trả thêm <code>processing</code></td><td>7</td><td>2</td></tr><tr><td><code>backend/app/routers/shares.py</code></td><td>sửa</td><td><code>/shares/received</code> batch <code>processing</code> cho shared/bundle card</td><td>11</td><td>0</td></tr><tr><td><code>backend/app/schemas/document.py</code></td><td>sửa</td><td><code>ProcessingOut</code> + <code>DocumentListOut.processing</code> có kiểu</td><td>18</td><td>0</td></tr><tr><td><code>alembic/versions/b7d8e9f0a1b2_index_run_progress_at.py</code></td><td>thêm</td><td>Cột <code>progress_at</code> + downgrade</td><td>24</td><td>0</td></tr><tr><td><code>docs/04-co-so-du-lieu/tu-dien-du-lieu.md</code></td><td>sửa</td><td>Bổ sung cột lease/heartbeat/counter/<code>progress_at</code> vào từ điển dữ liệu</td><td>3</td><td>1</td></tr></tbody></table>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="42-test-backend">4.2 Test backend<a href="#42-test-backend" class="hash-link" aria-label="Đường dẫn trực tiếp đến 4.2 Test backend" title="Đường dẫn trực tiếp đến 4.2 Test backend" translate="no">​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>File</th><th>Loại</th><th>Mục đích</th><th>Thêm</th><th>Xóa</th></tr></thead><tbody><tr><td><code>backend/tests/test_index_progress.py</code></td><td>thêm</td><td>13 test đơn vị: map reason, state/stage, legacy, <code>prose_sentences</code> (kể cả bảng không pipe ngoài), fallback dẫn nguồn, không lộ code/frontmatter, markdown nhóm</td><td>176</td><td>0</td></tr><tr><td><code>backend/tests/test_index_progress_integration.py</code></td><td>thêm</td><td>7 test trên Postgres thật: đếm theo đúng run, reindex mở/failed không bị che, waiting không lộ secret, <code>can_retry</code> theo quyền, <code>progress_at</code> chỉ ghi khi thành công, lease cũ → <code>LeaseLost</code></td><td>310</td><td>0</td></tr><tr><td><code>backend/tests/test_document_insights.py</code></td><td>sửa</td><td>Test mới cho route <code>index-status</code> có <code>processing</code> và giữ field cũ</td><td>22</td><td>0</td></tr><tr><td><code>backend/tests/test_activity_sorting.py</code></td><td>sửa</td><td><code>MockResult</code> hỗ trợ <code>mappings/first</code>, run row dạng dict, nhánh đếm chunk</td><td>17</td><td>4</td></tr><tr><td><code>backend/tests/test_migration_clean_chain.py</code></td><td>sửa</td><td>Head kỳ vọng → <code>b7d8e9f0a1b2</code></td><td>1</td><td>1</td></tr><tr><td><code>backend/tests/test_batch3_deployment_and_legacy_tracing.py</code></td><td>sửa</td><td>Head kỳ vọng → <code>b7d8e9f0a1b2</code></td><td>1</td><td>1</td></tr><tr><td><code>backend/tests/test_schema_sync_shares_and_community_stats.py</code></td><td>sửa</td><td>Head kỳ vọng → <code>b7d8e9f0a1b2</code></td><td>1</td><td>1</td></tr></tbody></table>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="43-frontend">4.3 Frontend<a href="#43-frontend" class="hash-link" aria-label="Đường dẫn trực tiếp đến 4.3 Frontend" title="Đường dẫn trực tiếp đến 4.3 Frontend" translate="no">​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>File</th><th>Loại</th><th>Mục đích</th><th>Thêm</th><th>Xóa</th></tr></thead><tbody><tr><td><code>src/utils/processing.ts</code></td><td>thêm</td><td><code>processingView()</code> → nhãn/tone/percent/countdown/canRetry; <code>secondsUntil</code>, <code>listPollingInterval</code>, <code>formatWait</code>, map <code>LEGACY</code></td><td>225</td><td>0</td></tr><tr><td><code>src/components/.../DocumentDetail/components/IndexProgressPanel.tsx</code></td><td>thêm</td><td>Thay khối &quot;Chỉ mục nội dung&quot;: 3 bước, đếm ngược theo server, cảnh báo heartbeat, coverage tách riêng, <code>dl</code> chi tiết, nút thử lại; giữ snapshot khi refetch lỗi</td><td>302</td><td>0</td></tr><tr><td><code>src/components/.../DocumentCard/ProcessingProgress.tsx</code></td><td>sửa</td><td>1 dòng trạng thái + thanh mảnh (<code>role=&quot;progressbar&quot;</code>), <code>aria-live</code> chỉ trên nhãn (không đọc countdown), thanh tiến độ cả khi waiting, guard <code>motion-reduce</code>, <code>stopPropagation</code></td><td>154</td><td>16</td></tr><tr><td><code>src/components/.../DocumentDetail/tabs/AiSummarySection.tsx</code></td><td>sửa</td><td>Nhóm theo <code>heading</code>, giới hạn 6 ý + &quot;Xem thêm&quot;, &quot;Sao chép Markdown&quot;, giữ kết quả cache khi reload lỗi, nhận <code>startedAt</code> để timer không reset khi đổi tab</td><td>141</td><td>42</td></tr><tr><td><code>src/components/shared/ai/MarkdownText.tsx</code></td><td>thêm</td><td><code>ReactMarkdown</code> + <code>remark-gfm</code>, allowlist <code>safeHref</code> (chặn <code>//evil.com</code>), không render HTML thô</td><td>66</td><td>0</td></tr><tr><td><code>src/components/.../DocumentDetail/tabs/TabInsights.tsx</code></td><td>sửa</td><td>Dùng <code>IndexProgressPanel</code>, giữ Q&amp;A và tài liệu liên quan</td><td>12</td><td>119</td></tr><tr><td><code>src/hooks/useRetryCountdown.ts</code></td><td>thêm</td><td>Đếm ngược từ cặp <code>retry_at</code>/<code>server_time</code>, clear interval khi đổi/unmount</td><td>27</td><td>0</td></tr><tr><td><code>src/types/ai.ts</code></td><td>sửa</td><td><code>ProcessingState/Stage/Reason/Info</code>, <code>IndexStatus.processing</code>, <code>SummaryItem.heading</code>, <code>SummaryResponse.markdown</code></td><td>42</td><td>0</td></tr><tr><td><code>src/services/insightService.ts</code></td><td>sửa</td><td><code>retryIndex(documentId)</code> gọi <code>POST /documents/{id}/index-retry</code></td><td>13</td><td>0</td></tr><tr><td><code>src/services/shareService.ts</code></td><td>sửa</td><td><code>DocumentMini</code> có <code>index_status</code>/<code>processing</code></td><td>3</td><td>0</td></tr><tr><td><code>src/components/.../DocumentDetail/hooks/useDocumentInsights.ts</code></td><td>sửa</td><td><code>refetchInterval</code> theo <code>processing.state</code></td><td>11</td><td>4</td></tr><tr><td><code>src/components/.../DocumentDetail/DocumentDetail.tsx</code></td><td>sửa</td><td>Lưu <code>summaryStartedAt</code> khi bắt đầu request, reset khi đổi tài liệu</td><td>6</td><td>0</td></tr><tr><td><code>src/pages/personal/hooks/usePersonalDocuments.ts</code></td><td>sửa</td><td>Map <code>processing</code> + <code>refetchInterval</code> cho danh sách</td><td>5</td><td>0</td></tr><tr><td><code>src/pages/group/hooks/useGroupDocuments.ts</code></td><td>sửa</td><td>Như trên cho danh sách nhóm</td><td>4</td><td>0</td></tr><tr><td><code>src/types/document.ts</code></td><td>sửa</td><td><code>processing?: ProcessingInfo | null</code></td><td>3</td><td>0</td></tr><tr><td><code>src/components/shared/documents/documentView.types.ts</code></td><td>sửa</td><td><code>index_status</code> + <code>processing</code></td><td>3</td><td>0</td></tr><tr><td><code>src/components/.../DocumentCard/DocumentCard.types.ts</code></td><td>sửa</td><td>Prop <code>processing</code></td><td>2</td><td>0</td></tr><tr><td><code>src/components/.../DocumentCard/DocumentCard.tsx</code></td><td>sửa</td><td>Truyền <code>processing</code>/<code>status</code> xuống</td><td>2</td><td>0</td></tr><tr><td><code>src/components/.../DocumentCard/FileDocumentCard.tsx</code></td><td>sửa</td><td>Như trên</td><td>4</td><td>1</td></tr><tr><td><code>src/components/.../DocumentCard/BundleDocumentCard.tsx</code></td><td>sửa</td><td>Như trên</td><td>4</td><td>1</td></tr><tr><td><code>src/pages/group/components/cards/GroupDocumentCard.tsx</code></td><td>sửa</td><td>Map <code>processing</code></td><td>1</td><td>0</td></tr><tr><td><code>src/pages/group/components/cards/LocalGroupDocumentCard.tsx</code></td><td>sửa</td><td>Render <code>ProcessingProgress</code> trong grid nhóm; chiều cao card co giãn</td><td>7</td><td>1</td></tr><tr><td><code>src/pages/group/components/sections/GroupDocumentsSection.tsx</code></td><td>sửa</td><td>Map <code>processing</code></td><td>1</td><td>0</td></tr><tr><td><code>src/pages/personal/BundleDetailPage.tsx</code></td><td>sửa</td><td>Map <code>processing</code> trong <code>mappedCardItems</code></td><td>2</td><td>0</td></tr><tr><td><code>src/pages/personal/SharedWithMe.tsx</code></td><td>sửa</td><td>Map <code>processing</code>/<code>index_status</code> từ <code>/shares/received</code></td><td>2</td><td>0</td></tr><tr><td><code>src/pages/personal/components/PersonalDocumentsSection.tsx</code></td><td>sửa</td><td>Map <code>processing</code>/<code>index_status</code> cho list, bundle children và lazy-load</td><td>9</td><td>0</td></tr></tbody></table>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="44-tổng">4.4 Tổng<a href="#44-tổng" class="hash-link" aria-label="Đường dẫn trực tiếp đến 4.4 Tổng" title="Đường dẫn trực tiếp đến 4.4 Tổng" translate="no">​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Nhóm</th><th>File</th><th>Thêm</th><th>Xóa</th></tr></thead><tbody><tr><td>Backend sửa</td><td>7</td><td>176</td><td>37</td></tr><tr><td>Backend thêm</td><td>2</td><td>187</td><td>0</td></tr><tr><td>Test sửa</td><td>5</td><td>42</td><td>7</td></tr><tr><td>Test thêm</td><td>2</td><td>486</td><td>0</td></tr><tr><td>Frontend sửa</td><td>22</td><td>431</td><td>184</td></tr><tr><td>Frontend thêm</td><td>4</td><td>620</td><td>0</td></tr><tr><td>Docs</td><td>1</td><td>3</td><td>1</td></tr><tr><td><strong>Tổng</strong></td><td><strong>43</strong></td><td><strong>1945</strong></td><td><strong>229</strong></td></tr></tbody></table>
+<p>Kiểm chứng: <code>git diff --numstat HEAD</code> (đã loại 2 file pre-existing) cho 35 file đã track = <strong>652 thêm / 229 xóa</strong>; 8 file code mới = <strong>1293 dòng</strong>. Cộng lại: 652 + 1293 = <strong>1945</strong> thêm; xóa giữ <strong>229</strong>. Báo cáo/plan/bằng chứng là file docs chưa track, không tính vào tổng code.</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="5-test-lệnh-môi-trường-kết-quả">5. Test: lệnh, môi trường, kết quả<a href="#5-test-lệnh-môi-trường-kết-quả" class="hash-link" aria-label="Đường dẫn trực tiếp đến 5. Test: lệnh, môi trường, kết quả" title="Đường dẫn trực tiếp đến 5. Test: lệnh, môi trường, kết quả" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="51-môi-trường">5.1 Môi trường<a href="#51-môi-trường" class="hash-link" aria-label="Đường dẫn trực tiếp đến 5.1 Môi trường" title="Đường dẫn trực tiếp đến 5.1 Môi trường" translate="no">​</a></h3>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">Docker: review-pg (pgvector/pgvector:pg18) -p 55433:5432</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">DB:     postgresql+asyncpg://test:test@127.0.0.1:55433/test   (disposable, không phải Neon)</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">Local:  foundation @ 127.0.0.1:5433 (admin) — dùng cho smoke API sau migrate</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">Python: backend/.venv  (3.12) — KHÔNG phải python hệ thống (3.13, không có pytest)</span><br></div></code></pre></div></div>
+<p>Lưu ý vận hành: <code>alembic.ini</code> nằm ở <strong>gốc repo</strong>, nên phải chạy pytest từ gốc với <code>PYTHONPATH=backend</code>. Chạy trong <code>backend/</code> sẽ làm 8 test migration fail với <code>No &#x27;script_location&#x27; key found in configuration</code> — đây là lỗi đường dẫn, không phải lỗi code.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="52-lệnh-và-kết-quả">5.2 Lệnh và kết quả<a href="#52-lệnh-và-kết-quả" class="hash-link" aria-label="Đường dẫn trực tiếp đến 5.2 Lệnh và kết quả" title="Đường dẫn trực tiếp đến 5.2 Lệnh và kết quả" translate="no">​</a></h3>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token comment" style="color:#999988;font-style:italic"># Migration</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token assign-left variable" style="color:#36acaa">PYTHONPATH</span><span class="token operator" style="color:#393A34">=</span><span class="token plain">backend backend/.venv/bin/python </span><span class="token parameter variable" style="color:#36acaa">-m</span><span class="token plain"> alembic heads</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic"># → b7d8e9f0a1b2 (head)          (một head duy nhất)</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic"># Áp migration lên DB local (trước đó đang ở b2c3d4e5a6b8)</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token assign-left variable" style="color:#36acaa">PYTHONPATH</span><span class="token operator" style="color:#393A34">=</span><span class="token plain">backend backend/.venv/bin/alembic upgrade </span><span class="token function" style="color:#d73a49">head</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic"># → Running upgrade b2c3d4e5a6b8 -&gt; b7d8e9f0a1b2</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic"># → alembic current = b7d8e9f0a1b2; cột document_index_runs.progress_at tồn tại</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic"># Toàn bộ suite</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token assign-left variable" style="color:#36acaa">PYTHONPATH</span><span class="token operator" style="color:#393A34">=</span><span class="token plain">backend </span><span class="token assign-left variable" style="color:#36acaa">TEST_DATABASE_URL</span><span class="token operator" style="color:#393A34">=</span><span class="token string" style="color:#e3116c">&#x27;postgresql+asyncpg://test:test@127.0.0.1:55433/test&#x27;</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  backend/.venv/bin/python </span><span class="token parameter variable" style="color:#36acaa">-m</span><span class="token plain"> pytest backend/tests </span><span class="token parameter variable" style="color:#36acaa">-q</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic"># → 2 failed, 251 passed, 13 skipped in 4.31s</span><br></div></code></pre></div></div>
+<p>Bằng chứng: <code>minh-chung-.../backend-pytest-summary.txt</code>.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="53-hai-test-fail--không-do-thay-đổi-này">5.3 Hai test fail — không do thay đổi này<a href="#53-hai-test-fail--không-do-thay-đổi-này" class="hash-link" aria-label="Đường dẫn trực tiếp đến 5.3 Hai test fail — không do thay đổi này" title="Đường dẫn trực tiếp đến 5.3 Hai test fail — không do thay đổi này" translate="no">​</a></h3>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">FAILED backend/tests/test_library_counts.py::test_library_document_counts</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">        AssertionError: Khoa CNTT phải tồn tại</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">FAILED backend/tests/test_library_download_action_filter.py::test_batch1_tag_39_and_library_download_filter</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">        AssertionError: Tag 39 phải tồn tại</span><br></div></code></pre></div></div>
+<p>Hai test này phụ thuộc <strong>dữ liệu seed</strong> (khoa CNTT, tag id 39) có sẵn trên DB phát triển. DB disposable rỗng nên không có. Đã xác nhận <code>git status</code> trên chính hai file này = <strong>0 thay đổi</strong> → không phải tôi sửa và không phải do thay đổi của tôi.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="54-test-mới-của-task">5.4 Test mới của task<a href="#54-test-mới-của-task" class="hash-link" aria-label="Đường dẫn trực tiếp đến 5.4 Test mới của task" title="Đường dẫn trực tiếp đến 5.4 Test mới của task" translate="no">​</a></h3>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token assign-left variable" style="color:#36acaa">PYTHONPATH</span><span class="token operator" style="color:#393A34">=</span><span class="token plain">backend </span><span class="token assign-left variable" style="color:#36acaa">TEST_DATABASE_URL</span><span class="token operator" style="color:#393A34">=</span><span class="token string" style="color:#e3116c">&#x27;...&#x27;</span><span class="token plain"> backend/.venv/bin/python </span><span class="token parameter variable" style="color:#36acaa">-m</span><span class="token plain"> pytest </span><span class="token punctuation" style="color:#393A34">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  backend/tests/test_index_progress.py backend/tests/test_index_progress_integration.py </span><span class="token parameter variable" style="color:#36acaa">-q</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic"># → 20 passed (13 unit + 7 integration)</span><br></div></code></pre></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="55-frontend">5.5 Frontend<a href="#55-frontend" class="hash-link" aria-label="Đường dẫn trực tiếp đến 5.5 Frontend" title="Đường dẫn trực tiếp đến 5.5 Frontend" translate="no">​</a></h3>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token builtin class-name">cd</span><span class="token plain"> frontend/digital-library </span><span class="token operator" style="color:#393A34">&amp;&amp;</span><span class="token plain"> </span><span class="token function" style="color:#d73a49">npm</span><span class="token plain"> run build</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic"># → ✓ built in 833ms     (tsc strict + vite, không lỗi)</span><br></div></code></pre></div></div>
+<p>Bằng chứng: <code>frontend-build.txt</code>.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="56-kiểm-chứng-logic-frontend-không-cần-trình-duyệt">5.6 Kiểm chứng logic frontend không cần trình duyệt<a href="#56-kiểm-chứng-logic-frontend-không-cần-trình-duyệt" class="hash-link" aria-label="Đường dẫn trực tiếp đến 5.6 Kiểm chứng logic frontend không cần trình duyệt" title="Đường dẫn trực tiếp đến 5.6 Kiểm chứng logic frontend không cần trình duyệt" translate="no">​</a></h3>
+<p>Biên dịch thật <code>src/utils/processing.ts</code> bằng <code>tsc</code> (giữ alias <code>@/</code>), chạy 28 assertion trên payload thật:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token function" style="color:#d73a49">node</span><span class="token plain"> docs/99-luu-tru/bao-cao/minh-chung-ui-tom-tat-markdown-va-tien-do-ai/check-processing.mjs</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic"># → 28 passed, 0 failed</span><br></div></code></pre></div></div>
+<p>Phủ: 9 nhãn trạng thái, percent (50 / null / clamp 100), đếm ngược (58s / quá hạn → 0 / thiếu dữ liệu → null), <code>formatWait</code>, nhịp polling (3000 / 10000 / false / hỗn hợp / rỗng), tương thích legacy, và <strong>heartbeat cũ hiện trên nhãn</strong>.</p>
+<p>Bằng chứng: <code>frontend-logic-check.txt</code>, script <code>check-processing.mjs</code> (giữ lại để chạy lại).</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="57-smoke-api-trên-db-local-đã-migrate">5.7 Smoke API trên DB local đã migrate<a href="#57-smoke-api-trên-db-local-đã-migrate" class="hash-link" aria-label="Đường dẫn trực tiếp đến 5.7 Smoke API trên DB local đã migrate" title="Đường dẫn trực tiếp đến 5.7 Smoke API trên DB local đã migrate" translate="no">​</a></h3>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token comment" style="color:#999988;font-style:italic"># uvicorn app.main:app @ 127.0.0.1:8000, token user id 6</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">GET /documents/?page</span><span class="token operator" style="color:#393A34">=</span><span class="token number" style="color:#36acaa">1</span><span class="token plain">                -</span><span class="token operator" style="color:#393A34">&gt;</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">200</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">GET /documents/2/index-status         -</span><span class="token operator" style="color:#393A34">&gt;</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">200</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">GET /shares/received?limit</span><span class="token operator" style="color:#393A34">=</span><span class="token number" style="color:#36acaa">5</span><span class="token plain">          -</span><span class="token operator" style="color:#393A34">&gt;</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">200</span><br></div></code></pre></div></div>
+<p>Trước khi migrate, hai endpoint đầu trả 500 với <code>asyncpg.exceptions.UndefinedColumnError: column r.progress_at does not exist</code>. Sau migrate cả ba đều 200; payload list và shares có <code>processing</code> thật (ready/failed). Bằng chứng: <code>api-fixed-smoke.txt</code>.</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="6-ma-trận-yêu-cầu--bằng-chứng">6. Ma trận yêu cầu → bằng chứng<a href="#6-ma-trận-yêu-cầu--bằng-chứng" class="hash-link" aria-label="Đường dẫn trực tiếp đến 6. Ma trận yêu cầu → bằng chứng" title="Đường dẫn trực tiếp đến 6. Ma trận yêu cầu → bằng chứng" translate="no">​</a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>#</th><th>Yêu cầu</th><th>Trạng thái</th><th>Bằng chứng</th></tr></thead><tbody><tr><td>A1</td><td>Contract <code>processing</code> công khai</td><td>✅</td><td><code>api-index-status-*.json</code>, <code>api-fixed-smoke.txt</code></td></tr><tr><td>A2</td><td>Giữ <code>status</code>/<code>index_status</code> cũ</td><td>✅</td><td><code>api-index-status-running.json</code> có <code>status: pending</code> song song <code>state: running</code>; <code>api-fixed-smoke.txt</code></td></tr><tr><td>A3</td><td>Danh sách batch, không N+1</td><td>✅</td><td><code>for_documents</code> 2 query cho N tài liệu; trước đây list vẫn 1 query <code>DISTINCT ON</code>, không phải N+1</td></tr><tr><td>A4</td><td>Shared/bundle card có tiến độ</td><td>✅</td><td><code>/shares/received</code> batch <code>processing</code>; <code>api-fixed-smoke.txt</code></td></tr><tr><td>B1</td><td>Tóm tắt Markdown có cấu trúc</td><td>✅</td><td><code>api-summary-markdown.json</code> → <code>### Tổng quan</code>, <code>### Lưu ý</code></td></tr><tr><td>B2</td><td>Loại frontmatter/bảng/code</td><td>✅</td><td>Citation còn frontmatter, nhưng câu tóm tắt không còn — test <code>test_prose_sentences_*</code>, <code>test_summary_never_leaks_*</code></td></tr><tr><td>B3</td><td>Giữ shape <code>summary.text/items</code></td><td>✅</td><td>Shape không đổi; nội dung <code>text</code> đã lọc frontmatter/bảng/code — test <code>test_summary_*</code></td></tr><tr><td>B4</td><td>Cache cũ thiếu <code>heading</code> vẫn chạy</td><td>✅</td><td><code>test_markdown_groups_by_heading_and_supports_old_cache</code></td></tr><tr><td>C1</td><td>Tiến độ bền vững, không suy từ log</td><td>✅</td><td><code>index_progress.reason_code()</code> map tiền tố mã lỗi; test <code>test_reason_code_*</code></td></tr><tr><td>C2</td><td><code>progress_at</code> ghi cùng transaction</td><td>✅</td><td><code>test_vectors_and_progress_are_committed_together</code></td></tr><tr><td>C3</td><td>Không lộ secret trong lỗi</td><td>✅</td><td><code>api-index-status-waiting.json</code> chỉ có <code>local_quota</code>; test <code>test_waiting_reason_does_not_leak_secret</code></td></tr><tr><td>C4</td><td>Reindex (kể cả failed) không bị run cũ che</td><td>✅</td><td><code>test_open_reindex_run_is_not_hidden_by_the_active_one</code>, <code>test_failed_reindex_run_is_not_hidden_by_the_active_one</code></td></tr><tr><td>D1</td><td>Card hiện stage + số đoạn thật</td><td>✅</td><td><code>check-processing.mjs</code> case <code>Đang tạo nguồn tìm kiếm · 2/4 đoạn</code>; mapper cá nhân/nhóm/bundle/shared</td></tr><tr><td>D2</td><td>Detail có 3 bước</td><td>✅</td><td><code>IndexProgressPanel.tsx</code></td></tr><tr><td>D3</td><td>Đếm ngược theo server, không theo đồng hồ client</td><td>✅</td><td><code>secondsUntil(retry_at, server_time)</code>; 3 assertion</td></tr><tr><td>D4</td><td>Coverage trang tách khỏi % vector</td><td>✅</td><td>Panel hiển thị &quot;Đã đọc 5/40 trang&quot; ở khối riêng</td></tr><tr><td>D5</td><td>Polling 3s/10s/dừng</td><td>✅</td><td>5 assertion <code>listPollingInterval</code></td></tr><tr><td>D6</td><td>Heartbeat cũ không kết luận là lỗi</td><td>✅</td><td>Nhãn &quot;Kết nối gián đoạn&quot; + câu &quot;hệ thống chưa kết luận là lỗi&quot;</td></tr><tr><td>E1</td><td>Test đơn vị</td><td>✅</td><td>13 passed</td></tr><tr><td>E2</td><td>Test tích hợp Postgres thật</td><td>✅</td><td>7 passed</td></tr><tr><td>E3</td><td>Build frontend</td><td>✅</td><td><code>✓ built in 833ms</code></td></tr><tr><td>E4</td><td>Kiểm chứng bằng trình duyệt</td><td>❌ <strong>chưa</strong></td><td>Xem §9</td></tr></tbody></table>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="7-tự-đánh-giá-có-đo-lường">7. Tự đánh giá có đo lường<a href="#7-tự-đánh-giá-có-đo-lường" class="hash-link" aria-label="Đường dẫn trực tiếp đến 7. Tự đánh giá có đo lường" title="Đường dẫn trực tiếp đến 7. Tự đánh giá có đo lường" translate="no">​</a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Chỉ số</th><th>Giá trị</th><th>Cách đo</th></tr></thead><tbody><tr><td>Query DB cho N tài liệu trong danh sách</td><td><strong>2</strong> batch (trước: 1 query <code>DISTINCT ON</code> — không phải N+1; nay thêm 1 query đếm vector để có số thật)</td><td>Đếm <code>await db.execute</code> trong <code>for_documents</code></td></tr><tr><td>Query cho 1 lần <code>index-status</code></td><td><strong>3</strong> khi có run (<code>run_info</code> + <code>_CURRENT_RUNS</code> + <code>_COUNTS</code>); <strong>2</strong> khi chưa có run</td><td>Đếm <code>await db.execute</code> trên route</td></tr><tr><td>Request mạng khi tab ẩn</td><td><strong>0</strong></td><td>React Query pause khi <code>document.hidden</code></td></tr><tr><td>Request mạng khi mọi dòng đã kết thúc</td><td><strong>0</strong> (<code>refetchInterval: false</code>)</td><td>assertion <code>poll ready -&gt; dừng</code></td></tr><tr><td>Chu kỳ polling</td><td><strong>3s</strong> đang chạy / <strong>10s</strong> đang chờ</td><td>assertion</td></tr><tr><td>Thư viện mới thêm</td><td><strong>0</strong></td><td><code>package.json</code> không đổi</td></tr><tr><td>Endpoint mới thêm</td><td><strong>0</strong></td><td>Chỉ mở rộng endpoint sẵn có</td></tr><tr><td>Test mới</td><td><strong>20</strong> (13 + 7)</td><td>pytest</td></tr><tr><td>Tổng test chạy</td><td><strong>266</strong> (251 passed + 2 failed + 13 skipped)</td><td>pytest</td></tr><tr><td>File/dòng thay đổi</td><td><strong>43 file</strong>, <strong>1945 thêm</strong>, <strong>229 xóa</strong></td><td><code>git diff --numstat HEAD</code> + <code>wc -l</code> file mới</td></tr></tbody></table>
+<p><strong>Điều chưa đo được</strong>: thời gian render thực tế của <code>IndexProgressPanel</code> và số lần re-render khi polling — cần profiler trong trình duyệt thật, hiện không thực hiện được (§9).</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="8-rủi-ro-còn-lại">8. Rủi ro còn lại<a href="#8-rủi-ro-còn-lại" class="hash-link" aria-label="Đường dẫn trực tiếp đến 8. Rủi ro còn lại" title="Đường dẫn trực tiếp đến 8. Rủi ro còn lại" translate="no">​</a></h2>
+<ol>
+<li class=""><strong><code>heartbeat_stale</code> là suy luận, không phải sự thật tuyệt đối.</strong> Ngưỡng = <code>INDEX_LEASE_SECONDS * 2</code>. Nếu worker bị treo đúng lúc đang chờ provider lâu, UI sẽ báo &quot;Kết nối gián đoạn&quot; dù worker vẫn sống. Đã cố ý không gọi đó là lỗi, chỉ nói &quot;chưa nhận cập nhật&quot;.</li>
+<li class=""><strong><code>batch_current</code>/<code>batches_total</code> luôn <code>null</code>.</strong> Worker không ghi số batch ra DB; tôi không bịa. Muốn có thì phải thêm cột và ghi trong <code>index_worker</code> — ngoài phạm vi đã chốt.</li>
+<li class=""><strong><code>progress_at</code> chỉ được ghi từ bản worker mới.</strong> Run đang chạy bằng code cũ sẽ có <code>last_progress_at = null</code> cho tới lần batch kế tiếp.</li>
+<li class=""><strong>Tóm tắt vẫn là trích xuất (extractive), không phải sinh (generative).</strong> Đúng theo yêu cầu &quot;không gọi provider thật hàng loạt&quot;, nhưng nghĩa là chất lượng tóm tắt phụ thuộc câu gốc trong tài liệu.</li>
+<li class=""><strong>Fallback cho tài liệu chỉ có bảng/code.</strong> Không còn chép dòng thô: <code>summarize()</code> trả một câu dẫn tới nguồn (<code>Tài liệu chứa bảng dữ liệu…</code> / <code>Tài liệu chứa mã nguồn…</code>). Tài liệu chỉ có frontmatter (không có bảng/code) trả danh sách rỗng thay vì bịa câu — UI sẽ hiện trạng thái không có tóm tắt.</li>
+<li class=""><strong>Cache <code>summary</code> cũ có thể còn dòng thô.</strong> <code>summary()</code> trả nguyên cache JSONB của run; tài liệu đã tóm tắt trước bản sửa này vẫn có thể hiện frontmatter/bảng/code cho tới khi cache được tạo lại (reindex hoặc xoá cache). Chưa thêm version cache vì sẽ buộc tóm tắt lại toàn kho.</li>
+<li class=""><strong><code>run_info()</code> vẫn có SQL riêng.</strong> Nó dùng chung <code>CURRENT_RUN_ORDER</code> với <code>_CURRENT_RUNS</code> nhưng vẫn là hai câu SQL; sửa một bên mà quên bên kia vẫn có thể lệch. Test tích hợp đã phủ cả hai đường (<code>info()</code> và <code>evidence_search.run_info()</code>), nhưng không có ràng buộc kiểu “một nguồn duy nhất”.</li>
+<li class=""><strong>Run mới nhất thắng run active cũ.</strong> Nếu reindex mới nhất <code>failed</code>, UI hiện <code>failed</code> dù bộ vector cũ vẫn <code>ready</code> và vẫn phục vụ tìm kiếm. Đây là chủ ý để không giấu lỗi, nhưng người dùng có thể thấy “Không thể xử lý” trong khi Q&amp;A vẫn chạy trên bản cũ.</li>
+</ol>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="9-điểm-chưa-hoàn-tất-báo-cáo-trung-thực">9. Điểm chưa hoàn tất (báo cáo trung thực)<a href="#9-điểm-chưa-hoàn-tất-báo-cáo-trung-thực" class="hash-link" aria-label="Đường dẫn trực tiếp đến 9. Điểm chưa hoàn tất (báo cáo trung thực)" title="Đường dẫn trực tiếp đến 9. Điểm chưa hoàn tất (báo cáo trung thực)" translate="no">​</a></h2>
+<p><strong>Chưa kiểm chứng bằng trình duyệt thật.</strong> Chrome headless trong môi trường này bị sandbox kill (exit 133 / SIGTERM), kể cả khi chỉ chạy <code>--screenshot</code> hay qua CDP. Vì vậy:</p>
+<ul>
+<li class=""><strong>Chưa</strong> có ảnh chụp màn hình DocumentCard/DocumentDetail ở các trạng thái queued/running/waiting/failed/ready/empty.</li>
+<li class=""><strong>Chưa</strong> kiểm chứng bằng mắt: bố cục <code>IndexProgressPanel</code>, hành vi toggle &quot;Chi tiết&quot;, focus ring của nút &quot;Thử lại&quot;, hành vi <code>aria-live</code> với trình đọc màn hình thật, và việc polling dừng khi chuyển tab.</li>
+<li class=""><strong>Đã</strong> migrate DB local lên <code>b7d8e9f0a1b2</code> và smoke 3 endpoint (<code>/documents/</code>, <code>/documents/2/index-status</code>, <code>/shares/received</code>) đều <strong>200</strong>; lỗi 500 <code>UndefinedColumnError</code> trước đó đã hết.</li>
+<li class=""><strong>Đã</strong> bù phần không có trình duyệt bằng: (a) 28 assertion chạy trên <strong>chính module TS đã biên dịch</strong>, không phải bản chép tay; (b) gọi API thật và lưu payload; (c) <code>tsc</code> strict + build production không lỗi.</li>
+</ul>
+<p>Cần làm để đóng khoảng trống này: chạy <code>npm run dev</code>, mở <code>http://localhost:5174</code>, đăng nhập, rồi đối chiếu 6 trạng thái với ma trận §6. Kịch bản chi tiết ở §10.</p>
+<p><strong>Chưa commit/push</strong> — đúng luật số 7. Toàn bộ thay đổi còn trong worktree.</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="10-hướng-dẫn-kiểm-chứng-lại">10. Hướng dẫn kiểm chứng lại<a href="#10-hướng-dẫn-kiểm-chứng-lại" class="hash-link" aria-label="Đường dẫn trực tiếp đến 10. Hướng dẫn kiểm chứng lại" title="Đường dẫn trực tiếp đến 10. Hướng dẫn kiểm chứng lại" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="101-dựng-lại-môi-trường">10.1 Dựng lại môi trường<a href="#101-dựng-lại-môi-trường" class="hash-link" aria-label="Đường dẫn trực tiếp đến 10.1 Dựng lại môi trường" title="Đường dẫn trực tiếp đến 10.1 Dựng lại môi trường" translate="no">​</a></h3>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token comment" style="color:#999988;font-style:italic"># 1. DB disposable</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token function" style="color:#d73a49">docker</span><span class="token plain"> run </span><span class="token parameter variable" style="color:#36acaa">-d</span><span class="token plain"> </span><span class="token parameter variable" style="color:#36acaa">--name</span><span class="token plain"> review-pg </span><span class="token parameter variable" style="color:#36acaa">-p</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">55433</span><span class="token plain">:5432 pgvector/pgvector:pg18</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token function" style="color:#d73a49">sleep</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">5</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token assign-left variable" style="color:#36acaa">DATABASE_URL</span><span class="token operator" style="color:#393A34">=</span><span class="token string" style="color:#e3116c">&#x27;postgresql+asyncpg://test:test@127.0.0.1:55433/test&#x27;</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  </span><span class="token assign-left variable" style="color:#36acaa">PYTHONPATH</span><span class="token operator" style="color:#393A34">=</span><span class="token plain">backend backend/.venv/bin/alembic upgrade </span><span class="token function" style="color:#d73a49">head</span><span class="token plain">   </span><span class="token comment" style="color:#999988;font-style:italic"># → b7d8e9f0a1b2</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic"># 2. Test</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token assign-left variable" style="color:#36acaa">PYTHONPATH</span><span class="token operator" style="color:#393A34">=</span><span class="token plain">backend </span><span class="token assign-left variable" style="color:#36acaa">TEST_DATABASE_URL</span><span class="token operator" style="color:#393A34">=</span><span class="token string" style="color:#e3116c">&#x27;postgresql+asyncpg://test:test@127.0.0.1:55433/test&#x27;</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">\</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  backend/.venv/bin/pytest backend/tests </span><span class="token parameter variable" style="color:#36acaa">-q</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic"># 3. Logic frontend</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token function" style="color:#d73a49">node</span><span class="token plain"> docs/99-luu-tru/bao-cao/minh-chung-ui-tom-tat-markdown-va-tien-do-ai/check-processing.mjs</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic"># 4. Build</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token builtin class-name">cd</span><span class="token plain"> frontend/digital-library </span><span class="token operator" style="color:#393A34">&amp;&amp;</span><span class="token plain"> </span><span class="token function" style="color:#d73a49">npm</span><span class="token plain"> run build</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic"># 5. Smoke API trên DB local đã migrate (foundation @ 5433)</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token assign-left variable" style="color:#36acaa">PYTHONPATH</span><span class="token operator" style="color:#393A34">=</span><span class="token plain">backend backend/.venv/bin/uvicorn app.main:app </span><span class="token parameter variable" style="color:#36acaa">--port</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">8000</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic"># GET /documents/?page=1, /documents/2/index-status, /shares/received?limit=5 → 200</span><br></div></code></pre></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="102-kịch-bản-kiểm-tra-bằng-mắt-khi-có-trình-duyệt">10.2 Kịch bản kiểm tra bằng mắt (khi có trình duyệt)<a href="#102-kịch-bản-kiểm-tra-bằng-mắt-khi-có-trình-duyệt" class="hash-link" aria-label="Đường dẫn trực tiếp đến 10.2 Kịch bản kiểm tra bằng mắt (khi có trình duyệt)" title="Đường dẫn trực tiếp đến 10.2 Kịch bản kiểm tra bằng mắt (khi có trình duyệt)" translate="no">​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Trạng thái</th><th>Cách tạo</th><th>Kỳ vọng trên card</th><th>Kỳ vọng trên detail</th></tr></thead><tbody><tr><td>queued</td><td>Upload mới, worker chưa nhận</td><td>&quot;Đang chờ xử lý&quot;, thanh mảnh</td><td>Bước 1 chưa tick</td></tr><tr><td>collecting</td><td>Tài liệu nhiều trang đang đọc</td><td>&quot;Đang đọc nội dung tài liệu&quot;, thanh indeterminate</td><td>Bước 1 đang quay</td></tr><tr><td>embedding</td><td>Đang tạo vector</td><td>&quot;Đang tạo nguồn tìm kiếm · 2/4 đoạn&quot; + % thật</td><td>Bước 2 đang quay, &quot;2/4 đoạn đã có vector&quot;</td></tr><tr><td>waiting</td><td>Hết quota nội bộ</td><td>&quot;Đang chờ lượt xử lý · thử lại sau 58 giây&quot;</td><td>Đếm ngược giảm đều, không nhảy theo đồng hồ máy</td></tr><tr><td>failed</td><td>Tệp hỏng</td><td>&quot;Không thể xử lý&quot; + nút &quot;Thử lại&quot;</td><td>Nút thử lại bấm được, có <code>aria-live</code></td></tr><tr><td>ready</td><td>Xong</td><td>&quot;Sẵn sàng tìm kiếm và hỏi đáp&quot;</td><td>Cả 3 bước tick</td></tr><tr><td>heartbeat cũ</td><td>Dừng worker giữa chừng</td><td>&quot;Kết nối gián đoạn · n/m đoạn&quot; màu cảnh báo</td><td>Có câu &quot;chưa kết luận là lỗi&quot;</td></tr></tbody></table>
+<p>Kiểm tra thêm: chuyển sang tab khác → Network <strong>không</strong> phát sinh request; quay lại tab → request tiếp tục.</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="11-tệp-bằng-chứng">11. Tệp bằng chứng<a href="#11-tệp-bằng-chứng" class="hash-link" aria-label="Đường dẫn trực tiếp đến 11. Tệp bằng chứng" title="Đường dẫn trực tiếp đến 11. Tệp bằng chứng" translate="no">​</a></h2>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">docs/99-luu-tru/bao-cao/minh-chung-ui-tom-tat-markdown-va-tien-do-ai/</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">├── api-index-status-running.json     # processing: running/embedding, 4 total/2 stored, heartbeat_stale true</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">├── api-index-status-waiting.json     # processing: waiting/local_quota + retry_at, không lộ secret</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">├── api-summary-markdown.json         # markdown nhóm theo heading + text legacy (payload trước khi siết fallback)</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">├── api-fixed-smoke.txt               # 3 endpoint 200 sau migrate DB local; list/shares có processing</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">├── backend-pytest-summary.txt        # 2 failed (seed) / 251 passed / 13 skipped; focused 20 passed</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">├── frontend-build.txt                # ✓ built in 833ms</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">├── frontend-logic-check.txt          # 28 passed, 0 failed</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">└── check-processing.mjs              # script chạy lại được cho phần logic</span><br></div></code></pre></div></div></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_WFHX"><a href="https://github.com/Nguyen06-CSE/Foundation-Project/tree/main/docs/../docs/99-luu-tru/bao-cao/bao-cao-ui-tom-tat-markdown-va-tien-do-ai.md" target="_blank" rel="noopener noreferrer" class="theme-edit-this-page"><svg fill="currentColor" height="20" width="20" viewBox="0 0 40 40" class="iconEdit_Z9Sw" aria-hidden="true"><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"></path></g></svg>Sửa trang này</a></div><div class="col lastUpdated_JAkA"><span class="theme-last-updated">Cập nhật lần cuối<!-- --> vào <b><time datetime="2026-12-13T09:32:18.000Z" itemprop="dateModified">13 thg 12, 2026</time></b> bởi <b>Nguyen06-CSE</b></span></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Trang tài liệu"></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#1-yêu-cầu-và-nguyên-nhân-gốc" class="table-of-contents__link toc-highlight">1. Yêu cầu và nguyên nhân gốc</a><ul><li><a href="#11-yêu-cầu" class="table-of-contents__link toc-highlight">1.1 Yêu cầu</a></li><li><a href="#12-nguyên-nhân-gốc-đã-xác-nhận-trên-checkout" class="table-of-contents__link toc-highlight">1.2 Nguyên nhân gốc (đã xác nhận trên checkout)</a></li></ul></li><li><a href="#2-cách-làm-và-mức-tái-sử-dụng" class="table-of-contents__link toc-highlight">2. Cách làm và mức tái sử dụng</a><ul><li><a href="#21-nguyên-tắc-đã-theo" class="table-of-contents__link toc-highlight">2.1 Nguyên tắc đã theo</a></li><li><a href="#22-tái-sử-dụng" class="table-of-contents__link toc-highlight">2.2 Tái sử dụng</a></li><li><a href="#23-ponytail-và-graphify" class="table-of-contents__link toc-highlight">2.3 ponytail và graphify</a></li></ul></li><li><a href="#3-contract-trước--sau-và-migration" class="table-of-contents__link toc-highlight">3. Contract trước / sau và migration</a><ul><li><a href="#31-get-documentsidindex-status" class="table-of-contents__link toc-highlight">3.1 <code>GET /documents/{id}/index-status</code></a></li><li><a href="#32-danh-sách-tài-liệu" class="table-of-contents__link toc-highlight">3.2 Danh sách tài liệu</a></li><li><a href="#33-get-documentsidsummary" class="table-of-contents__link toc-highlight">3.3 <code>GET /documents/{id}/summary</code></a></li><li><a href="#34-post-documentsidindex-retry" class="table-of-contents__link toc-highlight">3.4 <code>POST /documents/{id}/index-retry</code></a></li><li><a href="#35-migration" class="table-of-contents__link toc-highlight">3.5 Migration</a></li><li><a href="#36-tương-thích" class="table-of-contents__link toc-highlight">3.6 Tương thích</a></li></ul></li><li><a href="#4-bảng-file--sửathêm--mục-đích--số-dòng-thêm--số-dòng-xóa" class="table-of-contents__link toc-highlight">4. Bảng file | sửa/thêm | mục đích | số dòng thêm | số dòng xóa</a><ul><li><a href="#41-backend" class="table-of-contents__link toc-highlight">4.1 Backend</a></li><li><a href="#42-test-backend" class="table-of-contents__link toc-highlight">4.2 Test backend</a></li><li><a href="#43-frontend" class="table-of-contents__link toc-highlight">4.3 Frontend</a></li><li><a href="#44-tổng" class="table-of-contents__link toc-highlight">4.4 Tổng</a></li></ul></li><li><a href="#5-test-lệnh-môi-trường-kết-quả" class="table-of-contents__link toc-highlight">5. Test: lệnh, môi trường, kết quả</a><ul><li><a href="#51-môi-trường" class="table-of-contents__link toc-highlight">5.1 Môi trường</a></li><li><a href="#52-lệnh-và-kết-quả" class="table-of-contents__link toc-highlight">5.2 Lệnh và kết quả</a></li><li><a href="#53-hai-test-fail--không-do-thay-đổi-này" class="table-of-contents__link toc-highlight">5.3 Hai test fail — không do thay đổi này</a></li><li><a href="#54-test-mới-của-task" class="table-of-contents__link toc-highlight">5.4 Test mới của task</a></li><li><a href="#55-frontend" class="table-of-contents__link toc-highlight">5.5 Frontend</a></li><li><a href="#56-kiểm-chứng-logic-frontend-không-cần-trình-duyệt" class="table-of-contents__link toc-highlight">5.6 Kiểm chứng logic frontend không cần trình duyệt</a></li><li><a href="#57-smoke-api-trên-db-local-đã-migrate" class="table-of-contents__link toc-highlight">5.7 Smoke API trên DB local đã migrate</a></li></ul></li><li><a href="#6-ma-trận-yêu-cầu--bằng-chứng" class="table-of-contents__link toc-highlight">6. Ma trận yêu cầu → bằng chứng</a></li><li><a href="#7-tự-đánh-giá-có-đo-lường" class="table-of-contents__link toc-highlight">7. Tự đánh giá có đo lường</a></li><li><a href="#8-rủi-ro-còn-lại" class="table-of-contents__link toc-highlight">8. Rủi ro còn lại</a></li><li><a href="#9-điểm-chưa-hoàn-tất-báo-cáo-trung-thực" class="table-of-contents__link toc-highlight">9. Điểm chưa hoàn tất (báo cáo trung thực)</a></li><li><a href="#10-hướng-dẫn-kiểm-chứng-lại" class="table-of-contents__link toc-highlight">10. Hướng dẫn kiểm chứng lại</a><ul><li><a href="#101-dựng-lại-môi-trường" class="table-of-contents__link toc-highlight">10.1 Dựng lại môi trường</a></li><li><a href="#102-kịch-bản-kiểm-tra-bằng-mắt-khi-có-trình-duyệt" class="table-of-contents__link toc-highlight">10.2 Kịch bản kiểm tra bằng mắt (khi có trình duyệt)</a></li></ul></li><li><a href="#11-tệp-bằng-chứng" class="table-of-contents__link toc-highlight">11. Tệp bằng chứng</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Tài Liệu Kỹ Thuật</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/">Cổng Thông Tin (Hub)</a></li><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/tong-quan">Tổng Quan Dự Án</a></li><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/huong-dan-local">Hướng Dẫn Localhost</a></li><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/kien-truc">Kiến Trúc Hệ Thống</a></li><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/co-so-du-lieu">Cơ Sở Dữ Liệu</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Chất Lượng &amp; Nghiệp Vụ</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/tinh-nang">Đặc Tả 7 Tính Năng</a></li><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/api">Hệ Thống REST API</a></li><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/kiem-thu-va-han-che">Kiểm Thử &amp; Đảm Bảo QA</a></li><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/requirements">Đặc Tả Yêu Cầu</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Dự Án &amp; Lưu Trữ</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://github.com/Nguyen06-CSE/Foundation-Project" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub Repository<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/templates/ADR_TEMPLATE">Quy Chuẩn &amp; Biểu Mẫu</a></li><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/luu-tru/deployment-cu">Khu Lưu Trữ Lịch Sử</a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Foundation Project Team. Built with Docusaurus.</div></div></div></footer></div>
+</body>
+</html>
