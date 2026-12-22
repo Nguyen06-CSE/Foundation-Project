@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="vi" dir="ltr" class="docs-wrapper plugin-docs plugin-id-default docs-version-current docs-doc-page docs-doc-id-co-so-du-lieu/xoa-va-giai-tan" data-has-hydrated="false">
+<head>
+<meta charset="UTF-8">
+<meta name="generator" content="Docusaurus v3.10.2">
+<title data-rh="true">Cải tiến chức năng xóa vĩnh viễn tài liệu và giải tán nhóm | Thư Viện Số - Foundation Project</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://Nguyen06-CSE.github.io/Foundation-Project/co-so-du-lieu/xoa-va-giai-tan"><meta data-rh="true" property="og:locale" content="vi"><meta data-rh="true" name="docusaurus_locale" content="vi"><meta data-rh="true" name="docsearch:language" content="vi"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Cải tiến chức năng xóa vĩnh viễn tài liệu và giải tán nhóm | Thư Viện Số - Foundation Project"><meta data-rh="true" name="description" content="Tóm tắt. Trong phiên bản cũ, khi một thành viên lưu tài liệu nhóm về kho cá nhân để sử dụng sau này, tác vụ giải tán lại có thể đưa chính bản đã lưu vào thùng rác. Một rủi ro khác xuất hiện trong quá trình xóa vĩnh viễn. Backend có thể gỡ tệp trước khi PostgreSQL xác nhận xóa bản ghi. Nếu giao dịch thất bại, người dùng vẫn nhìn thấy tài liệu nhưng có thể không mở được nội dung."><meta data-rh="true" property="og:description" content="Tóm tắt. Trong phiên bản cũ, khi một thành viên lưu tài liệu nhóm về kho cá nhân để sử dụng sau này, tác vụ giải tán lại có thể đưa chính bản đã lưu vào thùng rác. Một rủi ro khác xuất hiện trong quá trình xóa vĩnh viễn. Backend có thể gỡ tệp trước khi PostgreSQL xác nhận xóa bản ghi. Nếu giao dịch thất bại, người dùng vẫn nhìn thấy tài liệu nhưng có thể không mở được nội dung."><link data-rh="true" rel="icon" href="/Foundation-Project/img/favicon.ico"><link data-rh="true" rel="canonical" href="https://Nguyen06-CSE.github.io/Foundation-Project/co-so-du-lieu/xoa-va-giai-tan"><link data-rh="true" rel="alternate" href="https://Nguyen06-CSE.github.io/Foundation-Project/co-so-du-lieu/xoa-va-giai-tan" hreflang="vi"><link data-rh="true" rel="alternate" href="https://Nguyen06-CSE.github.io/Foundation-Project/co-so-du-lieu/xoa-va-giai-tan" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xóa vĩnh viễn và giải tán nhóm","item":"https://Nguyen06-CSE.github.io/Foundation-Project/co-so-du-lieu/xoa-va-giai-tan"}]}</script><link rel="stylesheet" href="/Foundation-Project/assets/css/styles.77f434b5.css">
+<script src="/Foundation-Project/assets/js/runtime~main.083f5a54.js" defer="defer"></script>
+<script src="/Foundation-Project/assets/js/main.ada8f8bc.js" defer="defer"></script>
+</head>
+<body>
+<svg style="display: none;"><defs>
+<symbol id="theme-svg-external-link" viewBox="0 0 24 24"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>!function(){var t=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme")}catch(t){}}();document.documentElement.setAttribute("data-theme",t||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")),document.documentElement.setAttribute("data-theme-choice",t||"system")}(),function(){try{const c=new URLSearchParams(window.location.search).entries();for(var[t,e]of c)if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id="__docusaurus"><link rel="preload" as="image" href="/Foundation-Project/img/logo.svg"><div role="region" aria-label="Chuyển tới nội dung chính"><a class="skipToContent_fXgn" href="#__docusaurus_skipToContent_fallback">Chuyển tới nội dung chính</a></div><nav aria-label="Thanh điều hướng" class="theme-layout-navbar navbar navbar--fixed-top"><div class="navbar__inner"><div class="theme-layout-navbar-left navbar__items"><button aria-label="Đóng - mở thanh điều hướng" aria-expanded="false" class="navbar__toggle clean-btn" type="button"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"></path></svg></button><a class="navbar__brand" href="/Foundation-Project/"><div class="navbar__logo"><img src="/Foundation-Project/img/logo.svg" alt="Foundation Project Logo" class="themedComponent_mlkZ themedComponent--light_NVdE"><img src="/Foundation-Project/img/logo.svg" alt="Foundation Project Logo" class="themedComponent_mlkZ themedComponent--dark_xIcU"></div><b class="navbar__title text--truncate">Digital Library Docs</b></a><a class="navbar__item navbar__link" href="/Foundation-Project/">Tổng Quan &amp; Kiến Trúc</a><a class="navbar__item navbar__link" href="/Foundation-Project/tinh-nang">Đặc Tả Tính Năng</a><a aria-current="page" class="navbar__item navbar__link navbar__link--active" href="/Foundation-Project/kien-truc">API &amp; CSDL</a><a class="navbar__item navbar__link" href="/Foundation-Project/kiem-thu-va-han-che">Vận Hành &amp; Kiểm Thử</a><a class="navbar__item navbar__link" href="/Foundation-Project/tinh-nang/template-tai-lieu-tinh-nang">Quản Trị &amp; Quy Chuẩn</a></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><a href="https://github.com/Nguyen06-CSE/Foundation-Project" target="_blank" rel="noopener noreferrer" class="navbar__item navbar__link header-github-link">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a><div class="toggle_vylO colorModeToggle_DEke"><button class="clean-btn toggleButton_gllP toggleButtonDisabled_aARS" type="button" disabled="" title="system mode" aria-label="Chuyển đổi chế độ sáng và tối (hiện tại là system mode)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP lightToggleIcon_pyhR"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP darkToggleIcon_wfgR"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP systemToggleIcon_QzmC"><path fill="currentColor" d="m12 21c4.971 0 9-4.029 9-9s-4.029-9-9-9-9 4.029-9 9 4.029 9 9 9zm4.95-13.95c1.313 1.313 2.05 3.093 2.05 4.95s-0.738 3.637-2.05 4.95c-1.313 1.313-3.093 2.05-4.95 2.05v-14c1.857 0 3.637 0.737 4.95 2.05z"></path></svg></button></div><div class="navbarSearchContainer_Bca1"><div class="navbar__search searchBarContainer_NW3z" dir="ltr"><svg aria-hidden="true" class="searchIcon_T3tP" focusable="false" viewBox="0 0 16 16"><path fill="currentColor" d="M6.02945 10.20327a4.17382 4.17382 0 1 1 4.17382-4.17382 4.15609 4.15609 0 0 1-4.17382 4.17382Zm9.69195 4.2199-4.8225-4.82338A5.88021 5.88021 0 0 0 12.058 6.02856 6.00467 6.00467 0 1 0 9.59979 10.8989l4.82338 4.82338a.89729.89729 0 0 0 1.29912 0 .89749.89749 0 0 0-.00087-1.29909Z"></path></svg><input placeholder="Tìm kiếm..." aria-label="Search" class="navbar__search-input searchInput_YFbd" value=""><div class="loadingRing_RJI3 searchBarLoadingRing_YnHq"><div></div><div></div><div></div><div></div></div></div></div></div></div><div role="presentation" class="navbar-sidebar__backdrop"></div></nav><div id="__docusaurus_skipToContent_fallback" class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class="docsWrapper_hBAB"><button aria-label="Trở lại đầu trang" class="clean-btn theme-back-to-top-button backToTopButton_sjWU" type="button"></button><div class="docRoot_UBD9"><aside class="theme-doc-sidebar-container docSidebarContainer_YfHR"><div class="sidebarViewport_aRkj"><div class="sidebar_njMd"><nav aria-label="Thanh điều hướng tài liệu" class="menu thin-scrollbar menu_SIkG"><ul class="theme-doc-sidebar-menu menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="true" href="/Foundation-Project/kien-truc"><span class="categoryLinkLabel_W154">Thiết kế hệ thống</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/kien-truc"><span class="linkLabel_WmDU">🏛️ Tổng quan kiến trúc</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/kien-truc/tong-quan-kien-truc"><span class="linkLabel_WmDU">📐 Kiến trúc tổng thể &amp; C4</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/kien-truc/quy-trinh-hoat-dong-he-thong"><span class="linkLabel_WmDU">🔄 Quy trình hoạt động hệ thống</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/kien-truc/backend-fastapi"><span class="linkLabel_WmDU">⚡ Backend FastAPI</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/kien-truc/frontend-react"><span class="linkLabel_WmDU">🖥️ Frontend React</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/kien-truc/he-thong-luu-tru-tap-tin"><span class="linkLabel_WmDU">📦 Lưu trữ tập tin cục bộ</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/kien-truc/bao-mat-va-phan-quyen"><span class="linkLabel_WmDU">🛡️ Bảo mật &amp; Phân quyền</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/kien-truc/ai-vector-va-rag-co-ban"><span class="linkLabel_WmDU">Kiến trúc AI/vector và RAG căn bản</span></a></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="false" tabindex="0" href="/Foundation-Project/kien-truc/quyet-dinh-kien-truc/ADR-001-LOCAL-STORAGE-ARCHITECTURE"><span class="categoryLinkLabel_W154">Architecture Decision Records</span></a></div></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret menu__link--active" role="button" aria-expanded="true" href="/Foundation-Project/co-so-du-lieu"><span class="categoryLinkLabel_W154">Dữ liệu và PostgreSQL</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/co-so-du-lieu"><span class="linkLabel_WmDU">🗄️ Tổng quan CSDL</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/co-so-du-lieu/mo-hinh-thuc-the-erd"><span class="linkLabel_WmDU">📊 Sơ đồ ERD</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/co-so-du-lieu/tu-dien-du-lieu"><span class="linkLabel_WmDU">📖 Từ điển Dữ liệu</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/co-so-du-lieu/db-schema-map"><span class="linkLabel_WmDU">🗺️ Lược đồ chi tiết (Schema Map)</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/co-so-du-lieu/alembic-va-tien-hoa-schema"><span class="linkLabel_WmDU">🔄 Lịch sử Migrations</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/co-so-du-lieu/postgresql-chuyen-sau"><span class="linkLabel_WmDU">🔬 PostgreSQL Chuyên Sâu</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/co-so-du-lieu/phan-chia-backend-postgresql"><span class="linkLabel_WmDU">Backend và PostgreSQL</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/co-so-du-lieu/phien-ban-tai-lieu"><span class="linkLabel_WmDU">Phiên bản tệp cá nhân</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link menu__link--active" aria-current="page" tabindex="0" href="/Foundation-Project/co-so-du-lieu/xoa-va-giai-tan"><span class="linkLabel_WmDU">Xóa vĩnh viễn và giải tán nhóm</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/co-so-du-lieu/ban-giao-noi-dung-xoa-va-giai-tan"><span class="linkLabel_WmDU">Bàn giao nội dung vòng đời tài liệu</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/co-so-du-lieu/ban-giao-phien-ban-va-pa3"><span class="linkLabel_WmDU">Bàn giao cho AI làm thuyết trình PostgreSQL</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/co-so-du-lieu/kiem-thu-pa3-xoa-tai-lieu"><span class="linkLabel_WmDU">Kiểm thử xóa tài liệu</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/co-so-du-lieu/thong-ke-va-tuong-tac"><span class="linkLabel_WmDU">Hàm, trigger và thống kê</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/co-so-du-lieu/thu-nghiem-thong-ke"><span class="linkLabel_WmDU">Kiểm thử và số liệu gốc</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/co-so-du-lieu/de-cuong-slide-xoa-va-giai-tan"><span class="linkLabel_WmDU">Đề cương slide và demo</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/co-so-du-lieu/BAO_CAO_KET_QUA_THUC_THI_MUC_4"><span class="linkLabel_WmDU">Báo cáo kết quả thực thi mục 4 — rà soát và tối ưu CSDL</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/co-so-du-lieu/BAO_CAO_RA_SOAT_VA_TOI_UU_CSDL"><span class="linkLabel_WmDU">BÁO CÁO TOÀN DIỆN RÀ SOÁT, TỐI ƯU VÀ THỰC THI CƠ SỞ DỮ LIỆU</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="true" href="/Foundation-Project/api"><span class="categoryLinkLabel_W154">REST API</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/api"><span class="linkLabel_WmDU">📖 Tổng quan API</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/api/API_CONVENTIONS"><span class="linkLabel_WmDU">📐 Quy ước API</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/api/AUTHENTICATION"><span class="linkLabel_WmDU">🔐 Xác thực &amp; Phân quyền</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/api/ERROR_HANDLING"><span class="linkLabel_WmDU">⚠️ Xử lý lỗi</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/Foundation-Project/api/API_CATALOG"><span class="linkLabel_WmDU">📋 Danh mục Endpoint</span></a></li></ul></li></ul></nav></div></div></aside><main class="docMainContainer_TBSr"><div class="container padding-top--md padding-bottom--lg"><div class="row"><div class="col docItemCol_VOVn"><div class="docItemContainer_Djhp"><article><nav class="theme-doc-breadcrumbs breadcrumbsContainer_Z_bl" aria-label="Liên kết điều hướng"><ul class="breadcrumbs"><li class="breadcrumbs__item"><a aria-label="Trang chủ" class="breadcrumbs__link" href="/Foundation-Project/"><svg viewBox="0 0 24 24" class="breadcrumbHomeIcon_YNFT"><path d="M10 19v-5h4v5c0 .55.45 1 1 1h3c.55 0 1-.45 1-1v-7h1.7c.46 0 .68-.57.33-.87L12.67 3.6c-.38-.34-.96-.34-1.34 0l-8.36 7.53c-.34.3-.13.87.33.87H5v7c0 .55.45 1 1 1h3c.55 0 1-.45 1-1z" fill="currentColor"></path></svg></a></li><li class="breadcrumbs__item"><span class="breadcrumbs__link">Dữ liệu và PostgreSQL</span></li><li class="breadcrumbs__item breadcrumbs__item--active"><span class="breadcrumbs__link">Xóa vĩnh viễn và giải tán nhóm</span></li></ul></nav><div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button type="button" class="clean-btn tocCollapsibleButton_TO0P">Trên trang này</button></div><div class="theme-doc-markdown markdown"><header><h1>Cải tiến chức năng xóa vĩnh viễn tài liệu và giải tán nhóm</h1></header>
+<p><strong>Tóm tắt.</strong> Trong phiên bản cũ, khi một thành viên lưu tài liệu nhóm về kho cá nhân để sử dụng sau này, tác vụ giải tán lại có thể đưa chính bản đã lưu vào thùng rác. Một rủi ro khác xuất hiện trong quá trình xóa vĩnh viễn. Backend có thể gỡ tệp trước khi PostgreSQL xác nhận xóa bản ghi. Nếu giao dịch thất bại, người dùng vẫn nhìn thấy tài liệu nhưng có thể không mở được nội dung.</p>
+<p>Giải pháp tách ba quyết định. <strong>Bản nào được giữ? Ai còn quyền mở bản đó? Khi nào có thể gỡ tệp dùng chung?</strong> PostgreSQL xử lý trạng thái, thời hạn, quan hệ phụ thuộc và phân loại tài liệu trong giao dịch. FastAPI xác thực người dùng, cấp nội dung theo quyền và điều phối việc dọn tệp sau khi giao dịch thành công. Thiết kế dùng lại các bảng và quan hệ hiện có.</p>
+<p>Báo cáo đối chiếu mã cũ tại Git <code>cd084d76</code> với mã trong workspace có migration <code>e5f6a7b8c9d0</code>. Các tình huống minh họa dùng tên và dữ liệu giả định. Phần kiểm thử ghi riêng kết quả đã quan sát trong môi trường thử nghiệm. Chưa có bằng chứng để kết luận từng xảy ra mất tệp trên môi trường thật.</p>
+<ul>
+<li class=""><a class="" href="/Foundation-Project/tinh-nang/thung-rac-va-giai-tan-nhom">Đặc tả nghiệp vụ, phân quyền và các ví dụ có mốc giờ</a></li>
+<li class=""><a class="" href="/Foundation-Project/co-so-du-lieu/de-cuong-slide-xoa-va-giai-tan">Đề cương slide, lời trình bày, kịch bản demo và câu hỏi phản biện</a></li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="1-bối-cảnh-và-bài-toán">1. Bối cảnh và bài toán<a href="#1-bối-cảnh-và-bài-toán" class="hash-link" aria-label="Đường dẫn trực tiếp đến 1. Bối cảnh và bài toán" title="Đường dẫn trực tiếp đến 1. Bối cảnh và bài toán" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="11-một-tệp-có-thể-có-nhiều-bản-tài-liệu">1.1. Một tệp có thể có nhiều bản tài liệu<a href="#11-một-tệp-có-thể-có-nhiều-bản-tài-liệu" class="hash-link" aria-label="Đường dẫn trực tiếp đến 1.1. Một tệp có thể có nhiều bản tài liệu" title="Đường dẫn trực tiếp đến 1.1. Một tệp có thể có nhiều bản tài liệu" translate="no">​</a></h3>
+<p>An tải <code>CSDL.pdf</code> vào nhóm Ôn thi. Bình lưu tài liệu về kho cá nhân. Sau đó, một bản được duyệt để công bố trên thư viện cộng đồng. Để minh họa, giả sử hệ thống dùng chung tệp vật lý cho cả ba bản.</p>
+<!-- -->
+<p>Mũi tên liền mô tả nguồn gốc nghiệp vụ. Mũi tên đứt mô tả nơi lưu nội dung. Các ký hiệu G, P, C và V chỉ dùng để dễ đọc. Khóa chính trong hệ thống là số nguyên. Việc một phiên bản khác cũng trỏ tới K là tình huống dùng để kiểm tra an toàn khi dọn tệp.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Đối tượng</th><th>Dữ liệu quyết định</th><th>Câu hỏi cần trả lời khi xóa G101</th></tr></thead><tbody><tr><td>Bản tài liệu</td><td><code>documents.id</code>, <code>workspace_id</code>, <code>owner_id</code>, <code>is_public</code></td><td>Xóa ID nào, giữ bản của ai?</td></tr><tr><td>Nguồn gốc</td><td><code>source_document_id</code>, hồ sơ <code>community_submissions</code></td><td>Khi mất nguồn, bản đã lưu và bản được duyệt có tiếp tục tồn tại?</td></tr><tr><td>Quyền truy cập</td><td>Trạng thái xóa, phạm vi URL, thành viên và quyền hiện tại</td><td>Liên kết cũ của nhóm có còn trả nội dung?</td></tr><tr><td>Dữ liệu lưu trữ</td><td><code>file_path</code>, <code>thumbnail_path</code>, <code>markdown_path</code>, <code>document_versions.file_path</code></td><td>Có bản hay phiên bản nào còn sử dụng từng tệp?</td></tr></tbody></table>
+<p>Sau khi giải tán, Bình phải tiếp tục mở được P202, độc giả vẫn xem được C303, còn đường dẫn của G101 phải ngừng phục vụ. Nếu xóa tệp K ngay khi xóa G101, cả ba yêu cầu không thể đồng thời được đáp ứng. Nếu chỉ ẩn G101 trên giao diện nhưng vẫn phục vụ K qua URL công khai, người giữ đường dẫn cũ vẫn có thể lấy nội dung.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="12-phạm-vi-khảo-sát">1.2. Phạm vi khảo sát<a href="#12-phạm-vi-khảo-sát" class="hash-link" aria-label="Đường dẫn trực tiếp đến 1.2. Phạm vi khảo sát" title="Đường dẫn trực tiếp đến 1.2. Phạm vi khảo sát" translate="no">​</a></h3>
+<p>Luồng được lần theo từ thao tác trên giao diện, router FastAPI, service, tác vụ APScheduler, mô hình SQLAlchemy đến khóa ngoại và tệp trên máy chủ cục bộ (hoặc kho lưu trữ backup/R2 trong phương án minh hoạ triển khai thực tế sau này). Đồ thị Graphify giúp xác định các điểm gọi chung giữa xóa thủ công và xóa theo lịch. Điều kiện lọc, thứ tự <code>commit</code> và hành vi khi lỗi được đối chiếu lại từ mã nguồn, migration và kiểm thử.</p>
+<p>Báo cáo tập trung vào thùng rác cá nhân, thùng rác nhóm, giải tán nhóm, các bản liên quan và thu hồi đường dẫn. Việc xóa tài khoản, chính sách lưu bản sao lưu hạ tầng và xóa tất cả bản sao trên thiết bị người dùng nằm ngoài luồng này.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="2-hệ-thống-cũ-hoạt-động-ra-sao-và-gặp-vấn-đề-gì">2. Hệ thống cũ hoạt động ra sao và gặp vấn đề gì?<a href="#2-hệ-thống-cũ-hoạt-động-ra-sao-và-gặp-vấn-đề-gì" class="hash-link" aria-label="Đường dẫn trực tiếp đến 2. Hệ thống cũ hoạt động ra sao và gặp vấn đề gì?" title="Đường dẫn trực tiếp đến 2. Hệ thống cũ hoạt động ra sao và gặp vấn đề gì?" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="21-xóa-tệp-trước-khi-biết-kết-quả-giao-dịch">2.1. Xóa tệp trước khi biết kết quả giao dịch<a href="#21-xóa-tệp-trước-khi-biết-kết-quả-giao-dịch" class="hash-link" aria-label="Đường dẫn trực tiếp đến 2.1. Xóa tệp trước khi biết kết quả giao dịch" title="Đường dẫn trực tiếp đến 2.1. Xóa tệp trước khi biết kết quả giao dịch" translate="no">​</a></h3>
+<p>Trong <code>backend/app/services/document_service.py</code>, hàm cũ <code>permanently_delete_document</code> tập hợp tài liệu và tệp con, rồi gọi <code>remove_file_if_unreferenced</code> cho các đường dẫn. Router gọi <code>db.commit()</code> sau khi hàm hoàn tất. Tác vụ <code>cleanup_deleted_documents</code> trong <code>backend/app/jobs/scheduler.py</code> cũng thực hiện thao tác với tệp trước khi xác nhận giao dịch.</p>
+<!-- -->
+<p>Đây là <strong>kịch bản lỗi có thể xảy ra</strong>. PostgreSQL có thể hoàn tác lệnh xóa các dòng trong cùng giao dịch. Lệnh gỡ tệp trên ổ đĩa hoặc qua API kho đối tượng thuộc một hệ thống khác. Hai chiều sai lệch đều gây hậu quả.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Tình huống</th><th>Kết quả có thể thấy</th><th>Hậu quả</th></tr></thead><tbody><tr><td>Gỡ tệp thành công, xóa dữ liệu thất bại</td><td>Bản ghi còn, tệp đã mất</td><td>Khôi phục tài liệu từ thùng rác cũng không lấy lại được nội dung</td></tr><tr><td>Gỡ tệp thất bại, lỗi bị bỏ qua, DB xóa thành công</td><td>Mất bản ghi dùng để tìm đường dẫn cần dọn</td><td>Tệp chiếm dung lượng, việc thử lại thiếu đầu mối</td></tr><tr><td>Truy vấn không xét đường dẫn của phiên bản</td><td>Tệp hiện tại ít được tham chiếu nhưng lịch sử còn dùng</td><td>Có thể gỡ nhầm nội dung lịch sử, hoặc bỏ sót tệp chỉ xuất hiện trong lịch sử</td></tr><tr><td>Đường dẫn vẫn được phục vụ công khai</td><td>ID đã mất nhưng URL trực tiếp còn dùng được</td><td>Quyền truy cập có thể kéo dài ngoài thời hạn mong muốn</td></tr></tbody></table>
+<p><strong>Bằng chứng về giới hạn của rollback.</strong> <a class="" href="/Foundation-Project/co-so-du-lieu/kiem-thu-pa3-xoa-tai-lieu">Thử nghiệm PA3</a> trên schema cũ dựng một tài liệu có năm phiên bản và một lượt yêu thích. Hàm thử xóa năm phiên bản, sau đó khóa ngoại của lượt yêu thích chặn lệnh xóa tài liệu. Sau rollback, số hàng phiên bản trở về năm. Thử nghiệm chỉ quan sát PostgreSQL, sử dụng dữ liệu mẫu và hàm thử riêng. Nó chứng minh khả năng hoàn tác các hàng trong DB, chưa kiểm chứng việc phục hồi tệp thật.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="22-hạn-khôi-phục-phụ-thuộc-vào-lần-chạy-tác-vụ">2.2. Hạn khôi phục phụ thuộc vào lần chạy tác vụ<a href="#22-hạn-khôi-phục-phụ-thuộc-vào-lần-chạy-tác-vụ" class="hash-link" aria-label="Đường dẫn trực tiếp đến 2.2. Hạn khôi phục phụ thuộc vào lần chạy tác vụ" title="Đường dẫn trực tiếp đến 2.2. Hạn khôi phục phụ thuộc vào lần chạy tác vụ" translate="no">​</a></h3>
+<p>Luồng khôi phục cũ kiểm tra tài liệu đang nằm trong thùng rác rồi đặt lại <code>is_deleted</code> và <code>deleted_at</code>. Tác vụ chạy lúc 00:10 mới tìm các dòng có ngày xóa cũ hơn ngưỡng 30 ngày. Hai điểm kiểm tra không cùng trả lời câu hỏi tài liệu có còn được phép khôi phục tại thời điểm yêu cầu hay không.</p>
+<p>Giả sử tài liệu vào thùng rác lúc <strong>10:00 ngày 01/03</strong>, dùng cùng múi giờ UTC trong toàn bộ ví dụ. Hạn 720 giờ rơi vào <strong>10:00 ngày 31/03</strong>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Mốc</th><th>Luồng cũ</th><th>Yêu cầu mới</th></tr></thead><tbody><tr><td>31/03 lúc 00:10</td><td>Tác vụ chưa chọn tài liệu vì chưa đủ 30 ngày</td><td>Vẫn có quyền khôi phục</td></tr><tr><td>31/03 lúc 09:59</td><td>Bản ghi còn trong thùng rác</td><td>Có thể khôi phục</td></tr><tr><td>31/03 lúc 10:00</td><td>Bản ghi còn, thao tác cũ có thể thành công</td><td>Từ chối ngay tại mốc hết hạn</td></tr><tr><td>31/03 lúc 15:00</td><td>Người dùng có thể tận dụng khoảng trễ của tác vụ</td><td>Vẫn từ chối, kể cả khi tác vụ đang dừng</td></tr><tr><td>01/04 lúc 00:10</td><td>Lượt quét kế tiếp mới có thể dọn</td><td>Dọn các dòng đủ điều kiện nếu tác vụ chạy thành công</td></tr></tbody></table>
+<p>Trong ví dụ này khoảng trễ là 14 giờ 10 phút. Đây là phép tính từ lịch giả định, không phải số liệu đo độ trễ của hệ thống.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="23-khi-nhóm-giải-tán-bản-được-lưu-lại-có-thể-bị-xóa-mềm">2.3. Khi nhóm giải tán, bản được lưu lại có thể bị xóa mềm<a href="#23-khi-nhóm-giải-tán-bản-được-lưu-lại-có-thể-bị-xóa-mềm" class="hash-link" aria-label="Đường dẫn trực tiếp đến 2.3. Khi nhóm giải tán, bản được lưu lại có thể bị xóa mềm" title="Đường dẫn trực tiếp đến 2.3. Khi nhóm giải tán, bản được lưu lại có thể bị xóa mềm" translate="no">​</a></h3>
+<p>Hàm cũ <code>dissolve_workspace</code> trong <code>backend/app/jobs/scheduler.py</code> chỉ lấy các tài liệu nhóm có <code>is_deleted = false</code>. Với mỗi tài liệu G, hàm tìm những dòng có <code>workspace_id IS NULL</code> và <code>source_document_id = G.id</code>.</p>
+<ol>
+<li class="">Nếu có kết quả, hàm đặt <code>is_deleted = true</code> và ghi lại ngày xóa trên <strong>các bản tìm được</strong>. Bản cá nhân đã lưu bị chuyển vào thùng rác. Một bản vốn đã ở đó có thể bị tính lại thời hạn. Điều kiện tìm kiếm cũng thiếu bước loại bản công khai.</li>
+<li class="">Nếu không có kết quả, hàm thử tạo bản tại <code>storage/orphaned/{workspace_id}</code> và đánh dấu <code>is_orphaned</code>. Tác vụ riêng xử lý các bản mồ côi sau 10 ngày. Người tải lên chưa có đường dẫn nghiệp vụ rõ ràng để lấy lại bản chưa lưu trong thùng rác cá nhân.</li>
+<li class="">Hàm đánh dấu xóa tài liệu nhóm, dọn thành viên và lời mời, sau đó đánh dấu xóa nhóm. Các tài liệu đã nằm trong thùng rác nhóm bị bỏ qua ngay ở bước chọn ban đầu.</li>
+</ol>
+<p>Ví dụ An chia sẻ tài liệu từ kho cá nhân vào nhóm. Quan hệ lúc này là <code>G.source_document_id = P.id</code>. Truy vấn cũ tìm theo chiều ngược lại nên có thể kết luận chưa có bản cá nhân. So sánh theo tên hoặc mã băm cũng không chứng minh được một tài liệu là bản đã lưu của chính G.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="24-khoảng-chờ-24-giờ-chưa-bảo-vệ-đủ-dữ-liệu">2.4. Khoảng chờ 24 giờ chưa bảo vệ đủ dữ liệu<a href="#24-khoảng-chờ-24-giờ-chưa-bảo-vệ-đủ-dữ-liệu" class="hash-link" aria-label="Đường dẫn trực tiếp đến 2.4. Khoảng chờ 24 giờ chưa bảo vệ đủ dữ liệu" title="Đường dẫn trực tiếp đến 2.4. Khoảng chờ 24 giờ chưa bảo vệ đủ dữ liệu" translate="no">​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Điểm khảo sát ở bản cũ</th><th>Vấn đề</th><th>Tình huống minh họa</th></tr></thead><tbody><tr><td>Router yêu cầu giải tán gán lại thời điểm hiện tại cộng 24 giờ</td><td>Gửi lặp có thể đẩy lùi hạn và gửi lại thông báo</td><td>Mạng chậm, chủ nhóm bấm lần thứ hai</td></tr><tr><td>Chưa có luồng hủy và cơ chế khóa ghi thống nhất</td><td>Thành viên khó dự đoán dữ liệu nào sẽ được bàn giao</td><td>Một người sửa gói trong khi người khác chuẩn bị lưu</td></tr><tr><td>Lưu vào kho cá nhân chỉ yêu cầu là thành viên</td><td>Quyền chỉ xem có thể tạo bản riêng</td><td>Thành viên gọi API trực tiếp dù giao diện có ẩn nút</td></tr><tr><td>Lưu gói chưa sao chép đủ các tệp con</td><td>Có thể tồn tại vỏ gói mà thiếu nội dung</td><td>Tiêu đề xuất hiện trong kho cá nhân nhưng không mở được các tệp</td></tr><tr><td>Kiểm tra người tải lên trước khi xét tư cách thành viên ở đường đọc</td><td>Danh tính người đăng có thể bị hiểu thành quyền truy cập lâu dài</td><td>An đã rời nhóm nhưng tên An vẫn nằm ở <code>owner_id</code></td></tr><tr><td>Phục vụ trực tiếp <code>/storage</code> hoặc đường dẫn đối tượng</td><td>Kiểm tra quyền theo ID có thể bị bỏ qua</td><td>Người dùng lưu URL từ trước khi bị thu hồi quyền</td></tr></tbody></table>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="25-nguyên-nhân-gốc">2.5. Nguyên nhân gốc<a href="#25-nguyên-nhân-gốc" class="hash-link" aria-label="Đường dẫn trực tiếp đến 2.5. Nguyên nhân gốc" title="Đường dẫn trực tiếp đến 2.5. Nguyên nhân gốc" translate="no">​</a></h3>
+<p>Các thao tác cùng làm thay đổi vòng đời tài liệu lại đi qua nhiều đoạn xử lý độc lập. Router khôi phục dựa vào cờ xóa, tác vụ định kỳ dựa vào thời gian, luồng giải tán dựa vào liên kết nguồn một chiều, còn luồng dọn tệp dựa vào một phần các đường dẫn. Từng đoạn có thể cho kết quả hợp lý khi xét riêng. Sai lệch xuất hiện khi một tài liệu đồng thời có bản cá nhân, bản công khai, tệp con, phiên bản cũ và thời hạn khôi phục riêng.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="3-ý-tưởng-cải-tiến-và-lựa-chọn-kiến-trúc">3. Ý tưởng cải tiến và lựa chọn kiến trúc<a href="#3-ý-tưởng-cải-tiến-và-lựa-chọn-kiến-trúc" class="hash-link" aria-label="Đường dẫn trực tiếp đến 3. Ý tưởng cải tiến và lựa chọn kiến trúc" title="Đường dẫn trực tiếp đến 3. Ý tưởng cải tiến và lựa chọn kiến trúc" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="31-mục-tiêu-có-thể-kiểm-chứng">3.1. Mục tiêu có thể kiểm chứng<a href="#31-mục-tiêu-có-thể-kiểm-chứng" class="hash-link" aria-label="Đường dẫn trực tiếp đến 3.1. Mục tiêu có thể kiểm chứng" title="Đường dẫn trực tiếp đến 3.1. Mục tiêu có thể kiểm chứng" translate="no">​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Mã</th><th>Điều kiện phải giữ</th><th>Dấu hiệu kiểm tra</th></tr></thead><tbody><tr><td>M1</td><td>Chỉ xóa đúng bản thuộc phạm vi và trạng thái cho phép</td><td>Một ID sai trong danh sách thao tác thủ công làm cả yêu cầu thất bại</td></tr><tr><td>M2</td><td>Quyền khôi phục kết thúc sau đúng 720 giờ</td><td>API và lệnh cập nhật trực tiếp đều từ chối bản đã hết hạn</td></tr><tr><td>M3</td><td>Yêu cầu giải tán có một hạn 24 giờ cố định, chủ nhóm được hủy trước hạn</td><td>Gửi lặp giữ nguyên hạn, tác vụ cũ không xử lý lịch mới</td></tr><tr><td>M4</td><td>Bảo toàn bản cá nhân, bản công khai và hạn cũ của tệp đã xóa</td><td>So sánh từng ID, người sở hữu, phạm vi và <code>deleted_at</code> trước và sau</td></tr><tr><td>M5</td><td>Không gỡ tệp trước khi giao dịch thành công hoặc trong lúc còn tham chiếu đã biết</td><td>Mô phỏng lỗi commit, đường dẫn dùng chung, phiên bản còn tồn tại và khóa đang bận</td></tr><tr><td>M6</td><td>Lỗi kho tệp không cản trở việc thu hồi bản đã xóa</td><td>URL cũ bị từ chối sau commit, lần đối soát sau nhận diện được tệp còn dư</td></tr><tr><td>M7</td><td>Không tạo bảng hay quan hệ mới</td><td>So sánh bảng, cột, chỉ mục và hai đầu của các khóa ngoại trước và sau migration</td></tr></tbody></table>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="32-các-phương-án-đã-cân-nhắc">3.2. Các phương án đã cân nhắc<a href="#32-các-phương-án-đã-cân-nhắc" class="hash-link" aria-label="Đường dẫn trực tiếp đến 3.2. Các phương án đã cân nhắc" title="Đường dẫn trực tiếp đến 3.2. Các phương án đã cân nhắc" translate="no">​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Phương án</th><th>Lợi ích</th><th>Hạn chế và quyết định</th></tr></thead><tbody><tr><td>Dồn điều kiện vào một service Python</td><td>Dễ áp dụng cho các router hiện có</td><td>Một tác vụ mới hoặc câu lệnh cập nhật trực tiếp có thể bỏ qua điều kiện. Dùng service để điều phối và đưa các ràng buộc dữ liệu quan trọng vào DB</td></tr><tr><td>Gọi kho tệp ngay bên trong giao dịch</td><td>Biết kết quả gỡ tệp trước khi trả lời</td><td>Lỗi mạng giữ giao dịch lâu, rollback SQL vẫn không phục hồi được tệp. Loại phương án này</td></tr><tr><td>Ghi nhiệm vụ dọn tệp vào một bảng hàng đợi cùng giao dịch</td><td>Theo dõi lần thử, lỗi và tuổi từng nhiệm vụ, giảm nhu cầu quét toàn kho</td><td>Cần nơi lưu nhiệm vụ bền vững. Phương án thêm bảng vượt giới hạn đã chốt</td></tr><tr><td>Sau commit, thử dọn theo đường dẫn vừa thu được và định kỳ đối soát kho với DB</td><td>Không thêm bảng, xử lý được cả trường hợp tiến trình dừng sau commit</td><td>Chọn phương án này. Phải trả chi phí liệt kê đối tượng, truy vấn tham chiếu và vận hành tác vụ định kỳ</td></tr></tbody></table>
+<p>Việc đổi thứ tự chấp nhận một sai lệch có thể sửa được. Khi kho tệp lỗi, hệ thống có thể tạm thời giữ dư một tệp mà ứng dụng đã ngừng cấp quyền. Lần quét sau có thể phát hiện lại tệp đó. Ngược lại, nếu tệp cần thiết đã bị gỡ trước rollback, việc tái tạo nội dung có thể phải dựa vào bản sao lưu.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="33-ranh-giới-giữa-quy-tắc-dữ-liệu-và-quy-tắc-ứng-dụng">3.3. Ranh giới giữa quy tắc dữ liệu và quy tắc ứng dụng<a href="#33-ranh-giới-giữa-quy-tắc-dữ-liệu-và-quy-tắc-ứng-dụng" class="hash-link" aria-label="Đường dẫn trực tiếp đến 3.3. Ranh giới giữa quy tắc dữ liệu và quy tắc ứng dụng" title="Đường dẫn trực tiếp đến 3.3. Ranh giới giữa quy tắc dữ liệu và quy tắc ứng dụng" translate="no">​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Thành phần</th><th>Trách nhiệm trong luồng mới</th><th>Lý do</th></tr></thead><tbody><tr><td>PostgreSQL</td><td>Kiểm tra dòng thuộc kho nào, vai trò theo dữ liệu thành viên, trạng thái xóa, hạn, con của gói, nguồn và dữ liệu phụ thuộc. Khóa và cập nhật trong một giao dịch</td><td>Các điều kiện cần được xét trên cùng dữ liệu tại thời điểm thay đổi, dù bên gọi là API hay scheduler</td></tr><tr><td>FastAPI và service</td><td>Xác thực danh tính, lấy ID người dùng từ phiên đăng nhập, kiểm tra truy cập, kiểm tra payload, gọi hàm DB, tạo thông báo, commit, ánh xạ lỗi HTTP</td><td>Đây là hợp đồng với người dùng và các dịch vụ bên ngoài</td></tr><tr><td>APScheduler và dịch vụ lưu trữ</td><td>Chọn thời điểm chạy, chia lô, gọi DB kiểm tra lại, đọc và gỡ tệp, ghi log, quét lại khi cần</td><td>Thao tác mạng và ổ đĩa có thể chậm hoặc thất bại độc lập với SQL</td></tr><tr><td>Giao diện</td><td>Hiển thị hạn từ máy chủ, trạng thái chờ, quyền thao tác và kết quả</td><td>Hỗ trợ người dùng ra quyết định. Yêu cầu cũ hoặc gọi API ngoài giao diện vẫn phải được kiểm tra</td></tr></tbody></table>
+<p>Ví dụ, FastAPI biết người gửi là Bình nhờ xác thực. PostgreSQL kiểm tra Bình còn là thành viên có quyền <code>full</code> trên đúng nhóm tại lúc lưu. Sau đó backend tạo bản cá nhân trong giao dịch đang giữ khóa nhóm. Giao diện nhận kết quả và hiển thị “Đã lưu”.</p>
+<p><strong>Giới hạn bảo vệ.</strong> Backend cung cấp <code>actor</code> sau khi xác thực. Xóa vĩnh viễn cá nhân dùng <code>foundation_purge_api</code> gọi hàm <code>SECURITY DEFINER</code> là <code>personal_apply_trash</code>. Role này chỉ dành cho backend tin cậy. Không thể dựa vào tham số <code>actor</code> để chứng minh danh tính của người có quyền tùy ý chạy SQL. Xem <a class="" href="/Foundation-Project/co-so-du-lieu/kiem-thu-pa3-xoa-tai-lieu">kiểm thử tích hợp PA3</a>.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="4-triển-khai-trong-postgresql">4. Triển khai trong PostgreSQL<a href="#4-triển-khai-trong-postgresql" class="hash-link" aria-label="Đường dẫn trực tiếp đến 4. Triển khai trong PostgreSQL" title="Đường dẫn trực tiếp đến 4. Triển khai trong PostgreSQL" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="41-thay-đổi-nhỏ-về-cấu-trúc-thay-đổi-rõ-về-hành-vi">4.1. Thay đổi nhỏ về cấu trúc, thay đổi rõ về hành vi<a href="#41-thay-đổi-nhỏ-về-cấu-trúc-thay-đổi-rõ-về-hành-vi" class="hash-link" aria-label="Đường dẫn trực tiếp đến 4.1. Thay đổi nhỏ về cấu trúc, thay đổi rõ về hành vi" title="Đường dẫn trực tiếp đến 4.1. Thay đổi nhỏ về cấu trúc, thay đổi rõ về hành vi" translate="no">​</a></h3>
+<p>Migration <code>alembic/versions/e5f6a7b8c9d0_document_lifecycle.py</code> nối sau <code>d4e5f6a7b8c9</code>. Migration sửa hai khóa ngoại hiện hữu, cho phép một cột nguồn nhận <code>NULL</code>, bổ sung 11 hàm và 15 trigger tính theo từng bảng được gắn. Không thêm bảng, cột, chỉ mục hay cặp quan hệ mới.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Cột tham chiếu</th><th>Trước</th><th>Sau</th><th>Kết quả khi xóa nguồn</th></tr></thead><tbody><tr><td><code>documents.source_document_id → documents.id</code></td><td><code>NO ACTION</code></td><td><code>ON DELETE SET NULL</code></td><td>Bản đã lưu được giữ lại và mất liên kết tới ID đã xóa</td></tr><tr><td><code>community_submissions.source_document_id → documents.id</code></td><td><code>NOT NULL</code> và <code>ON DELETE CASCADE</code></td><td>Cho phép <code>NULL</code> và <code>ON DELETE SET NULL</code></td><td>Hồ sơ đóng góp còn tồn tại, vẫn có thể trỏ tới bản đã xuất bản qua <code>published_document_id</code></td></tr></tbody></table>
+<p>Migration tìm ràng buộc hiện tại rồi gỡ và tạo lại ràng buộc trên đúng cặp cột. Việc này thay đổi hành vi khi xóa nguồn. Vì thế, nhận định “không tạo quan hệ mới” vẫn đi cùng yêu cầu phải chạy migration. Các model ORM được cập nhật tương ứng.</p>
+<p>Trong <code>backend/app/routers/library.py</code>, truy vấn hồ sơ cho phép nguồn bị thiếu. Khi cần hiển thị tiêu đề, hệ thống có thể dùng tiêu đề bản đã xuất bản hoặc giá trị thay thế. Hồ sơ chờ duyệt thiếu nguồn không còn là ứng viên duyệt hợp lệ. Vì liên kết cũ có thể trở thành <code>NULL</code>, hệ thống không thể tái dựng đầy đủ lịch sử nguồn chỉ từ hai khóa ngoại này.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="42-các-hàm-và-trigger-phối-hợp-như-thế-nào">4.2. Các hàm và trigger phối hợp như thế nào?<a href="#42-các-hàm-và-trigger-phối-hợp-như-thế-nào" class="hash-link" aria-label="Đường dẫn trực tiếp đến 4.2. Các hàm và trigger phối hợp như thế nào?" title="Đường dẫn trực tiếp đến 4.2. Các hàm và trigger phối hợp như thế nào?" translate="no">​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Hàm PostgreSQL</th><th>Nhiệm vụ</th></tr></thead><tbody><tr><td><code>trash_deadline</code></td><td>Cộng 720 giờ vào thời điểm vào thùng rác, cung cấp cùng một cách tính cho API và lịch dọn</td></tr><tr><td><code>guard_restore</code></td><td>Trigger <code>protect_restore</code> trên <code>documents</code> chặn khôi phục quá hạn, ngăn thay mốc đã có khi bản vẫn nằm trong thùng rác</td></tr><tr><td><code>guard_workspace</code></td><td>Trigger <code>protect_workspace</code> kiểm tra việc đổi trạng thái và thuộc tính của nhóm đang chờ</td></tr><tr><td><code>guard_group_write</code></td><td>Trigger <code>protect_pending_group</code> kiểm tra cả nhóm trước và sau thay đổi, kể cả khi ghi qua bảng phụ thuộc</td></tr><tr><td><code>group_transition</code></td><td>Khóa nhóm, xử lý yêu cầu, hủy và kiểm tra quyền lưu</td></tr><tr><td><code>apply_trash</code></td><td>Thực thi <code>trash</code>, <code>restore</code>, <code>purge</code> và <code>expire</code> theo phạm vi, tập ID và trạng thái</td></tr><tr><td><code>purge_document_rows</code></td><td>Kiểm tra tập bản sẽ mất, thu đường dẫn, xử lý phụ thuộc rồi xóa bản ghi</td></tr><tr><td><code>finish_dissolution</code></td><td>Kiểm tra lịch còn hiệu lực, phân loại tệp, chuyển hoặc xóa, kết thúc nhóm</td></tr><tr><td><code>document_file_key</code></td><td>Chuẩn hóa khóa lưu trữ để so sánh đường dẫn có tiền tố, tham số hoặc phần sau dấu <code>#</code></td></tr><tr><td><code>document_file_used</code></td><td>Tìm tham chiếu từ tài liệu và phiên bản, kể cả bản đã xóa mềm và bản công khai</td></tr><tr><td><code>lock_document_files</code></td><td>Trigger <code>protect_storage</code> trên <code>documents</code> và <code>document_versions</code> lấy khóa theo đường dẫn khi ghi</td></tr></tbody></table>
+<p><code>protect_pending_group</code> được gắn trên 11 bảng gồm <code>documents</code>, <code>workspace_members</code>, <code>workspace_invitations</code>, <code>workspace_tags</code>, <code>tags</code>, <code>folders</code>, <code>document_tags</code>, <code>folder_tags</code>, <code>document_versions</code>, <code>notes</code> và <code>favorites</code>. Một ngoại lệ có chủ đích cho phép khóa ngoại xóa liên kết nguồn bằng <code>SET NULL</code> khi bản nằm nguyên trong nhóm. Nhờ vậy, xóa nguồn cá nhân không buộc phải xóa bản nhóm đang được giữ.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="43-luồng-thùng-rác-thống-nhất">4.3. Luồng thùng rác thống nhất<a href="#43-luồng-thùng-rác-thống-nhất" class="hash-link" aria-label="Đường dẫn trực tiếp đến 4.3. Luồng thùng rác thống nhất" title="Đường dẫn trực tiếp đến 4.3. Luồng thùng rác thống nhất" translate="no">​</a></h3>
+<ol>
+<li class="">Backend xác định người gửi, phạm vi cá nhân hoặc mã nhóm, danh sách ID và hành động. Danh sách rỗng bị từ chối. Chỉ luồng dọn toàn bộ mới dùng <code>requested = NULL</code> với <code>purge</code>.</li>
+<li class=""><code>apply_trash</code> khóa nhóm nếu có, kiểm tra quyền, loại bản công khai, lọc đúng chủ hoặc nhóm và đúng cờ xóa. Các dòng được khóa theo thứ tự ID. Danh sách thủ công được so với số ID <strong>phân biệt</strong> để tránh bỏ qua mục sai phạm vi.</li>
+<li class="">Hàm khóa các tệp con, tách tệp đã bị xóa riêng từ trước, loại ID trùng khi người dùng chọn cả cha và con. Một tệp xử lý riêng được tách khỏi gói và kích thước cha được tính lại.</li>
+<li class="">Xóa mềm dùng cùng một mốc cho cả đợt. Khôi phục bỏ cờ xóa, ngày xóa và thông tin thùng rác do giải tán. Trigger kiểm tra thời gian thực của DB khi cập nhật từng dòng. Một dòng hết hạn khiến cả giao dịch khôi phục thất bại.</li>
+<li class="">Xóa vĩnh viễn thủ công được phép trước khi đủ 30 ngày nếu đúng quyền và tài liệu đã vào thùng rác. Tác vụ <code>expire</code> chỉ nhận các dòng đã hết hạn tại lúc xử lý, có thể bỏ qua dòng vừa được khôi phục sau khi scheduler lập danh sách.</li>
+</ol>
+<p>Điều kiện thời gian có thể đọc như sau. Đây là biểu thức minh họa cho một dòng đã ở trong thùng rác.</p>
+<div class="language-sql codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-sql codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token keyword" style="color:#00009f">SELECT</span><span class="token plain"> id</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">       deleted_at</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">       trash_deadline</span><span class="token punctuation" style="color:#393A34">(</span><span class="token plain">deleted_at</span><span class="token punctuation" style="color:#393A34">)</span><span class="token plain"> </span><span class="token keyword" style="color:#00009f">AS</span><span class="token plain"> purge_at</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">       deleted_at </span><span class="token operator" style="color:#393A34">IS</span><span class="token plain"> </span><span class="token operator" style="color:#393A34">NOT</span><span class="token plain"> </span><span class="token boolean" style="color:#36acaa">NULL</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">         </span><span class="token operator" style="color:#393A34">AND</span><span class="token plain"> clock_timestamp</span><span class="token punctuation" style="color:#393A34">(</span><span class="token punctuation" style="color:#393A34">)</span><span class="token plain"> </span><span class="token operator" style="color:#393A34">&lt;</span><span class="token plain"> trash_deadline</span><span class="token punctuation" style="color:#393A34">(</span><span class="token plain">deleted_at</span><span class="token punctuation" style="color:#393A34">)</span><span class="token plain"> </span><span class="token keyword" style="color:#00009f">AS</span><span class="token plain"> con_quyen_khoi_phuc</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">FROM</span><span class="token plain"> documents</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">WHERE</span><span class="token plain"> is_deleted </span><span class="token operator" style="color:#393A34">AND</span><span class="token plain"> </span><span class="token operator" style="color:#393A34">NOT</span><span class="token plain"> is_public</span><span class="token punctuation" style="color:#393A34">;</span><br></div></code></pre></div></div>
+<p><code>purge_at</code> là kết quả tính khi truy vấn. Không cần thêm cột lưu hạn. Dùng <code>clock_timestamp()</code> giúp xét thời gian thực sau khi chờ khóa. Việc mở giao dịch từ trước hạn không tự giữ quyền khôi phục đến lúc cập nhật.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="44-xử-lý-dữ-liệu-phụ-thuộc-khi-xóa-vĩnh-viễn">4.4. Xử lý dữ liệu phụ thuộc khi xóa vĩnh viễn<a href="#44-xử-lý-dữ-liệu-phụ-thuộc-khi-xóa-vĩnh-viễn" class="hash-link" aria-label="Đường dẫn trực tiếp đến 4.4. Xử lý dữ liệu phụ thuộc khi xóa vĩnh viễn" title="Đường dẫn trực tiếp đến 4.4. Xử lý dữ liệu phụ thuộc khi xóa vĩnh viễn" translate="no">​</a></h3>
+<p><code>purge_document_rows</code> chỉ được gọi sau khi xác định tập ID. Hàm chặn trường hợp chuẩn bị xóa cha nhưng còn con chưa phân loại, vì khóa ngoại xóa dây chuyền có thể làm mất cả con. Một bản đang hoạt động chỉ được đưa vào nhánh xóa này khi thuộc nhóm đã được đánh dấu xóa trong giao dịch giải tán.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Dữ liệu</th><th>Xử lý</th><th>Lý do</th></tr></thead><tbody><tr><td>Tệp gốc, ảnh, Markdown, tệp của các phiên bản</td><td>Thu đường dẫn phân biệt trước khi xóa hàng, loại chuỗi rỗng và <code>__bundle__</code></td><td>Sau khi xóa, không còn các dòng để tra lại đường dẫn ngay</td></tr><tr><td><code>document_shares</code> đang chờ</td><td>Chuyển sang <code>withdrawn</code> và ghi thời điểm phản hồi</td><td>Tránh tiếp tục chấp nhận chia sẻ từ một nguồn đã bị thu hồi</td></tr><tr><td><code>notifications</code></td><td>Bỏ ID và liên kết đến tài liệu bị xóa</td><td>Thông báo cũ không tiếp tục dẫn tới nội dung đã mất</td></tr><tr><td><code>document_versions</code></td><td>Thu đường dẫn rồi xóa lịch sử trong giao dịch</td><td>Nếu FK chặn xóa cha thì lịch sử được hoàn tác</td></tr><tr><td><code>favorites</code>, <code>notes</code>, <code>download_logs</code></td><td>Giữ lượt yêu thích và ghi chú của tài liệu gốc cá nhân đơn. Giữ thêm nhật ký nếu tài liệu này có lịch sử phiên bản. Các trường hợp khác vẫn dọn theo tập ID</td><td>Tham chiếu được giữ có thể khiến cả yêu cầu xóa trả 409</td></tr><tr><td>Nhãn liên kết, thống kê, đánh giá và dữ liệu lập chỉ mục gắn với bản bị xóa</td><td>Dùng các quy tắc xóa dây chuyền sẵn có</td><td>Giải phóng dữ liệu chỉ thuộc bản bị xóa</td></tr><tr><td>Bản cá nhân và hồ sơ đóng góp có nguồn bị xóa</td><td>Đặt liên kết nguồn thành <code>NULL</code></td><td>Bản độc lập và hồ sơ duyệt tiếp tục tồn tại</td></tr></tbody></table>
+<p>Với một gói nguồn đã được duyệt, nếu bản công khai là <code>__bundle__</code> nhưng thiếu tệp con công khai độc lập, hàm từ chối xóa nguồn bằng <code>P4090</code>. Đây là cơ chế dừng để kiểm tra dữ liệu cũ. Cần xác minh nội dung công khai trước khi xử lý lại. Cơ chế này không tự tái tạo tệp đã thiếu.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="5-giải-tán-nhóm-trong-một-giao-dịch">5. Giải tán nhóm trong một giao dịch<a href="#5-giải-tán-nhóm-trong-một-giao-dịch" class="hash-link" aria-label="Đường dẫn trực tiếp đến 5. Giải tán nhóm trong một giao dịch" title="Đường dẫn trực tiếp đến 5. Giải tán nhóm trong một giao dịch" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="51-yêu-cầu-lưu-hủy-và-xử-lý-lịch-cũ">5.1. Yêu cầu, lưu, hủy và xử lý lịch cũ<a href="#51-yêu-cầu-lưu-hủy-và-xử-lý-lịch-cũ" class="hash-link" aria-label="Đường dẫn trực tiếp đến 5.1. Yêu cầu, lưu, hủy và xử lý lịch cũ" title="Đường dẫn trực tiếp đến 5.1. Yêu cầu, lưu, hủy và xử lý lịch cũ" translate="no">​</a></h3>
+<p><code>group_transition</code> lấy khóa <code>FOR UPDATE</code> trên dòng nhóm. Lần yêu cầu đầu tiên đặt <code>is_dissolving = true</code> và <code>dissolve_at = thời điểm DB + 24 giờ</code>. Gửi lại cùng yêu cầu trả về mốc cũ. Service chỉ tạo thông báo khi kết quả có <code>changed = true</code>. Chủ nhóm được hủy trước hạn. Các bản cá nhân đã lưu trong khoảng chờ được giữ khi hủy.</p>
+<!-- -->
+<p><code>Due</code> mô tả trường hợp đã đến <code>dissolve_at</code> nhưng tác vụ chưa hoàn tất. Nó được suy ra từ thời gian và cờ hiện có. Từ thời điểm đó, thao tác lưu và hủy bị chặn. Khả năng xem nội dung hiện hữu còn phụ thuộc trạng thái nhóm, tư cách thành viên và thời điểm giao dịch giải tán hoàn tất.</p>
+<p>Khi lưu, <code>save_to_personal</code> kiểm tra quyền trước và sau khi khóa tài liệu nguồn. Lần kiểm tra thứ hai xử lý tình huống đã qua hạn trong lúc chờ khóa. Nếu người dùng đã có bản cá nhân đang hoạt động cùng nguồn trực tiếp, cùng loại và ở cấp ngoài cùng, hàm trả lại bản đó. Nếu cần tạo gói, hàm tạo cha cá nhân, sao chép các dòng con đang hoạt động và tính tổng kích thước. Gói không có tệp hợp lệ bị từ chối. Một bản cũ trong thùng rác không tự được khôi phục khi người dùng lưu lại.</p>
+<p><strong>Ví dụ tác vụ lỗi thời.</strong> Scheduler lấy cặp <code>(nhóm 7, hạn A)</code>. Trước lúc tác vụ xử lý, chủ nhóm đã hủy lịch A rồi đặt lịch B. Hàm <code>finish_dissolution(7, A)</code> yêu cầu cả ID và mốc thời gian trùng khớp, nên không áp dụng lên lịch B. Nếu một giao dịch khác đang giữ khóa, <code>FOR UPDATE SKIP LOCKED</code> cho phép bỏ qua để vòng sau xét lại.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="52-quyết-định-giữ-hoặc-xóa-từng-tệp">5.2. Quyết định giữ hoặc xóa từng tệp<a href="#52-quyết-định-giữ-hoặc-xóa-từng-tệp" class="hash-link" aria-label="Đường dẫn trực tiếp đến 5.2. Quyết định giữ hoặc xóa từng tệp" title="Đường dẫn trực tiếp đến 5.2. Quyết định giữ hoặc xóa từng tệp" translate="no">​</a></h3>
+<p>Hàm khóa các tài liệu trong nhóm, nguồn và bản liên quan trực tiếp theo thứ tự ID. Nếu có mục đã xóa nhưng thiếu ngày xóa, giao dịch dừng để kiểm tra. Sau đó hàm xác định người còn trong nhóm trước khi dọn danh sách thành viên.</p>
+<!-- -->
+<p>Một bản P được tính là bản cá nhân của G khi <code>P.workspace_id IS NULL</code>, <code>P.is_public = false</code> và thỏa ít nhất một trong hai chiều liên kết sau.</p>
+<ul>
+<li class=""><code>P.source_document_id = G.id</code>. Bất kỳ người nào đã lưu trực tiếp từ G đều được tính.</li>
+<li class=""><code>G.source_document_id = P.id</code> và <code>P.owner_id = G.owner_id</code>. Đây là bản gốc của người chia sẻ từ kho cá nhân vào nhóm.</li>
+</ul>
+<p>P vẫn được tính khi đã vào thùng rác, miễn dòng đó chưa bị xóa vĩnh viễn. Một bản công khai duy nhất không làm mất quyền nhận lại tài liệu chưa lưu của người tải lên. Tên giống nhau, nội dung trùng mã băm hoặc cùng đường dẫn tệp cũng không thay thế quan hệ nguồn.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="53-cập-nhật-dữ-liệu-và-kết-thúc-nhóm">5.3. Cập nhật dữ liệu và kết thúc nhóm<a href="#53-cập-nhật-dữ-liệu-và-kết-thúc-nhóm" class="hash-link" aria-label="Đường dẫn trực tiếp đến 5.3. Cập nhật dữ liệu và kết thúc nhóm" title="Đường dẫn trực tiếp đến 5.3. Cập nhật dữ liệu và kết thúc nhóm" translate="no">​</a></h3>
+<ol>
+<li class="">Hàm chia tệp thành tập cần chuyển và tập cần xóa. Với gói, tách các con khác người sở hữu, khác kho, khác trạng thái hoặc khác mốc xóa. Chỉ giữ cha nếu còn con thuộc tập chuyển và gắn với cha.</li>
+<li class="">Trong cùng giao dịch, nhóm được đánh dấu <code>is_deleted = true</code>, <code>deleted_at</code> lấy từ hạn giải tán, <code>is_dissolving = false</code> và <code>dissolve_at = NULL</code>. Bản ghi nhóm vẫn tồn tại để thể hiện trạng thái đã kết thúc.</li>
+<li class="">Với bản chuyển, hàm giữ ID và người tải lên, đặt <code>workspace_id = NULL</code>, <code>is_deleted = true</code>, <code>trash_source = &#x27;group_dissolved&#x27;</code>, ghi tên nhóm và xóa dấu mồ côi. Nếu đã ở thùng rác, giữ nguyên ngày cũ. Nếu đang hoạt động, dùng thời điểm hết 24 giờ.</li>
+<li class="">Hàm thu hồi chia sẻ đang chờ liên quan, gỡ liên kết thông báo và việc cần làm, xóa ghi chú, yêu thích và nhãn gắn với bản chuyển. Như vậy dữ liệu tương tác trong nhóm không đi theo tệp sang kho riêng.</li>
+<li class="">Tập còn lại đi qua <code>purge_document_rows</code>. Hàm tính lại kích thước gói được giữ, dọn thư mục, liên kết nhãn, các nhãn đủ điều kiện, lời mời và thành viên. Backend xác nhận giao dịch rồi mới chuyển các đường dẫn ứng viên sang bước dọn tệp.</li>
+</ol>
+<p>Thứ tự trên mô tả các trách nhiệm trong một giao dịch. Trong mã SQL, nhóm được đánh dấu xóa ngay sau bước phân loại tệp đơn, trước khi tách con và chốt danh sách cha. Các phiên khác không quan sát được trạng thái trung gian chưa commit. Nếu một bước thất bại, tác vụ ghi lỗi và có thể xử lý lại cả nhóm ở lượt sau.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="6-triển-khai-ở-backend-giao-diện-và-kho-tệp">6. Triển khai ở backend, giao diện và kho tệp<a href="#6-triển-khai-ở-backend-giao-diện-và-kho-tệp" class="hash-link" aria-label="Đường dẫn trực tiếp đến 6. Triển khai ở backend, giao diện và kho tệp" title="Đường dẫn trực tiếp đến 6. Triển khai ở backend, giao diện và kho tệp" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="61-ranh-giới-giao-dịch">6.1. Ranh giới giao dịch<a href="#61-ranh-giới-giao-dịch" class="hash-link" aria-label="Đường dẫn trực tiếp đến 6.1. Ranh giới giao dịch" title="Đường dẫn trực tiếp đến 6.1. Ranh giới giao dịch" translate="no">​</a></h3>
+<!-- -->
+<p>Trong <code>backend/app/services/document_lifecycle.py</code>, service nhận <code>ids</code> và <code>paths</code> từ PostgreSQL. <code>await db.commit()</code> phải hoàn tất trước khi đưa đường dẫn vào <code>BackgroundTasks</code>. Với tác vụ theo lịch, backend gọi hàm dọn sau commit ngay trong tác vụ. Client chỉ nhận trạng thái hoặc số bản ghi đã xử lý. Mảng đường dẫn nội bộ không được dùng làm danh sách URL cấp cho người dùng.</p>
+<p>Nếu tiến trình chết giữa commit và bước đăng ký dọn, danh sách trong bộ nhớ có thể mất. Vì vậy vẫn cần đối soát độc lập ngay cả khi không có log báo lỗi xóa.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="62-vì-sao-đường-dẫn-cũ-bị-thu-hồi-dù-tệp-còn-tồn-tại">6.2. Vì sao đường dẫn cũ bị thu hồi dù tệp còn tồn tại?<a href="#62-vì-sao-đường-dẫn-cũ-bị-thu-hồi-dù-tệp-còn-tồn-tại" class="hash-link" aria-label="Đường dẫn trực tiếp đến 6.2. Vì sao đường dẫn cũ bị thu hồi dù tệp còn tồn tại?" title="Đường dẫn trực tiếp đến 6.2. Vì sao đường dẫn cũ bị thu hồi dù tệp còn tồn tại?" translate="no">​</a></h3>
+<p>Ứng dụng bỏ cách phục vụ tĩnh trực tiếp <code>/storage</code>. Đường đọc nội dung qua <code>GET</code> hoặc <code>HEAD /documents/{document_id}/content/{scope}/{asset}</code>. Với tài liệu nhóm, <code>scope</code> là ID nhóm. Với bản không thuộc nhóm, bao gồm bản công khai, giá trị là <code>personal</code>. Quyền công khai được quyết định bằng <code>is_public</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Bước</th><th>Kiểm tra tại API</th><th>Kết quả</th></tr></thead><tbody><tr><td>1</td><td>ID tồn tại, chưa xóa, phạm vi URL khớp <code>workspace_id</code> hiện tại</td><td>Sai điều kiện trả <code>404</code>, kể cả khi tài liệu vừa chuyển sang kho cá nhân</td></tr><tr><td>2</td><td>Với bản riêng, kiểm tra đăng nhập, tư cách thành viên hoặc chủ sở hữu cá nhân</td><td>Chưa đăng nhập trả <code>401</code>, người không có quyền bị từ chối</td></tr><tr><td>3</td><td>Kiểm tra loại nội dung <code>file</code>, <code>thumbnail</code>, <code>markdown</code>, <code>version</code> và <code>version_id</code> nếu cần</td><td>Không cho lấy phiên bản của tài liệu khác bằng cách đổi tham số</td></tr><tr><td>4</td><td>Nếu nhóm đang chờ giải tán, chặn yêu cầu tải xuống và lấy phiên bản</td><td>Vẫn phục vụ thao tác xem được phép</td></tr><tr><td>5</td><td>Trả nội dung có <code>Cache-Control: private, no-store</code> và hỗ trợ đọc theo khoảng byte</td><td>Trình xem có thể nhận <code>206</code> khi yêu cầu một phần, khoảng không hợp lệ bị từ chối bằng <code>416</code></td></tr></tbody></table>
+<p>Quay lại ví dụ ở mục 1. Sau khi G101 bị xóa, một yêu cầu mới tới <code>/documents/101/content/7/file</code> bị từ chối. Bình vẫn có thể mở <code>/documents/202/content/personal/file</code> khi P202 còn hoạt động. Nếu G101 được chuyển sang thùng rác rồi khôi phục ở kho cá nhân, đường dẫn chứa nhóm 7 vẫn sai phạm vi dù ID 101 còn tồn tại.</p>
+<p><strong>Phạm vi cam kết.</strong> Việc thu hồi có hiệu lực với yêu cầu mới qua ứng dụng sau commit. Phải đóng truy cập trực tiếp tại proxy, bucket và CDN để URL hạ tầng cũ không vượt qua API. Tệp đã tải về thiết bị, dữ liệu đã truyền cho trình xem hoặc phản hồi đang được gửi không thể thu hồi bằng một cập nhật trong DB. Quyền chỉ xem không bảo đảm chống sao chép nội dung đã hiển thị.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="63-dọn-tệp-dùng-chung-và-xử-lý-cạnh-tranh">6.3. Dọn tệp dùng chung và xử lý cạnh tranh<a href="#63-dọn-tệp-dùng-chung-và-xử-lý-cạnh-tranh" class="hash-link" aria-label="Đường dẫn trực tiếp đến 6.3. Dọn tệp dùng chung và xử lý cạnh tranh" title="Đường dẫn trực tiếp đến 6.3. Dọn tệp dùng chung và xử lý cạnh tranh" translate="no">​</a></h3>
+<p>Một đường dẫn lấy từ dòng vừa xóa chỉ là <strong>ứng viên</strong>. <code>backend/app/services/storage_cleanup.py</code> thực hiện các bước sau khi chức năng dọn vật lý được bật.</p>
+<ol>
+<li class=""><code>managed_key</code> chỉ nhận các khóa theo mẫu của ứng dụng. Ví dụ <code>storage/6/0123456789abcdef0123456789abcdef.pdf</code>, <code>storage/thumbnails/101.jpg</code> và <code>storage/markdowns/101.md</code>. Loại bỏ đường dẫn ngoài mẫu, URL ngoài miền được cấu hình và giá trị đại diện gói. Thao tác cục bộ từ chối đi qua liên kết tượng trưng.</li>
+<li class=""><code>collect_files</code> loại khóa trùng, thử lấy khóa tư vấn PostgreSQL theo <code>hashtextextended(key, 701)</code>. Khóa bận thì bỏ qua. Phía ghi dùng <code>lock_write</code> và trigger <code>protect_storage</code> phối hợp trên cùng khóa.</li>
+<li class="">Sau khi lấy khóa, hàm gọi <code>document_file_used</code> với dữ liệu đọc lại từ DB chính. Bản trong thùng rác, bản công khai, ảnh, Markdown và lịch sử phiên bản đều có thể là lý do giữ tệp.</li>
+<li class="">Nếu DB xác nhận không còn tham chiếu, service kết thúc giao dịch đọc nhưng tiếp tục giữ khóa cấp phiên trong lúc gỡ tệp. Sau đó nhả khóa. Nếu kiểm tra lỗi, không tiếp tục xóa theo kết quả cũ.</li>
+<li class="">Nếu kho tệp lỗi, ghi log. Đợt đối soát tiếp theo có thể nhận diện lại khóa thông qua danh sách đối tượng thực tế.</li>
+</ol>
+<p>Ví dụ một phiên đang ghi tệp K đã giữ khóa giao dịch. Nếu tác vụ dọn gặp K trong lúc này, <code>pg_try_advisory_lock</code> thất bại và tác vụ bỏ qua. Sau khi giao dịch ghi hoàn tất, lần kiểm tra tiếp theo thấy tham chiếu mới và giữ K. Cơ chế này đòi hỏi các luồng ghi cùng tuân thủ quy ước khóa và mọi tham chiếu nằm trong DB được kiểm tra.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="64-ba-lịch-chạy-và-ba-mục-đích-riêng">6.4. Ba lịch chạy và ba mục đích riêng<a href="#64-ba-lịch-chạy-và-ba-mục-đích-riêng" class="hash-link" aria-label="Đường dẫn trực tiếp đến 6.4. Ba lịch chạy và ba mục đích riêng" title="Đường dẫn trực tiếp đến 6.4. Ba lịch chạy và ba mục đích riêng" translate="no">​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Tác vụ trong <code>backend/app/jobs/scheduler.py</code></th><th>Lịch cấu hình</th><th>Cách xử lý</th></tr></thead><tbody><tr><td><code>execute_group_dissolution</code></td><td>Mỗi 5 phút</td><td>Lấy nhóm đến hạn, chạy từng nhóm trong phiên riêng, xác minh lại cặp ID và hạn. Lỗi một nhóm được ghi log để thử lại</td></tr><tr><td><code>cleanup_deleted_documents</code></td><td>00:10 hằng ngày theo múi giờ scheduler</td><td>Đọc tối đa 200 dòng mỗi trang theo ID, tách theo kho, gọi <code>expire</code>. Bỏ qua bản công khai và nhóm đang chờ hoặc đã giải tán</td></tr><tr><td><code>reconcile_storage</code></td><td>Phút 35 mỗi giờ</td><td>Liệt kê các tệp đủ tuổi trong vùng quản lý, trừ tập đường dẫn còn được tham chiếu bằng <code>EXCEPT</code>, sau đó kiểm tra từng ứng viên dưới khóa nếu chạy xóa thật</td></tr></tbody></table>
+<p><code>DOCUMENT_CLEANUP_ENABLED=false</code> là mặc định. Trong trạng thái này, xóa bản ghi và kiểm tra quyền vẫn hoạt động. Cả dọn vật lý sau commit và lần quét xóa định kỳ đều tắt. Có thể chạy đối soát chỉ đọc để đánh giá trước khi bật.</p>
+<p><code>DOCUMENT_CLEANUP_GRACE_SECONDS</code> mặc định bằng 3.600, tối thiểu 60. Khoảng đệm áp dụng cho lần quét theo <strong>thời gian sửa đổi tệp</strong>, không cộng thêm vào hạn khôi phục và không bắt buộc đợi một giờ ở nhánh dọn ngay sau commit. Với kho lớn, chi phí liệt kê và so sánh tham chiếu có thể đáng kể. Không có hàng đợi bền vững để bảo đảm một thời gian hoàn tất cố định cho từng tệp.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="65-thay-đổi-có-thể-quan-sát-trên-giao-diện">6.5. Thay đổi có thể quan sát trên giao diện<a href="#65-thay-đổi-có-thể-quan-sát-trên-giao-diện" class="hash-link" aria-label="Đường dẫn trực tiếp đến 6.5. Thay đổi có thể quan sát trên giao diện" title="Đường dẫn trực tiếp đến 6.5. Thay đổi có thể quan sát trên giao diện" translate="no">​</a></h3>
+<p>Các tệp dưới đây nằm trong <code>frontend/digital-library/src/</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Thành phần</th><th>Thay đổi và mục đích</th></tr></thead><tbody><tr><td><code>pages/group/components/PendingDissolution.tsx</code></td><td>Trình bày tình trạng chờ giải tán và các hành động tương ứng với quyền người dùng</td></tr><tr><td><code>pages/personal/TrashPage.tsx</code> và <code>pages/group/components/tabs/TrashTab.tsx</code></td><td>Hiển thị thời hạn và thao tác thùng rác theo phạm vi. Hạn chế khôi phục khi đã hết thời gian</td></tr><tr><td><code>utils/trashUtils.ts</code></td><td>Đọc <code>purge_at</code>, tính số ngày còn lại để hiển thị, ghi nguồn nhóm, tránh hiển thị trùng tệp con đi cùng cha</td></tr><tr><td><code>hooks/useDocumentAsset.ts</code></td><td>Lấy nội dung qua đường dẫn ứng dụng có kiểm tra truy cập</td></tr></tbody></table>
+<p>Số ngày còn lại được làm tròn lên để hiển thị. Còn 20 phút có thể hiện là một ngày còn lại. Khi đánh giá quyền, phải dùng mốc thời gian chính xác. Trong trường hợp người dùng mở trang từ sớm hoặc đồng hồ thiết bị sai, kết quả từ DB tại lúc thao tác là căn cứ cuối cùng.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="7-đánh-giá-bằng-kiểm-thử">7. Đánh giá bằng kiểm thử<a href="#7-đánh-giá-bằng-kiểm-thử" class="hash-link" aria-label="Đường dẫn trực tiếp đến 7. Đánh giá bằng kiểm thử" title="Đường dẫn trực tiếp đến 7. Đánh giá bằng kiểm thử" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="71-phương-pháp-và-kết-quả-ghi-nhận">7.1. Phương pháp và kết quả ghi nhận<a href="#71-phương-pháp-và-kết-quả-ghi-nhận" class="hash-link" aria-label="Đường dẫn trực tiếp đến 7.1. Phương pháp và kết quả ghi nhận" title="Đường dẫn trực tiếp đến 7.1. Phương pháp và kết quả ghi nhận" translate="no">​</a></h3>
+<p>Kết quả dưới đây lấy từ lần kiểm chứng bản tích hợp trong quá trình triển khai. Bản tài liệu này không ghi nhận một lần chạy lại trên hệ thống thật.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Tầng kiểm chứng</th><th>Kết quả đã quan sát</th><th>Giới hạn diễn giải</th></tr></thead><tbody><tr><td>Alembic trên PostgreSQL 18.6 tạm, pgvector 0.8.1</td><td>Nâng từ DB trống tới <code>e5f6a7b8c9d0</code>, hạ một revision về <code>d4e5f6a7b8c9</code> và nâng lại thành công</td><td>Môi trường kiểm thử có thể quay lui. Dữ liệu vận hành sau khi nguồn đã mất có thể ngăn hạ phiên bản</td></tr><tr><td>Đối chiếu cấu trúc trước và sau</td><td>Giữ danh sách bảng, tên và kiểu cột, chỉ mục và hai đầu khóa ngoại</td><td>Vẫn có thay đổi tính cho phép <code>NULL</code>, hành vi xóa và logic trigger</td></tr><tr><td>Toàn bộ bộ kiểm thử backend</td><td><strong>283 ca đạt, 30 ca bỏ qua, 13 cảnh báo</strong></td><td>Đây là số liệu toàn bộ backend. Các ca bỏ qua chưa cung cấp bằng chứng và không được tính là đạt</td></tr><tr><td>Frontend</td><td><code>npm run build</code> và <code>npm run lint</code> hoàn tất với mã thoát 0, còn cảnh báo</td><td>Chưa suy ra mọi tổ hợp trình duyệt và tài liệu đều hoạt động</td></tr><tr><td>Chrome với dữ liệu và tài khoản mô phỏng</td><td>Quan sát được đặt lịch, lưu, giao diện chỉ xem, hủy, thùng rác còn 2 ngày và hết hạn, khôi phục mục hợp lệ và xóa mục quá hạn</td><td>Không phải kiểm thử tải hay kiểm thử với bucket thật</td></tr></tbody></table>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="72-sáu-ca-tích-hợp-trực-tiếp-và-nhóm-kiểm-tra-thứ-tự-commit">7.2. Sáu ca tích hợp trực tiếp và nhóm kiểm tra thứ tự commit<a href="#72-sáu-ca-tích-hợp-trực-tiếp-và-nhóm-kiểm-tra-thứ-tự-commit" class="hash-link" aria-label="Đường dẫn trực tiếp đến 7.2. Sáu ca tích hợp trực tiếp và nhóm kiểm tra thứ tự commit" title="Đường dẫn trực tiếp đến 7.2. Sáu ca tích hợp trực tiếp và nhóm kiểm tra thứ tự commit" translate="no">​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Ca trong <code>backend/tests/</code></th><th>Tình huống</th><th>Điều được kiểm tra</th></tr></thead><tbody><tr><td><code>test_document_lifecycle_pg.py</code> → <code>test_dissolution_matrix</code></td><td>Chín tệp nhóm, các bản cá nhân ở nhiều trạng thái, bản công khai, người đã rời nhóm</td><td>Bốn bản chuyển và năm bản nhóm bị xóa. Giữ các bản độc lập, ngày xóa cũ và hồ sơ duyệt. Dọn thành viên</td></tr><tr><td><code>test_bundle_keeps_separate_trash_and_deadline</code></td><td>Một tệp đã xóa riêng, còn cha và con đi cùng nhau</td><td>Giữ hạn riêng, tính lại dung lượng gói. Chọn cha, con và ID lặp không xóa nhầm tệp đã tách</td></tr><tr><td><code>test_repeated_request_cancel_permissions_and_stale_work</code></td><td>Đặt lịch hai lần, sai quyền, sửa trực tiếp, hủy và đặt lịch lại</td><td>Ngăn ghi trong lúc chờ, giữ hạn khi lặp, từ chối tác vụ cầm hạn cũ</td></tr><tr><td><code>test_restore_deadline_and_wrong_scope</code></td><td>Một mục 29 ngày và một mục đủ 30 ngày</td><td>Khôi phục cả lô thất bại mà mục còn hạn vẫn nguyên trạng. Chặn cả cập nhật SQL trực tiếp và xóa sai chủ</td></tr><tr><td><code>test_document_lifecycle_http.py</code> → <code>test_http_permissions_cancel_save_purge_and_links</code></td><td>Gọi API thật qua ASGI với các vai trò khác nhau trên DB tạm</td><td>Kiểm tra quyền, lưu lặp, chặn tải khi chờ, đọc một phần PDF, URL nhóm ngừng hoạt động trong khi URL cá nhân vẫn đọc được</td></tr><tr><td><code>test_reconcile_retry_versions_and_concurrent_writer</code></td><td>Phiên bản giữ tệp, giao dịch khác giữ khóa, kho cục bộ phát sinh lỗi giả lập</td><td>Không gỡ khi còn phiên bản hoặc khóa bận. Quét lại tìm và dọn được tệp sau khi hết lỗi</td></tr></tbody></table>
+<p><code>test_trash.py</code> kiểm tra thêm thứ tự commit trước khi đăng ký dọn cho các đường xóa cá nhân và nhóm, trường hợp commit thất bại, quyền chủ nhóm và danh sách chọn rỗng. Các ca mô phỏng phiên DB giúp cô lập thứ tự gọi. Các ca PostgreSQL bên trên kiểm tra tác động thực tế lên dữ liệu.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="73-ba-bằng-chứng-có-thể-đưa-lên-slide">7.3. Ba bằng chứng có thể đưa lên slide<a href="#73-ba-bằng-chứng-có-thể-đưa-lên-slide" class="hash-link" aria-label="Đường dẫn trực tiếp đến 7.3. Ba bằng chứng có thể đưa lên slide" title="Đường dẫn trực tiếp đến 7.3. Ba bằng chứng có thể đưa lên slide" translate="no">​</a></h3>
+<p><strong>Bằng chứng 1 – phân loại đủ chín tệp.</strong> Bảng sau diễn giải trực tiếp dữ liệu mẫu trong <code>test_dissolution_matrix</code>. ID âm dùng riêng cho kiểm thử.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>ID nhóm</th><th>Dữ kiện trước khi giải tán</th><th>Kết quả</th></tr></thead><tbody><tr><td><code>-1</code></td><td>Đang hoạt động, chưa có bản cá nhân</td><td>Chuyển về thùng rác người tải lên</td></tr><tr><td><code>-2</code></td><td>Đã ở thùng rác 28 ngày</td><td>Chuyển, giữ hạn cũ</td></tr><tr><td><code>-3</code></td><td>Đã ở thùng rác 28 ngày và có bản cá nhân</td><td>Chuyển, giữ ngày xóa cũ và bản cá nhân</td></tr><tr><td><code>-4</code></td><td>Có bản cá nhân và bản công khai đã duyệt</td><td>Xóa bản nhóm, giữ các bản độc lập</td></tr><tr><td><code>-5</code></td><td>Bản cá nhân đang ở thùng rác</td><td>Xóa bản nhóm</td></tr><tr><td><code>-6</code></td><td>Bản cá nhân từng lưu đã bị xóa vĩnh viễn</td><td>Chuyển về thùng rác người tải lên</td></tr><tr><td><code>-7</code></td><td>Còn bản gốc cá nhân trong thùng rác</td><td>Xóa bản nhóm</td></tr><tr><td><code>-8</code>, <code>-9</code></td><td>Người tải đã rời nhóm, một bản hoạt động và một bản trong thùng rác</td><td>Xóa cả hai bản nhóm</td></tr></tbody></table>
+<p>Tập chuyển là <code>{-1, -2, -3, -6}</code> và tập xóa là <code>{-4, -5, -7, -8, -9}</code>. Hai tập không giao nhau, hợp lại đủ chín ID ban đầu. Tỷ lệ 4/9 và 5/9 chỉ mô tả cách bố trí dữ liệu kiểm thử.</p>
+<p><strong>Bằng chứng 2 – mất quyền theo từng ID.</strong> Trong ca HTTP, dữ liệu giả lập là chuỗi <code>%PDF-1.4</code>. Yêu cầu <code>Range: bytes=0-3</code> nhận đúng <code>%PDF</code>. Sau khi xóa vĩnh viễn bản nhóm, URL nhóm trả <code>404</code>, URL cá nhân còn trả <code>%PDF-1.4</code>. Sau khi xóa nốt bản cá nhân, URL đó cũng trả <code>404</code>. Trong ca này dọn vật lý được tắt có chủ đích để kiểm chứng quyền độc lập với sự tồn tại của tệp.</p>
+<p><strong>Bằng chứng 3 – thử lại khi kho tệp gặp lỗi.</strong> Ca riêng dùng tệp cục bộ tạm và mô phỏng lỗi gỡ tệp. Kết quả trả về từ <code>reconcile_storage</code> là cặp số ứng viên và số đã dọn.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Lần chạy</th><th style="text-align:right">Ứng viên</th><th style="text-align:right">Đã dọn</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td>Chỉ đọc sau lỗi</td><td style="text-align:right">1</td><td style="text-align:right">0</td><td>Phát hiện lại tệp, chưa thay đổi kho</td></tr><tr><td>Dọn sau khi hết lỗi</td><td style="text-align:right">1</td><td style="text-align:right">1</td><td>Gỡ được tệp đủ điều kiện</td></tr><tr><td>Chạy lặp</td><td style="text-align:right">0</td><td style="text-align:right">0</td><td>Không còn tệp đó để dọn lần nữa</td></tr></tbody></table>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="74-cách-tái-hiện-trên-môi-trường-thử-riêng">7.4. Cách tái hiện trên môi trường thử riêng<a href="#74-cách-tái-hiện-trên-môi-trường-thử-riêng" class="hash-link" aria-label="Đường dẫn trực tiếp đến 7.4. Cách tái hiện trên môi trường thử riêng" title="Đường dẫn trực tiếp đến 7.4. Cách tái hiện trên môi trường thử riêng" translate="no">​</a></h3>
+<p>Dùng PostgreSQL thử nghiệm đã nâng tới revision mới, có các tiện ích mở rộng theo dự án. <code>TEST_DATABASE_URL</code> dùng định dạng SQLAlchemy asyncpg, <code>LIFECYCLE_TEST_DSN</code> dùng định dạng libpq. Hai biến phải cùng trỏ tới DB thử nghiệm dùng riêng. Các bộ kiểm thử tích hợp có điều kiện bỏ qua khi thiếu cấu hình. Không dùng URL môi trường vận hành.</p>
+<p>Từ thư mục gốc, với môi trường Python của backend đã kích hoạt, có thể chạy các ca tập trung sau.</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">python </span><span class="token parameter variable" style="color:#36acaa">-m</span><span class="token plain"> pytest </span><span class="token parameter variable" style="color:#36acaa">-v</span><span class="token plain"> </span><span class="token parameter variable" style="color:#36acaa">-rs</span><span class="token plain"> backend/tests/test_document_lifecycle_pg.py backend/tests/test_document_lifecycle_http.py backend/tests/test_trash.py</span><br></div></code></pre></div></div>
+<p>Khi báo cáo kết quả, giữ lại tên ca, phiên bản PostgreSQL, revision, trạng thái bỏ qua và cấu hình kho tệp. Bộ kiểm thử toàn backend còn phụ thuộc các fixture và DB thử riêng cho chuỗi migration và thống kê. Kết quả lệnh tập trung không thể dùng thay cho tổng số của toàn bộ backend.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="8-đưa-vào-vận-hành-và-kiểm-soát-rủi-ro">8. Đưa vào vận hành và kiểm soát rủi ro<a href="#8-đưa-vào-vận-hành-và-kiểm-soát-rủi-ro" class="hash-link" aria-label="Đường dẫn trực tiếp đến 8. Đưa vào vận hành và kiểm soát rủi ro" title="Đường dẫn trực tiếp đến 8. Đưa vào vận hành và kiểm soát rủi ro" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="81-kiểm-kê-trước-khi-nâng-cấp">8.1. Kiểm kê trước khi nâng cấp<a href="#81-kiểm-kê-trước-khi-nâng-cấp" class="hash-link" aria-label="Đường dẫn trực tiếp đến 8.1. Kiểm kê trước khi nâng cấp" title="Đường dẫn trực tiếp đến 8.1. Kiểm kê trước khi nâng cấp" translate="no">​</a></h3>
+<p>Sao lưu đồng bộ DB và kho tệp. Ghi lại mốc bản sao, revision hiện tại và cách phục hồi đã thử trên môi trường tách biệt. Dừng tác vụ cũ và tạm ngừng luồng ghi liên quan để không phát sinh đồng thời hai cách xử lý. Kiểm tra các nhóm đang chờ, dữ liệu mồ côi từ cơ chế 10 ngày, mục thiếu ngày xóa và gói công khai thiếu nội dung.</p>
+<p>Các truy vấn sau chỉ đọc dữ liệu, dùng được trước khi cài các hàm vòng đời mới.</p>
+<div class="language-sql codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-sql codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token keyword" style="color:#00009f">SELECT</span><span class="token plain"> id</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> dissolve_at</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">FROM</span><span class="token plain"> workspaces</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">WHERE</span><span class="token plain"> </span><span class="token keyword" style="color:#00009f">type</span><span class="token plain"> </span><span class="token operator" style="color:#393A34">=</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&#x27;group&#x27;</span><span class="token plain"> </span><span class="token operator" style="color:#393A34">AND</span><span class="token plain"> is_dissolving </span><span class="token operator" style="color:#393A34">AND</span><span class="token plain"> </span><span class="token operator" style="color:#393A34">NOT</span><span class="token plain"> is_deleted</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">ORDER</span><span class="token plain"> </span><span class="token keyword" style="color:#00009f">BY</span><span class="token plain"> dissolve_at</span><span class="token punctuation" style="color:#393A34">;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">SELECT</span><span class="token plain"> id</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> workspace_id</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> owner_id</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> deleted_at</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> is_orphaned</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> orphaned_at</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">FROM</span><span class="token plain"> documents</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">WHERE</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">(</span><span class="token plain">is_deleted </span><span class="token operator" style="color:#393A34">AND</span><span class="token plain"> deleted_at </span><span class="token operator" style="color:#393A34">IS</span><span class="token plain"> </span><span class="token boolean" style="color:#36acaa">NULL</span><span class="token punctuation" style="color:#393A34">)</span><span class="token plain"> </span><span class="token operator" style="color:#393A34">OR</span><span class="token plain"> is_orphaned</span><span class="token punctuation" style="color:#393A34">;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">SELECT</span><span class="token plain"> s</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">id </span><span class="token keyword" style="color:#00009f">AS</span><span class="token plain"> submission_id</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> src</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">id </span><span class="token keyword" style="color:#00009f">AS</span><span class="token plain"> source_id</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> pub</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">id </span><span class="token keyword" style="color:#00009f">AS</span><span class="token plain"> published_id</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">FROM</span><span class="token plain"> community_submissions s</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">JOIN</span><span class="token plain"> documents src </span><span class="token keyword" style="color:#00009f">ON</span><span class="token plain"> src</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">id </span><span class="token operator" style="color:#393A34">=</span><span class="token plain"> s</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">source_document_id</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">JOIN</span><span class="token plain"> documents pub </span><span class="token keyword" style="color:#00009f">ON</span><span class="token plain"> pub</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">id </span><span class="token operator" style="color:#393A34">=</span><span class="token plain"> s</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">published_document_id</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">WHERE</span><span class="token plain"> s</span><span class="token punctuation" style="color:#393A34">.</span><span class="token keyword" style="color:#00009f">status</span><span class="token plain"> </span><span class="token operator" style="color:#393A34">=</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&#x27;approved&#x27;</span><span class="token plain"> </span><span class="token operator" style="color:#393A34">AND</span><span class="token plain"> src</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">is_bundle </span><span class="token operator" style="color:#393A34">AND</span><span class="token plain"> pub</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">file_path </span><span class="token operator" style="color:#393A34">=</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&#x27;__bundle__&#x27;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  </span><span class="token operator" style="color:#393A34">AND</span><span class="token plain"> </span><span class="token operator" style="color:#393A34">NOT</span><span class="token plain"> </span><span class="token keyword" style="color:#00009f">EXISTS</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">(</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">      </span><span class="token keyword" style="color:#00009f">SELECT</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">1</span><span class="token plain"> </span><span class="token keyword" style="color:#00009f">FROM</span><span class="token plain"> documents c</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">      </span><span class="token keyword" style="color:#00009f">WHERE</span><span class="token plain"> c</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">bundle_parent_id </span><span class="token operator" style="color:#393A34">=</span><span class="token plain"> pub</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">id </span><span class="token operator" style="color:#393A34">AND</span><span class="token plain"> c</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">is_public</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  </span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">;</span><br></div></code></pre></div></div>
+<p>Nếu phát hiện bất thường, xác minh chủ sở hữu, bản đã lưu, ngày xóa và khả năng mở nội dung từ bản sao lưu. Giữ riêng các trường hợp không đủ chứng cứ. Không tự gán ngày hiện tại cho mục thiếu mốc hoặc xóa hàng loạt thư mục <code>storage/orphaned</code>. Migration mới không tự sửa toàn bộ dữ liệu bất nhất đã phát sinh ở phiên bản cũ.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="82-trình-tự-phát-hành-đề-xuất">8.2. Trình tự phát hành đề xuất<a href="#82-trình-tự-phát-hành-đề-xuất" class="hash-link" aria-label="Đường dẫn trực tiếp đến 8.2. Trình tự phát hành đề xuất" title="Đường dẫn trực tiếp đến 8.2. Trình tự phát hành đề xuất" translate="no">​</a></h3>
+<ol>
+<li class=""><strong>Cập nhật DB.</strong> Khi đã hoàn thành kiểm kê, chạy <code>alembic upgrade head</code> với đúng cấu hình môi trường. Kiểm tra <code>alembic current</code> trả revision mong đợi. Dự trù thời gian khóa bảng khi thay ràng buộc.</li>
+<li class=""><strong>Đồng bộ API và giao diện.</strong> Triển khai phiên bản sử dụng hàm mới, giữ <code>DOCUMENT_CLEANUP_ENABLED=false</code>. Không để tiến trình cũ tiếp tục thực hiện quy trình gỡ tệp trước commit. Xác minh lại các nhóm sắp đến hạn trước khi mở scheduler.</li>
+<li class=""><strong>Khóa đường truy cập cũ.</strong> Chặn URL công khai trực tiếp ở kho lưu trữ backup/R2 (nếu triển khai nhánh minh hoạ), proxy và các đường tĩnh cũ. Xóa cache CDN liên quan. Kiểm tra bằng phiên đăng nhập có quyền, không có quyền và trình duyệt chưa đăng nhập. Mở thử cả bản cá nhân lẫn bản công khai còn hợp lệ.</li>
+<li class=""><strong>Xác định phạm vi kho.</strong> Chỉ bật dọn khi một DB duy nhất quản lý toàn bộ vùng tệp tương ứng. Đảm bảo quyền liệt kê, đọc và xóa. Nếu kết nối ứng dụng qua pooler theo giao dịch, đặt <code>DOCUMENT_CLEANUP_DATABASE_URL</code> tới kết nối trực tiếp cùng DB chính để khóa cấp phiên được giữ đúng. Không dùng chung vùng quét giữa DB thử và DB thật.</li>
+<li class=""><strong>Chạy đối soát chỉ đọc.</strong> Trong thư mục <code>backend</code>, với môi trường ứng dụng đã xác minh, dùng lệnh dưới đây. Đối chiếu các ứng viên với DB, bản sao lưu và quy ước đường dẫn. Giữ tắt dọn vật lý nếu còn ứng viên chưa giải thích được.</li>
+<li class=""><strong>Bật dọn sau khi xác minh.</strong> Đặt <code>DOCUMENT_CLEANUP_ENABLED=true</code> và khởi động lại các tiến trình API, scheduler liên quan. Theo dõi ít nhất một lần quét thành công và kiểm tra lại các liên kết dùng chung.</li>
+</ol>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">python </span><span class="token parameter variable" style="color:#36acaa">-c</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&quot;import asyncio, logging; logging.basicConfig(level=logging.INFO); from app.services.storage_cleanup import reconcile_storage; asyncio.run(reconcile_storage(dry_run=True))&quot;</span><br></div></code></pre></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="83-theo-dõi-và-xử-lý-sự-cố">8.3. Theo dõi và xử lý sự cố<a href="#83-theo-dõi-và-xử-lý-sự-cố" class="hash-link" aria-label="Đường dẫn trực tiếp đến 8.3. Theo dõi và xử lý sự cố" title="Đường dẫn trực tiếp đến 8.3. Theo dõi và xử lý sự cố" translate="no">​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Tín hiệu cần theo dõi</th><th>Ý nghĩa có thể có</th><th>Cách xử lý</th></tr></thead><tbody><tr><td>Nhóm quá hạn vẫn ở trạng thái chờ qua nhiều lượt</td><td>Lỗi dữ liệu, giao dịch bị chặn hoặc scheduler dừng</td><td>Đọc log theo ID, kiểm tra ngày xóa và gói đã duyệt, xác minh lịch còn hiệu lực</td></tr><tr><td>Số mục hết hạn chưa dọn tiếp tục tăng</td><td>Tác vụ 00:10 thất bại, lô có dữ liệu bất thường</td><td>Phân nhóm theo kho, đọc lỗi theo lô, kiểm tra trước khi chạy lại</td></tr><tr><td>Nhiều ứng viên, số dọn thấp hoặc giờ quét thành công cuối đã quá lâu</td><td>Quyền kho, kết nối DB, khóa bận, đường dẫn ngoài mẫu hoặc tải cao</td><td>Đối soát chỉ đọc, xem log từng khóa, kiểm tra cấu hình và dung lượng</td></tr><tr><td>Bản được giữ không mở được</td><td>Có thể mất tệp, sai đường dẫn hoặc sai quyền</td><td>Tắt dọn vật lý, dừng luồng liên quan, đối chiếu DB với kho và khôi phục từ bản sao khi cần</td></tr><tr><td>URL cũ vẫn mở sau khi ID đã mất</td><td>Có thể đang đi qua proxy, CDN hay bucket công khai</td><td>Xác định máy chủ trả dữ liệu, đóng đường truy cập và kiểm tra lại từ phiên mới</td></tr></tbody></table>
+<p>Các chỉ số trên là đề xuất giám sát khi phát hành. Mã hiện ghi log lỗi, số tệp đã kiểm tra, số ứng viên và số đã dọn. Chưa có số đo vận hành dài ngày về tỷ lệ lỗi, dung lượng tiết kiệm hoặc thời gian xử lý ở quy mô thật.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="84-quay-lui-và-khôi-phục">8.4. Quay lui và khôi phục<a href="#84-quay-lui-và-khôi-phục" class="hash-link" aria-label="Đường dẫn trực tiếp đến 8.4. Quay lui và khôi phục" title="Đường dẫn trực tiếp đến 8.4. Quay lui và khôi phục" translate="no">​</a></h3>
+<p>Khi nghi ngờ xóa nhầm, ưu tiên tắt dọn vật lý, dừng tác vụ liên quan và giữ log. Kiểm tra số hồ sơ đã mất nguồn trước khi cân nhắc hạ migration.</p>
+<div class="language-sql codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-sql codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token keyword" style="color:#00009f">SELECT</span><span class="token plain"> </span><span class="token function" style="color:#d73a49">count</span><span class="token punctuation" style="color:#393A34">(</span><span class="token operator" style="color:#393A34">*</span><span class="token punctuation" style="color:#393A34">)</span><span class="token plain"> </span><span class="token keyword" style="color:#00009f">AS</span><span class="token plain"> ho_so_da_mat_nguon</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">FROM</span><span class="token plain"> community_submissions</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">WHERE</span><span class="token plain"> source_document_id </span><span class="token operator" style="color:#393A34">IS</span><span class="token plain"> </span><span class="token boolean" style="color:#36acaa">NULL</span><span class="token punctuation" style="color:#393A34">;</span><br></div></code></pre></div></div>
+<p>Nếu kết quả lớn hơn 0, ràng buộc <code>NOT NULL</code> của phiên bản cũ không còn tương thích. Migration hạ cấp sẽ không tự bịa ID nguồn. Cần đánh giá khôi phục từ bản sao nhất quán hoặc sửa tiến về phía trước. Ngay cả khi kết quả bằng 0, hạ schema cũng không tự khôi phục bản ghi, thành viên hay tệp đã xóa. Chỉ quay lui đồng bộ DB, dịch vụ và kho tệp sau khi kiểm tra phương án trên bản sao tách biệt.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="9-hạn-chế-hướng-kiểm-chứng-tiếp-và-kết-luận">9. Hạn chế, hướng kiểm chứng tiếp và kết luận<a href="#9-hạn-chế-hướng-kiểm-chứng-tiếp-và-kết-luận" class="hash-link" aria-label="Đường dẫn trực tiếp đến 9. Hạn chế, hướng kiểm chứng tiếp và kết luận" title="Đường dẫn trực tiếp đến 9. Hạn chế, hướng kiểm chứng tiếp và kết luận" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="91-những-việc-còn-phải-đo-hoặc-thử-thêm">9.1. Những việc còn phải đo hoặc thử thêm<a href="#91-những-việc-còn-phải-đo-hoặc-thử-thêm" class="hash-link" aria-label="Đường dẫn trực tiếp đến 9.1. Những việc còn phải đo hoặc thử thêm" title="Đường dẫn trực tiếp đến 9.1. Những việc còn phải đo hoặc thử thêm" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Dữ liệu cũ.</strong> Không có mã riêng cho từng đợt xóa. Việc tách tệp con dựa trên liên kết, chủ, trạng thái và thời gian. Dữ liệu lịch sử trùng mốc hoặc mất quan hệ nguồn có thể cần đối chiếu thủ công.</li>
+<li class=""><strong>Lịch sử thành viên.</strong> Hệ thống xét chủ nhóm và danh sách thành viên ở thời điểm phân loại. Nếu người dùng rời rồi gia nhập lại, quy tắc hiện tại dựa trên tư cách hiện có. Chưa phân biệt nhiều giai đoạn tham gia theo từng tệp.</li>
+<li class=""><strong>Cạnh tranh.</strong> Đã kiểm tra khóa ghi tệp đang bận và lịch giải tán lỗi thời. Nên chạy thêm nhiều phiên thật cùng lúc ở thời điểm lưu, hủy, khôi phục và xử lý hạn. Đo thời gian chờ khóa, số giao dịch bị hủy và khả năng thử lại.</li>
+<li class=""><strong>Quy mô.</strong> Thử với nhóm nhiều nghìn tệp và kho nhiều phiên bản. Đo thời gian xử lý nhóm, chi phí <code>EXCEPT</code>, truy vấn tham chiếu, số lần gọi kho, bộ nhớ và thời gian phản hồi ở phân vị 95. Chưa có căn cứ khẳng định cải thiện tốc độ.</li>
+<li class=""><strong>Hạ tầng.</strong> Kiểm tra trên bucket thử có chính sách giống vận hành, mô phỏng mất kết nối, thiếu quyền liệt kê, tiến trình dừng ngay sau commit, CDN còn cache và các URL cũ. Hiện bằng chứng thử lại đến từ kho cục bộ.</li>
+<li class=""><strong>Dọn tệp.</strong> Không có lịch sử thử lại bền vững theo từng khóa. Đường dẫn ngoài quy ước cần kiểm kê riêng. Nếu chi phí quét trở thành vấn đề, có thể đánh giá hàng đợi bền vững khi giới hạn thay đổi cấu trúc được xem xét lại.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="92-kết-luận-dùng-cho-báo-cáo">9.2. Kết luận dùng cho báo cáo<a href="#92-kết-luận-dùng-cho-báo-cáo" class="hash-link" aria-label="Đường dẫn trực tiếp đến 9.2. Kết luận dùng cho báo cáo" title="Đường dẫn trực tiếp đến 9.2. Kết luận dùng cho báo cáo" translate="no">​</a></h3>
+<p>Cải tiến giải quyết ba điểm không nhất quán của hệ thống cũ. Thứ nhất, quyền khôi phục được xác định tại thời điểm thay đổi dữ liệu, nên việc tác vụ dọn chạy muộn không kéo dài thời hạn. Thứ hai, giải tán nhóm phân loại từng tệp dựa trên tư cách người tải lên, trạng thái thùng rác và sự tồn tại của bản cá nhân, đồng thời giữ nguyên bản công khai đã duyệt. Thứ ba, việc thu hồi quyền theo ID diễn ra khi thay đổi được xác nhận, còn việc gỡ tệp vật lý được kiểm tra lại sau đó.</p>
+<p>Bằng chứng thực nghiệm gồm phép phân loại đủ chín tài liệu mẫu, kiểm tra đường dẫn độc lập giữa hai bản dùng chung nội dung và đối soát thành công sau lỗi gỡ tệp giả lập. Thiết kế giữ nguyên tập bảng và quan hệ, với chi phí bổ sung là logic trong PostgreSQL, quản lý khóa và đối soát kho định kỳ. Điều kiện để đưa vào vận hành là xác minh dữ liệu cũ, đóng các đường dẫn công khai ngoài ứng dụng và kiểm thử việc dọn trên hạ tầng lưu trữ tương ứng.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="phụ-lục-bản-đồ-mã-nguồn-để-đối-chiếu-khi-bảo-vệ">Phụ lục. Bản đồ mã nguồn để đối chiếu khi bảo vệ<a href="#phụ-lục-bản-đồ-mã-nguồn-để-đối-chiếu-khi-bảo-vệ" class="hash-link" aria-label="Đường dẫn trực tiếp đến Phụ lục. Bản đồ mã nguồn để đối chiếu khi bảo vệ" title="Đường dẫn trực tiếp đến Phụ lục. Bản đồ mã nguồn để đối chiếu khi bảo vệ" translate="no">​</a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Nội dung cần chỉ ra</th><th>Đường dẫn từ thư mục gốc</th><th>Điểm bắt đầu đọc</th></tr></thead><tbody><tr><td>Vấn đề cũ</td><td><code>backend/app/jobs/scheduler.py</code> và <code>backend/app/services/document_service.py</code> tại <code>cd084d76</code></td><td><code>dissolve_workspace</code>, <code>cleanup_deleted_documents</code>, <code>permanently_delete_document</code></td></tr><tr><td>Hàm, trigger và hai khóa ngoại</td><td><code>alembic/versions/e5f6a7b8c9d0_document_lifecycle.py</code></td><td><code>upgrade</code>, <code>FUNCTIONS</code>, <code>downgrade</code></td></tr><tr><td>Ánh xạ nguồn</td><td><code>backend/app/models/document.py</code>, <code>backend/app/models/community_submission.py</code></td><td><code>source_document_id</code></td></tr><tr><td>Chủ thể và phạm vi yêu cầu</td><td><code>backend/app/routers/trash.py</code>, <code>backend/app/routers/groups.py</code>, <code>backend/app/routers/documents.py</code></td><td>Router thùng rác, lưu cá nhân, giải tán và nội dung</td></tr><tr><td>Ranh giới commit và thông báo</td><td><code>backend/app/services/document_lifecycle.py</code></td><td><code>apply_trash</code>, <code>transition</code>, <code>list_items</code></td></tr><tr><td>Lưu vào kho cá nhân</td><td><code>backend/app/services/group_service.py</code></td><td><code>save_to_personal</code></td></tr><tr><td>Cấp nội dung và hồ sơ duyệt</td><td><code>backend/app/routers/documents.py</code>, <code>backend/app/routers/library.py</code>, <code>backend/app/main.py</code></td><td><code>get_document_file</code>, truy vấn nguồn, ánh xạ mã lỗi</td></tr><tr><td>Dọn tệp và lịch nền</td><td><code>backend/app/services/storage_cleanup.py</code>, <code>backend/app/jobs/scheduler.py</code></td><td><code>collect_files</code>, <code>reconcile_storage</code>, <code>register_jobs</code></td></tr><tr><td>Kiểm chứng</td><td><code>backend/tests/test_document_lifecycle_pg.py</code>, <code>backend/tests/test_document_lifecycle_http.py</code>, <code>backend/tests/test_trash.py</code></td><td>Dữ liệu đầu vào, điều kiện kiểm tra và kết quả mong đợi ở mục 7</td></tr></tbody></table></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_WFHX"><a href="https://github.com/Nguyen06-CSE/Foundation-Project/tree/main/docs/../docs/04-co-so-du-lieu/xoa-va-giai-tan.md" target="_blank" rel="noopener noreferrer" class="theme-edit-this-page"><svg fill="currentColor" height="20" width="20" viewBox="0 0 40 40" class="iconEdit_Z9Sw" aria-hidden="true"><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"></path></g></svg>Sửa trang này</a></div><div class="col lastUpdated_JAkA"><span class="theme-last-updated">Cập nhật lần cuối<!-- --> vào <b><time datetime="2026-12-22T03:27:21.000Z" itemprop="dateModified">22 thg 12, 2026</time></b> bởi <b>Nguyen06-CSE</b></span></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Trang tài liệu"><a class="pagination-nav__link pagination-nav__link--prev" href="/Foundation-Project/co-so-du-lieu/phien-ban-tai-lieu"><div class="pagination-nav__sublabel">Trước</div><div class="pagination-nav__label">Phiên bản tệp cá nhân</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/Foundation-Project/co-so-du-lieu/ban-giao-noi-dung-xoa-va-giai-tan"><div class="pagination-nav__sublabel">Kế tiếp</div><div class="pagination-nav__label">Bàn giao nội dung vòng đời tài liệu</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#1-bối-cảnh-và-bài-toán" class="table-of-contents__link toc-highlight">1. Bối cảnh và bài toán</a><ul><li><a href="#11-một-tệp-có-thể-có-nhiều-bản-tài-liệu" class="table-of-contents__link toc-highlight">1.1. Một tệp có thể có nhiều bản tài liệu</a></li><li><a href="#12-phạm-vi-khảo-sát" class="table-of-contents__link toc-highlight">1.2. Phạm vi khảo sát</a></li></ul></li><li><a href="#2-hệ-thống-cũ-hoạt-động-ra-sao-và-gặp-vấn-đề-gì" class="table-of-contents__link toc-highlight">2. Hệ thống cũ hoạt động ra sao và gặp vấn đề gì?</a><ul><li><a href="#21-xóa-tệp-trước-khi-biết-kết-quả-giao-dịch" class="table-of-contents__link toc-highlight">2.1. Xóa tệp trước khi biết kết quả giao dịch</a></li><li><a href="#22-hạn-khôi-phục-phụ-thuộc-vào-lần-chạy-tác-vụ" class="table-of-contents__link toc-highlight">2.2. Hạn khôi phục phụ thuộc vào lần chạy tác vụ</a></li><li><a href="#23-khi-nhóm-giải-tán-bản-được-lưu-lại-có-thể-bị-xóa-mềm" class="table-of-contents__link toc-highlight">2.3. Khi nhóm giải tán, bản được lưu lại có thể bị xóa mềm</a></li><li><a href="#24-khoảng-chờ-24-giờ-chưa-bảo-vệ-đủ-dữ-liệu" class="table-of-contents__link toc-highlight">2.4. Khoảng chờ 24 giờ chưa bảo vệ đủ dữ liệu</a></li><li><a href="#25-nguyên-nhân-gốc" class="table-of-contents__link toc-highlight">2.5. Nguyên nhân gốc</a></li></ul></li><li><a href="#3-ý-tưởng-cải-tiến-và-lựa-chọn-kiến-trúc" class="table-of-contents__link toc-highlight">3. Ý tưởng cải tiến và lựa chọn kiến trúc</a><ul><li><a href="#31-mục-tiêu-có-thể-kiểm-chứng" class="table-of-contents__link toc-highlight">3.1. Mục tiêu có thể kiểm chứng</a></li><li><a href="#32-các-phương-án-đã-cân-nhắc" class="table-of-contents__link toc-highlight">3.2. Các phương án đã cân nhắc</a></li><li><a href="#33-ranh-giới-giữa-quy-tắc-dữ-liệu-và-quy-tắc-ứng-dụng" class="table-of-contents__link toc-highlight">3.3. Ranh giới giữa quy tắc dữ liệu và quy tắc ứng dụng</a></li></ul></li><li><a href="#4-triển-khai-trong-postgresql" class="table-of-contents__link toc-highlight">4. Triển khai trong PostgreSQL</a><ul><li><a href="#41-thay-đổi-nhỏ-về-cấu-trúc-thay-đổi-rõ-về-hành-vi" class="table-of-contents__link toc-highlight">4.1. Thay đổi nhỏ về cấu trúc, thay đổi rõ về hành vi</a></li><li><a href="#42-các-hàm-và-trigger-phối-hợp-như-thế-nào" class="table-of-contents__link toc-highlight">4.2. Các hàm và trigger phối hợp như thế nào?</a></li><li><a href="#43-luồng-thùng-rác-thống-nhất" class="table-of-contents__link toc-highlight">4.3. Luồng thùng rác thống nhất</a></li><li><a href="#44-xử-lý-dữ-liệu-phụ-thuộc-khi-xóa-vĩnh-viễn" class="table-of-contents__link toc-highlight">4.4. Xử lý dữ liệu phụ thuộc khi xóa vĩnh viễn</a></li></ul></li><li><a href="#5-giải-tán-nhóm-trong-một-giao-dịch" class="table-of-contents__link toc-highlight">5. Giải tán nhóm trong một giao dịch</a><ul><li><a href="#51-yêu-cầu-lưu-hủy-và-xử-lý-lịch-cũ" class="table-of-contents__link toc-highlight">5.1. Yêu cầu, lưu, hủy và xử lý lịch cũ</a></li><li><a href="#52-quyết-định-giữ-hoặc-xóa-từng-tệp" class="table-of-contents__link toc-highlight">5.2. Quyết định giữ hoặc xóa từng tệp</a></li><li><a href="#53-cập-nhật-dữ-liệu-và-kết-thúc-nhóm" class="table-of-contents__link toc-highlight">5.3. Cập nhật dữ liệu và kết thúc nhóm</a></li></ul></li><li><a href="#6-triển-khai-ở-backend-giao-diện-và-kho-tệp" class="table-of-contents__link toc-highlight">6. Triển khai ở backend, giao diện và kho tệp</a><ul><li><a href="#61-ranh-giới-giao-dịch" class="table-of-contents__link toc-highlight">6.1. Ranh giới giao dịch</a></li><li><a href="#62-vì-sao-đường-dẫn-cũ-bị-thu-hồi-dù-tệp-còn-tồn-tại" class="table-of-contents__link toc-highlight">6.2. Vì sao đường dẫn cũ bị thu hồi dù tệp còn tồn tại?</a></li><li><a href="#63-dọn-tệp-dùng-chung-và-xử-lý-cạnh-tranh" class="table-of-contents__link toc-highlight">6.3. Dọn tệp dùng chung và xử lý cạnh tranh</a></li><li><a href="#64-ba-lịch-chạy-và-ba-mục-đích-riêng" class="table-of-contents__link toc-highlight">6.4. Ba lịch chạy và ba mục đích riêng</a></li><li><a href="#65-thay-đổi-có-thể-quan-sát-trên-giao-diện" class="table-of-contents__link toc-highlight">6.5. Thay đổi có thể quan sát trên giao diện</a></li></ul></li><li><a href="#7-đánh-giá-bằng-kiểm-thử" class="table-of-contents__link toc-highlight">7. Đánh giá bằng kiểm thử</a><ul><li><a href="#71-phương-pháp-và-kết-quả-ghi-nhận" class="table-of-contents__link toc-highlight">7.1. Phương pháp và kết quả ghi nhận</a></li><li><a href="#72-sáu-ca-tích-hợp-trực-tiếp-và-nhóm-kiểm-tra-thứ-tự-commit" class="table-of-contents__link toc-highlight">7.2. Sáu ca tích hợp trực tiếp và nhóm kiểm tra thứ tự commit</a></li><li><a href="#73-ba-bằng-chứng-có-thể-đưa-lên-slide" class="table-of-contents__link toc-highlight">7.3. Ba bằng chứng có thể đưa lên slide</a></li><li><a href="#74-cách-tái-hiện-trên-môi-trường-thử-riêng" class="table-of-contents__link toc-highlight">7.4. Cách tái hiện trên môi trường thử riêng</a></li></ul></li><li><a href="#8-đưa-vào-vận-hành-và-kiểm-soát-rủi-ro" class="table-of-contents__link toc-highlight">8. Đưa vào vận hành và kiểm soát rủi ro</a><ul><li><a href="#81-kiểm-kê-trước-khi-nâng-cấp" class="table-of-contents__link toc-highlight">8.1. Kiểm kê trước khi nâng cấp</a></li><li><a href="#82-trình-tự-phát-hành-đề-xuất" class="table-of-contents__link toc-highlight">8.2. Trình tự phát hành đề xuất</a></li><li><a href="#83-theo-dõi-và-xử-lý-sự-cố" class="table-of-contents__link toc-highlight">8.3. Theo dõi và xử lý sự cố</a></li><li><a href="#84-quay-lui-và-khôi-phục" class="table-of-contents__link toc-highlight">8.4. Quay lui và khôi phục</a></li></ul></li><li><a href="#9-hạn-chế-hướng-kiểm-chứng-tiếp-và-kết-luận" class="table-of-contents__link toc-highlight">9. Hạn chế, hướng kiểm chứng tiếp và kết luận</a><ul><li><a href="#91-những-việc-còn-phải-đo-hoặc-thử-thêm" class="table-of-contents__link toc-highlight">9.1. Những việc còn phải đo hoặc thử thêm</a></li><li><a href="#92-kết-luận-dùng-cho-báo-cáo" class="table-of-contents__link toc-highlight">9.2. Kết luận dùng cho báo cáo</a></li></ul></li><li><a href="#phụ-lục-bản-đồ-mã-nguồn-để-đối-chiếu-khi-bảo-vệ" class="table-of-contents__link toc-highlight">Phụ lục. Bản đồ mã nguồn để đối chiếu khi bảo vệ</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Tài Liệu Kỹ Thuật</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/">Cổng Thông Tin (Hub)</a></li><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/tong-quan">Tổng Quan Dự Án</a></li><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/huong-dan-local">Hướng Dẫn Localhost</a></li><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/kien-truc">Kiến Trúc Hệ Thống</a></li><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/co-so-du-lieu">Cơ Sở Dữ Liệu</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Chất Lượng &amp; Nghiệp Vụ</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/tinh-nang">Đặc Tả 7 Tính Năng</a></li><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/api">Hệ Thống REST API</a></li><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/kiem-thu-va-han-che">Kiểm Thử &amp; Đảm Bảo QA</a></li><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/requirements">Đặc Tả Yêu Cầu</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Dự Án &amp; Lưu Trữ</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://github.com/Nguyen06-CSE/Foundation-Project" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub Repository<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/templates/ADR_TEMPLATE">Quy Chuẩn &amp; Biểu Mẫu</a></li><li class="footer__item"><a class="footer__link-item" href="/Foundation-Project/luu-tru/deployment-cu">Khu Lưu Trữ Lịch Sử</a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Foundation Project Team. Built with Docusaurus.</div></div></div></footer></div>
+</body>
+</html>
