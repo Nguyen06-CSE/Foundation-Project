@@ -159,7 +159,7 @@ Việc đổi thứ tự chấp nhận một sai lệch có thể sửa được
 
 Ví dụ, FastAPI biết người gửi là Bình nhờ xác thực. PostgreSQL kiểm tra Bình còn là thành viên có quyền `full` trên đúng nhóm tại lúc lưu. Sau đó backend tạo bản cá nhân trong giao dịch đang giữ khóa nhóm. Giao diện nhận kết quả và hiển thị “Đã lưu”.
 
-**Giới hạn bảo vệ.** Các hàm nhận `actor` do backend cung cấp. Phiên bản tích hợp không cài bộ role và quyền `SECURITY DEFINER` của thử nghiệm PA3. Không thể dựa vào tham số `actor` để chứng minh danh tính của người có quyền tùy ý chạy SQL. Tài khoản DB, quyền gọi hàm và quyền sửa bảng cần được quản trị riêng.
+**Giới hạn bảo vệ.** Backend cung cấp `actor` sau khi xác thực. Xóa vĩnh viễn cá nhân dùng `foundation_purge_api` gọi hàm `SECURITY DEFINER` là `personal_apply_trash`. Role này chỉ dành cho backend tin cậy. Không thể dựa vào tham số `actor` để chứng minh danh tính của người có quyền tùy ý chạy SQL. Xem [kiểm thử tích hợp PA3](./kiem-thu-pa3-xoa-tai-lieu.md).
 
 ## 4. Triển khai trong PostgreSQL
 
@@ -225,7 +225,8 @@ WHERE is_deleted AND NOT is_public;
 | Tệp gốc, ảnh, Markdown, tệp của các phiên bản | Thu đường dẫn phân biệt trước khi xóa hàng, loại chuỗi rỗng và `__bundle__` | Sau khi xóa, không còn các dòng để tra lại đường dẫn ngay |
 | `document_shares` đang chờ | Chuyển sang `withdrawn` và ghi thời điểm phản hồi | Tránh tiếp tục chấp nhận chia sẻ từ một nguồn đã bị thu hồi |
 | `notifications` | Bỏ ID và liên kết đến tài liệu bị xóa | Thông báo cũ không tiếp tục dẫn tới nội dung đã mất |
-| `document_versions`, `favorites`, `notes`, `download_logs` | Xóa theo đúng tập ID trước khi xóa `documents` | Tránh tham chiếu chặn giao dịch hoặc để lại dữ liệu phụ thuộc sai |
+| `document_versions` | Thu đường dẫn rồi xóa lịch sử trong giao dịch | Nếu FK chặn xóa cha thì lịch sử được hoàn tác |
+| `favorites`, `notes`, `download_logs` | Giữ lượt yêu thích và ghi chú của tài liệu gốc cá nhân đơn. Giữ thêm nhật ký nếu tài liệu này có lịch sử phiên bản. Các trường hợp khác vẫn dọn theo tập ID | Tham chiếu được giữ có thể khiến cả yêu cầu xóa trả 409 |
 | Nhãn liên kết, thống kê, đánh giá và dữ liệu lập chỉ mục gắn với bản bị xóa | Dùng các quy tắc xóa dây chuyền sẵn có | Giải phóng dữ liệu chỉ thuộc bản bị xóa |
 | Bản cá nhân và hồ sơ đóng góp có nguồn bị xóa | Đặt liên kết nguồn thành `NULL` | Bản độc lập và hồ sơ duyệt tiếp tục tồn tại |
 
