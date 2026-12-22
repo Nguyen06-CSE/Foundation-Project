@@ -308,6 +308,7 @@ export function DocumentListView({
             <div key={doc.id} className="flex flex-col">
               <div
                 id={`doc-${doc.id}`}
+                data-document-context-target
                 onClick={(e) => {
                   if (isBundle && onToggleBundle) {
                     handleToggleBundle(e, doc.id);
@@ -552,6 +553,7 @@ export function DocumentListView({
                         <div
                           key={childDoc.id}
                           id={`doc-${childDoc.id}`}
+                          data-document-context-target
                           onClick={() => handleRowClick(childDoc)}
                           className="group grid grid-cols-12 gap-3 px-3 py-2 items-center hover:bg-white rounded-lg transition-colors cursor-pointer mr-2"
                         >

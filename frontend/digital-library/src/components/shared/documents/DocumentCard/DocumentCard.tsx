@@ -61,6 +61,7 @@ export const DocumentCard = memo(function DocumentCard(props: DocumentCardProps)
 
   return (
     <div
+      data-document-context-target
       className={cn(
         "relative group/select rounded-xl transition-all",
         isSelected && "ring-2 ring-primary-500 ring-offset-1"

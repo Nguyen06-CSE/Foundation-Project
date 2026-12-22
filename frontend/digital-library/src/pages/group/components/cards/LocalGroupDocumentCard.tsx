@@ -130,6 +130,7 @@ export default memo(function LocalGroupDocumentCard({
   return (
     <div
       id={`doc-${document.id}`}
+      data-document-context-target
       className={cn(
         "group relative flex min-h-[290px] w-full flex-col overflow-hidden rounded-xl border shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-md",
         heat.cardBg,
