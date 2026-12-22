@@ -19,7 +19,7 @@ THUMBNAIL_DIR.mkdir(parents=True, exist_ok=True)
 MARKDOWN_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def generate_markdown(file_path: str, doc_id: int) -> Optional[str]:
+def generate_markdown(file_path: str, doc_id: int | str) -> Optional[str]:
     """
     Convert file sang Markdown. Với file text/code thì bọc trong block code.
     """
@@ -69,7 +69,7 @@ def generate_markdown(file_path: str, doc_id: int) -> Optional[str]:
         return None
 
 
-def extract_first_image_from_markdown(markdown_path: str, doc_id: Optional[int] = None) -> Optional[str]:
+def extract_first_image_from_markdown(markdown_path: str, doc_id: Optional[int | str] = None) -> Optional[str]:
     """
     Tìm ảnh đầu tiên trong file Markdown (nếu có).
     Hỗ trợ cả cú pháp Markdown ![alt](url) và thẻ HTML <img src="url">.
@@ -208,7 +208,7 @@ def extract_text(file_path: str, mime_type: str) -> str:
     return ""
 
 
-def create_thumbnail(file_path: str, mime_type: str, doc_id: int, page_number: int = 1) -> Optional[str]:
+def create_thumbnail(file_path: str, mime_type: str, doc_id: int | str, page_number: int = 1) -> Optional[str]:
     """
     Tạo thumbnail JPG. Trả về đường dẫn tương đối hoặc None nếu không hỗ trợ.
     - PDF: render trang chỉ định

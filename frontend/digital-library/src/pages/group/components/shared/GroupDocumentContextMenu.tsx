@@ -34,6 +34,7 @@ export function GroupDocumentContextMenu({ onAction, permission, markdownPath }:
       : []),
     {
       action: "save-to-personal",
+      disabled: permission === "view",
       icon: <Save className="h-4 w-4" />,
       label: "Lưu về cá nhân",
     },

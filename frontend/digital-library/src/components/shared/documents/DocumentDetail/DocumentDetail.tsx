@@ -1,3 +1,4 @@
+import { useDocumentAsset } from "@/hooks/useDocumentAsset";
 import { useEffect, useRef, useState } from "react";
 import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -179,11 +180,12 @@ export function DocumentDetail(props: SharedDocumentDetailProps = {}) {
     }
   };
 
-  const visibleTabs = showInsights
+  const file = useDocumentAsset(doc?.file_path);
+  const visibleTabs = props.readOnly ? TABS.filter(tab => tab.key === "detail" || tab.key === "content") : showInsights
     ? TABS
     : TABS.filter((tab) => tab.key !== "insights");
   const currentTab =
-    !showInsights && activeTab === "insights" ? "detail" : activeTab;
+    visibleTabs.some(tab => tab.key === activeTab) ? activeTab : "detail";
 
   const [viewMode, setViewMode] = useState<"original" | "markdown">("original");
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -194,9 +196,9 @@ export function DocumentDetail(props: SharedDocumentDetailProps = {}) {
     doc?.file_type === "application/pdf" ||
     doc?.file_type?.includes("wordprocessingml") ||
     doc?.file_type?.includes("msword") ||
-    doc?.file_path?.toLowerCase().endsWith(".pdf") ||
-    doc?.file_path?.toLowerCase().endsWith(".docx") ||
-    doc?.file_path?.toLowerCase().endsWith(".doc");
+    doc?.title?.toLowerCase().endsWith(".pdf") ||
+    doc?.title?.toLowerCase().endsWith(".docx") ||
+    doc?.title?.toLowerCase().endsWith(".doc");
 
   /**
    * Kích hoạt thao tác đổi ảnh bìa bằng Modal đa năng
@@ -249,13 +251,8 @@ export function DocumentDetail(props: SharedDocumentDetailProps = {}) {
   const iconType = MIME_TO_ICON_TYPE[doc.file_type ?? ""] ?? "default";
   const sizeLabel = formatSize(doc.file_size ?? 0);
   const uploadedAt = formatRelativeDate(doc.created_at);
-  const fileDownloadUrl = doc.file_path
-    ? `${import.meta.env.VITE_API_URL}/${doc.file_path}`
-    : "#";
-  const markdownDownloadUrl = doc.markdown_path
-    ? `${import.meta.env.VITE_API_URL}/${doc.markdown_path}`
-    : null;
-
+  const fileDownloadUrl = file?.url ?? "";
+  const markdownDownloadUrl = doc.markdown_path ?? null;
   return (
     <div className="flex flex-col gap-6 pb-10">
       <div
@@ -370,7 +367,10 @@ export function DocumentDetail(props: SharedDocumentDetailProps = {}) {
                 </div>
               )}
 
-            {currentTab === "detail" && (
+            {currentTab === "detail" && !file?.url && (
+              <p className="p-6 text-sm text-gray-500">{file ? "Không mở được tài liệu." : "Đang tải tài liệu…"}</p>
+            )}
+            {currentTab === "detail" && file?.url && (
               <TabPreview
                 doc={doc}
                 fileUrl={fileDownloadUrl}
@@ -467,7 +467,8 @@ export function DocumentDetail(props: SharedDocumentDetailProps = {}) {
               sharedBy={(doc as any).metadata?.shared_by ?? null}
             />
 
-            <DocumentActionCard
+            {!props.readOnly && <DocumentActionCard
+              groupId={doc.workspace_id}
               documentId={doc.id}
               fileTitle={doc.title}
               fileDownloadUrl={fileDownloadUrl}
@@ -491,7 +492,7 @@ export function DocumentDetail(props: SharedDocumentDetailProps = {}) {
                   queryKey: [...(props.queryKeyPrefix || ["document"]), doc.id],
                 });
               }}
-            />
+            />}
           </div>
         )}
       </div>

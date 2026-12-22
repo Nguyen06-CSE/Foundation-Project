@@ -46,6 +46,7 @@ async def test_document_file_endpoint_uses_absolute_storage_path(tmp_path, monke
         owner_id=1,
         workspace_id=None,
         is_public=False,
+        is_deleted=False,
         file_path="storage/1/document.pdf",
         file_type="application/pdf",
         title="Tài liệu",
@@ -61,7 +62,9 @@ async def test_document_file_endpoint_uses_absolute_storage_path(tmp_path, monke
         document_id=7,
         background_tasks=BackgroundTasks(),
         download=False,
-        token=None,
+        scope="personal",
+        asset="file",
+        request=SimpleNamespace(method="GET", headers={}),
         db=Session(),
         bearer_user=SimpleNamespace(id=1),
     )

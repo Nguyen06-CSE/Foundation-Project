@@ -101,6 +101,7 @@ export interface DocumentDetailPermissions {
 }
 
 export interface SharedDocumentDetailProps {
+  readOnly?: boolean;
   documentId?: number;
   fetchDocumentFn?: (id: number, fromSearch?: boolean) => Promise<any>;
   updateDocumentFn?: (id: number, data: Partial<Document>) => Promise<any>;

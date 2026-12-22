@@ -1,3 +1,4 @@
+import { DocumentImage } from "@/components/shared/documents/DocumentImage";
 // src/components/shared/documents/DocumentListView.tsx
 
 import { useState } from "react";
@@ -366,7 +367,7 @@ export function DocumentListView({
                     {isBundle ? (
                       <Package className="h-5 w-5 text-purple-600" />
                     ) : thumbnailUrl ? (
-                      <img
+                      <DocumentImage
                         src={thumbnailUrl}
                         alt={doc.title}
                         className="h-full w-full object-cover"
@@ -528,7 +529,7 @@ export function DocumentListView({
                       onAction={(action: DocumentAction) =>
                         onAction?.(action, doc.id)
                       }
-                      extraItems={extraItems}
+                      extraItems={typeof extraItems === "function" ? extraItems(String(doc.id)) : extraItems}
                     />
                   )}
                 </div>
@@ -562,7 +563,7 @@ export function DocumentListView({
                               )}
                             >
                               {cThumbnail ? (
-                                <img
+                                <DocumentImage
                                   src={cThumbnail}
                                   alt={childDoc.title}
                                   className="h-full w-full object-cover"
@@ -640,7 +641,7 @@ export function DocumentListView({
                                 onAction={(action) =>
                                   onAction?.(action, childDoc.id)
                                 }
-                                extraItems={extraItems}
+                                extraItems={typeof extraItems === "function" ? [] : extraItems}
                               />
                             )}
                           </div>

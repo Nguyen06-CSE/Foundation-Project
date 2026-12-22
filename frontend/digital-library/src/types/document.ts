@@ -47,6 +47,7 @@ export interface DocumentListItemResponse {
   preview_text?: string | null;
   tags?: Tag[];
   is_deleted?: boolean;
+  purge_at?: string | null;
   deleted_at?: string | null;
   is_orphaned?: boolean;
   orphaned_at?: string | null;
@@ -86,6 +87,7 @@ export interface DocumentQueryParams {
   category?: string;
   file_type?: string;
   uploaded_within?: string;
+  owner_id?: number;
   accessed_within?: string;
   sort?: string;
   page?: number;

@@ -315,9 +315,6 @@ async def test_hybrid_search_visibility_is_scoped_to_owner_and_group_members(mon
 
     sql = db.calls[0][0]
     assert "WITH visible AS" in sql
-    assert "NOT d.is_deleted" in sql
+    assert "FROM owned_or_group_documents(:uid) d" in sql
     assert "NOT coalesce(d.is_public,false)" in sql
-    assert "d.workspace_id IS NULL AND d.owner_id=:uid" in sql
-    assert "w.type='group'" in sql
-    assert "w.owner_id=:uid" in sql
-    assert "m.workspace_id=w.id AND m.user_id=:uid" in sql
+    assert db.calls[0][1]["uid"] == 42

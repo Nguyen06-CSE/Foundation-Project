@@ -17,10 +17,12 @@ pytestmark = pytest.mark.skipif(not URL, reason="set PHASE6_LOCAL_DATABASE_URL")
 
 
 async def _setup(session):
-    user = (await session.execute(text("SELECT id FROM users ORDER BY id LIMIT 1"))).scalar()
-    other = (await session.execute(text("SELECT id FROM users WHERE id<>:id ORDER BY id LIMIT 1"), {"id": user})).scalar()
-    if user is None or other is None:
-        pytest.skip("local database needs two existing users")
+    # Each run needs its own search scope so old documents cannot displace the fixtures.
+    user, other = (await session.execute(text("""
+        INSERT INTO users(username,email,password_hash)
+        SELECT 'insight_' || k, k || '@example.invalid', 'test'
+        FROM (SELECT gen_random_uuid() AS k FROM generate_series(1,2)) u RETURNING id
+    """))).scalars().all()
     vector_row = (await session.execute(text("""
       SELECT c.embedding::text AS embedding, r.model FROM document_chunks c
       JOIN document_index_runs r ON r.id=c.run_id
@@ -33,7 +35,7 @@ async def _setup(session):
         pytest.skip("embedding provider is not configured")
     rows = [
         ("Phase6 binary tree", "Binary tree primary key structure; OSI layers and Docker container.", "Binary tree"),
-        ("Phase6 primary key", "A primary key identifies each row in a relational table.", "Relational database"),
+        ("Phase6 primary key", "A primary key identifies each row in a relational table. A binary tree can index keys.", "Relational database"),
         ("Phase6 OSI", "The OSI model has seven networking layers.", "Networking OSI"),
         ("Phase6 Docker", "Docker packages applications into portable containers.", "Docker containers"),
         ("Phase6 duplicate", "Binary tree primary key structure.", "Duplicate"),
@@ -60,7 +62,10 @@ async def _setup(session):
     attached_tag = (await session.execute(text("INSERT INTO tags(owner_id,name) VALUES (:uid,'Networking OSI') RETURNING id"), {"uid": user})).scalar_one()
     await session.execute(text("INSERT INTO document_tags(document_id,tag_id) VALUES (:doc,:tag)"), {"doc": ids[0], "tag": attached_tag})
     await session.execute(text("INSERT INTO tags(owner_id,name) VALUES (:uid,'Binary tree')"), {"uid": user})
-    ws = (await session.execute(text("INSERT INTO workspaces(type,name,owner_id) VALUES ('group','phase6-private',:uid) RETURNING id"), {"uid": other})).scalar_one()
+    ws = (await session.execute(text("""
+        INSERT INTO workspaces(type,name,owner_id,default_member_permission,is_deleted,is_dissolving)
+        VALUES ('group','phase6-private',:uid,'view',false,false) RETURNING id
+    """), {"uid": other})).scalar_one()
     unauthorized = (await session.execute(text("""
       INSERT INTO documents(owner_id,workspace_id,title,file_path,file_type,file_size,checksum,content,is_deleted,is_public)
       VALUES (:uid,:ws,'Phase6 unauthorized','/tmp/unauth.md','md',1,'phase6-unauth','OSI Docker',false,false) RETURNING id
@@ -75,14 +80,14 @@ async def _setup(session):
 @pytest_asyncio.fixture
 async def local_db():
     engine = create_async_engine(URL, hide_parameters=True)
-    async with engine.connect() as conn:
-        async with conn.begin():
-            session = AsyncSession(conn, expire_on_commit=False)
-            try:
+    try:
+        async with engine.connect() as conn:
+            await conn.begin()
+            async with AsyncSession(conn, expire_on_commit=False) as session:
                 yield session, await _setup(session)
-            finally:
-                await session.close()
-    await engine.dispose()
+            await conn.rollback()
+    finally:
+        await engine.dispose()
 
 
 @pytest.mark.asyncio
@@ -124,8 +129,7 @@ async def test_phase6_benchmark_expected_facts(local_db, tmp_path):
             hits5 += wanted in found[:5]
         assert hits5 == len(expected), f"{mode} missed expected fixture hit@5"
         metrics[mode] = {"hit@1": hits1, "hit@5": hits5, "p50_ms": statistics.median(times), "p95_ms": sorted(times)[-1]}
-    report = os.path.join(os.path.dirname(__file__), "../../docs/99-luu-tru/bao-cao/report-codex/phase-06D-insights-benchmark-local.md")
-    os.makedirs(os.path.dirname(report), exist_ok=True)
+    report = tmp_path / "phase-06D-insights-benchmark-local.md"
     with open(report, "w") as fp:
         fp.write("# Phase 6D local insights benchmark\n\nCounts: 4 expected facts; fixture rows are rollback-only.\n\n" +
                       "\n".join(f"- {k}: `{v}`" for k, v in metrics.items()) +

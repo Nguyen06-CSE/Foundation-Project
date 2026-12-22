@@ -102,7 +102,7 @@ export function TrashPreviewModal({
             <Button
               variant="primary"
               size="sm"
-              onClick={() => {
+              disabled={document.remainingDays === 0} onClick={() => {
                 onRestore(document.id);
                 onClose();
               }}
@@ -213,8 +213,8 @@ export function TrashDetailModal({
           <Button
             variant="primary"
             size="sm"
-            onClick={() => {
-              onRestore(document.id);
+            disabled={document.remainingDays === 0} onClick={() => {
+                onRestore(document.id);
               onClose();
             }}
             className="bg-emerald-600 hover:bg-emerald-700"

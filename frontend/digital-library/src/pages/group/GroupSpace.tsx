@@ -15,7 +15,7 @@ import { groupTagService } from "@/services/tagService";
 import { groupFolderService } from "@/services/folderService";
 
 import { cn } from "@/utils/cn";
-import { formatRelativeDate } from "@/utils/formatDate";
+import PendingDissolution from "./components/PendingDissolution";
 
 import type { GroupTab } from "./types/groupSpace.types";
 import { TAB_LABELS } from "./types/groupSpace.types";
@@ -74,6 +74,7 @@ export default function GroupSpace() {
     documents,
     folders,
     members,
+    uploaders,
     invitations,
     isOwner,
     permission,
@@ -144,6 +145,10 @@ export default function GroupSpace() {
     );
   }
 
+  if (workspace.is_dissolving) {
+    return <PendingDissolution key={groupId} workspace={workspace} owner={isOwner} canSave={canManageDocuments} />;
+  }
+
   return (
     <div className="flex flex-col gap-5 pb-70">
       <div>
@@ -195,13 +200,6 @@ export default function GroupSpace() {
           />
         )}
       </Card>
-
-      {workspace.is_dissolving && workspace.dissolve_at && (
-        <div className="rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm font-medium text-orange-700">
-          Nhóm này sẽ bị giải tán vào{" "}
-          {formatRelativeDate(workspace.dissolve_at)}. Hãy lưu tài liệu bạn cần.
-        </div>
-      )}
 
       {/* Tabs chuyển đổi giữa các màn hình của Group */}
       <div className="mx-auto flex w-max flex-wrap items-center gap-1.5 rounded-xl border border-gray-200/60 bg-gray-100/80 p-1.5">
@@ -257,7 +255,7 @@ export default function GroupSpace() {
           setSelectedUploadTime={setSelectedUploadTime}
           selectedAccessTime={selectedAccessTime}
           setSelectedAccessTime={setSelectedAccessTime}
-          members={members}
+          members={uploaders}
           selectedUploaderId={selectedUploaderId}
           setSelectedUploaderId={setSelectedUploaderId}
           hasNextPage={hasNextPage}
@@ -284,9 +282,11 @@ export default function GroupSpace() {
           onDissolve={() =>
             groupService
               .dissolve(groupId)
-              .then(() =>
-                queryClient.invalidateQueries({ queryKey: ["group", groupId] }),
-              )
+              .then(async () => {
+                await queryClient.invalidateQueries({ queryKey: ["group", groupId] });
+                await queryClient.invalidateQueries({ queryKey: ["groups"] });
+                await queryClient.invalidateQueries({ queryKey: ["my-invitations"] });
+              })
           }
         />
       )}

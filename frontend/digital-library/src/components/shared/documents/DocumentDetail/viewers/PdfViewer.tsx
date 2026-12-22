@@ -9,17 +9,7 @@ export function PdfViewer({
   fileUrl,
 }: PdfViewerProps) {
 
-  // --- BẮT ĐẦU XỬ LÝ LỖI URL ---
-  // 1. Giải mã URL để sửa lỗi https%3A// thành https://
-  let cleanUrl = decodeURIComponent(fileUrl || "");
-  
-  // 2. Lọc bỏ Base URL của Backend nếu Component cha lỡ nối nhầm vào
-  // (Tìm chữ 'http' xuất hiện cuối cùng trong chuỗi và cắt lấy từ đó trở về sau)
-  const realHttpIndex = cleanUrl.lastIndexOf("http");
-  if (realHttpIndex > 0) {
-    cleanUrl = cleanUrl.substring(realHttpIndex);
-  }
-  // --- KẾT THÚC XỬ LÝ LỖI URL ---
+  const cleanUrl = fileUrl;
 
   return (
     <div className="h-full w-full flex flex-col items-center gap-3">

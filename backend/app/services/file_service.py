@@ -15,7 +15,7 @@ from app.core.config import ROOT_DIR, settings, s3_client
 from app.utils.checksum import compute_file_checksum
 
 
-async def save_upload_file(upload: UploadFile, owner_id: int) -> str:
+async def save_upload_file(upload: UploadFile, owner_id: int, *, db: AsyncSession | None = None) -> str:
     """
     Lưu file tải lên: hỗ trợ linh động cả Local Storage và Cloudflare R2.
     Trả về file_key tương đối (VD: storage/6/uuid.docx).
@@ -24,6 +24,9 @@ async def save_upload_file(upload: UploadFile, owner_id: int) -> str:
     safe_name = f"{uuid.uuid4().hex}{suffix}"
     file_key = f"storage/{owner_id}/{safe_name}"
 
+    if db is not None:
+        from app.services.storage_cleanup import lock_write
+        await lock_write(db, file_key)
     content = await upload.read()
     await upload.seek(0)
 
@@ -185,24 +188,6 @@ def local_file_copy(key_or_url: str, suffix: str = "") -> Iterator[Path | None]:
             resolved_path.unlink(missing_ok=True)
 
 
-def get_file_url(file_key: str | None) -> str | None:
-    """
-    Helper chuẩn hóa file_key thành URL gửi về Frontend.
-    - Cloud: URL Cloudflare R2 công khai.
-    - Local: URL tương đối /storage/... phục vụ qua StaticFiles.
-    """
-    if not file_key:
-        return None
-    if file_key.startswith("http://") or file_key.startswith("https://") or file_key.startswith("data:"):
-        return file_key
-    clean_key = file_key.lstrip('/')
-    if getattr(settings, "STORAGE_BACKEND", "local") != "local" and settings.MINIO_PUBLIC_URL:
-        return f"{settings.MINIO_PUBLIC_URL.rstrip('/')}/{clean_key}"
-    # return f"/{clean_key}"
-    # Nếu chạy local, trả về URL tương đối để frontend có thể truy cập qua StaticFiles và do chuổi JSON trả về đã có /storage/... nên không cần thêm /storage nữa
-    return f"{clean_key}"
-
-
 def safe_remove(path: str | None) -> None:
     """
     Xóa file an toàn: xóa trên Cloudflare R2 (nếu ở cloud) và xóa file local (nếu tồn tại).
@@ -224,29 +209,3 @@ def safe_remove(path: str | None) -> None:
             local_path.unlink()
     except OSError:
         pass
-
-
-async def remove_file_if_unreferenced(
-    db: AsyncSession, 
-    path: str | None, 
-    exclude_doc_ids: list[int] | set[int] | None = None
-) -> None:
-    """Xóa file trên storage chỉ khi không còn bất kỳ Document nào khác tham chiếu tới nó."""
-    if not path or path == "__bundle__":
-        return
-    from sqlalchemy import func, or_, select
-    from app.models.document import Document
-
-    query = select(func.count(Document.id)).where(
-        or_(
-            Document.file_path == path,
-            Document.thumbnail_path == path,
-            Document.markdown_path == path,
-        )
-    )
-    if exclude_doc_ids:
-        query = query.where(Document.id.not_in(exclude_doc_ids))
-    count = (await db.execute(query)).scalar() or 0
-    if count == 0:
-        safe_remove(path)
-

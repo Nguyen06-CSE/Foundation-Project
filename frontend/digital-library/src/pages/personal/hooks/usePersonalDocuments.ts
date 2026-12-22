@@ -184,42 +184,10 @@ export function usePersonalDocuments(
     (action: DocumentAction | string, documentId: string) => {
       if (action === "view") {
         navigate(`/ca-nhan/tai-lieu/${documentId}`);
-      } else if (action === "download") {
-        const targetDoc = rawDocuments.find((d) => d.id.toString() === documentId);
-        if (targetDoc) {
-          activityService.downloadDocumentFile(targetDoc.id, targetDoc.title || "document").catch((err) => {
-            console.error("Lỗi khi tải file qua API, fallback:", err);
-            if (targetDoc.file_path) {
-              const fileDownloadUrl = `${import.meta.env.VITE_API_URL}/${targetDoc.file_path}`;
-              const link = document.createElement("a");
-              link.href = fileDownloadUrl;
-              link.download = targetDoc.title;
-              link.target = "_blank";
-              link.rel = "noreferrer";
-              document.body.appendChild(link);
-              link.click();
-              document.body.removeChild(link);
-            }
-          });
-        } else {
-          alert("Không tìm thấy thông tin tài liệu để tải xuống.");
-        }
-      } else if (action === "download-markdown") {
-        const targetDoc = rawDocuments.find((d) => d.id.toString() === documentId);
-        const mdPath = targetDoc?.markdown_path;
-        if (mdPath) {
-          const fileDownloadUrl = `${import.meta.env.VITE_API_URL}/${mdPath}`;
-          const link = document.createElement("a");
-          link.href = fileDownloadUrl;
-          link.download = `${targetDoc.title || "document"}.md`;
-          link.target = "_blank";
-          link.rel = "noreferrer";
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-        } else {
-          alert("Tài liệu không có tệp Markdown để tải xuống.");
-        }
+      } else if (action === "download" || action === "download-markdown") {
+        const target = rawDocuments.find(d => d.id.toString() === documentId);
+        if (target) void activityService.downloadDocumentFile(target.id, target.title, undefined, action === "download-markdown")
+          .catch(() => alert("Không thể tải tài liệu. Vui lòng kiểm tra lại quyền truy cập."));
       } else if (action === "share") {
         const docToShare = rawDocuments.find((d) => d.id.toString() === documentId);
         if (docToShare) {

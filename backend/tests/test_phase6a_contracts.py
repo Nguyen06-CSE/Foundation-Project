@@ -150,7 +150,7 @@ async def test_add_files_bundle_valid_then_empty_rolls_back_and_removes_object(m
     db.commit = AsyncMock()
     saved = tmp_path / "storage" / "1" / "valid.md"
     saved.parent.mkdir(parents=True)
-    async def save(upload, owner):
+    async def save(upload, owner, *, db):
         saved.write_bytes(await upload.read()); await upload.seek(0); return str(saved)
     monkeypatch.setattr(documents, "save_upload_file", save)
     with pytest.raises(HTTPException) as exc:

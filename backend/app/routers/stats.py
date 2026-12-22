@@ -115,7 +115,7 @@ async def get_my_stats(
     recent_query = (
         select(DownloadLog, User.full_name, User.username, Document.title)
         .outerjoin(User, DownloadLog.user_id == User.id)
-        .outerjoin(Document, DownloadLog.document_id == Document.id)
+        .join(Document, DownloadLog.document_id == Document.id)
     )
     if scope == "my_documents":
         recent_query = recent_query.where(Document.owner_id == current_user.id)
@@ -180,13 +180,7 @@ async def get_my_stats(
         # One row per document/topic prevents multiple tags from multiplying read counts.
         rows = (await db.execute(text("""
             WITH visible AS (
-              SELECT d.id,d.subject_id,d.owner_id,d.workspace_id
-              FROM documents d WHERE NOT d.is_deleted
-                AND ((d.workspace_id IS NULL AND d.owner_id=:uid)
-                  OR EXISTS (SELECT 1 FROM workspaces w WHERE w.id=d.workspace_id
-                    AND w.type='group' AND NOT w.is_deleted AND
-                    (w.owner_id=:uid OR EXISTS (SELECT 1 FROM workspace_members m
-                      WHERE m.workspace_id=w.id AND m.user_id=:uid))))
+              SELECT d.id,d.subject_id,d.owner_id,d.workspace_id FROM owned_or_group_documents(:uid) d
             ), reads AS (
               SELECT dl.document_id,count(*) AS views,
                      count(*) FILTER (WHERE dl.extra_data->>'source'='search') AS search_views
@@ -210,13 +204,7 @@ async def get_my_stats(
             faculty_groups[row["faculty_name"] or "Chưa phân loại"].append(row)
         tag_rows = (await db.execute(text("""
             WITH visible AS (
-              SELECT d.id,d.owner_id,d.workspace_id
-              FROM documents d WHERE NOT d.is_deleted AND
-                ((d.workspace_id IS NULL AND d.owner_id=:uid)
-                  OR EXISTS (SELECT 1 FROM workspaces w WHERE w.id=d.workspace_id
-                    AND w.type='group' AND NOT w.is_deleted AND
-                    (w.owner_id=:uid OR EXISTS (SELECT 1 FROM workspace_members m
-                      WHERE m.workspace_id=w.id AND m.user_id=:uid))))
+              SELECT d.id,d.owner_id,d.workspace_id FROM owned_or_group_documents(:uid) d
             ), reads AS (
               SELECT dl.document_id,count(*) AS views,
                      count(*) FILTER (WHERE dl.extra_data->>'source'='search') AS search_views

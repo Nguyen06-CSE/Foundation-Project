@@ -99,7 +99,7 @@ export function CodeViewer({ documentId, filePath, title }: CodeViewerProps) {
 
     const fetchAndHighlight = async () => {
       try {
-        const res = await api.get<string>(`/documents/${documentId}/raw`, {
+        const res = await api.get<string>(filePath || `/documents/${documentId}/raw`, {
           responseType: "text",
         });
 
@@ -111,7 +111,7 @@ export function CodeViewer({ documentId, filePath, title }: CodeViewerProps) {
 
         // Suy đoán ngôn ngữ từ filePath hoặc title
         let lang = "text";
-        const candidateName = filePath || title || "";
+        const candidateName = title || "";
         if (candidateName) {
           const ext = candidateName.split(".").pop()?.toLowerCase() || "";
           if (EXTENSION_TO_LANG_MAP[ext]) {

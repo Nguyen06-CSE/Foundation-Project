@@ -81,6 +81,7 @@ class DocumentQueryService:
         file_type: Optional[str] = None,
         uploaded_within: Optional[str] = None,
         accessed_within: Optional[str] = None,
+        owner_id: Optional[int] = None,
         sort: str = "trending",
         page: int = 1,
         page_size: int = 20,
@@ -114,6 +115,9 @@ class DocumentQueryService:
                 Document.is_deleted == False,
                 Document.bundle_parent_id.is_(None),
             )
+
+        if scope == "group" and owner_id is not None:
+            query = query.where(Document.owner_id == owner_id)
 
         # 2. Bộ lọc Thư mục (Folder) theo cơ chế Tag
         if folder_id is not None:

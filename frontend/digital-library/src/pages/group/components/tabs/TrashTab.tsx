@@ -1,6 +1,6 @@
 // frontend/digital-library/src/pages/group/components/tabs/TrashTab.tsx
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ArchiveRestore,
@@ -18,7 +18,7 @@ import {
 
 import { groupService } from "@/services/groupService";
 import { formatSize } from "@/utils/formatSize";
-import { groupDocsIntoBatches } from "@/utils/trashUtils";
+import { groupDocsIntoBatches, remainingDaysAt } from "@/utils/trashUtils";
 import type { TrashDocument } from "@/types/trash";
 import {
   TrashStatCard,
@@ -56,16 +56,29 @@ export default function TrashTab({ documents = [], groupId }: TrashTabProps) {
   const [inspectDoc, setInspectDoc] = useState<TrashDocument | null>(null);
 
   // Lọc tài liệu theo từ khóa tìm kiếm & hạn lưu trữ
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const [actionError, setActionError] = useState("");
+  const onError = () => {
+    setActionError("Không thể xử lý mục đã chọn. Hãy kiểm tra quyền và hạn khôi phục.");
+    void queryClient.invalidateQueries({ queryKey: ["group-trash", groupId] });
+  };
   const filteredDocs = useMemo(() => {
     return documents.filter((doc: any) => {
       const name = (doc.title || doc.file_name || doc.name || "").toLowerCase();
       const matchSearch =
         !searchQuery.trim() || name.includes(searchQuery.toLowerCase());
-      const days = doc.remaining_days ?? doc.remainingDays ?? 30;
+      const days = remainingDaysAt(doc.purge_at, now);
       const matchUrgent = !filterUrgent || days <= 7;
-      return matchSearch && matchUrgent;
+      return matchSearch && matchUrgent && (doc.bundle_parent_id == null || !documents.some(
+        (parent: { id: number; deleted_at?: string | null }) =>
+          parent.id === doc.bundle_parent_id && parent.deleted_at === doc.deleted_at
+      ));
     });
-  }, [documents, searchQuery, filterUrgent]);
+  }, [documents, searchQuery, filterUrgent, now]);
 
   // Gom nhóm tài liệu theo ngày xóa
   const batches = useMemo(
@@ -73,6 +86,9 @@ export default function TrashTab({ documents = [], groupId }: TrashTabProps) {
     [filteredDocs]
   );
 
+  const restorable = new Set(batches.flatMap(batch =>
+    batch.documents.filter(doc => doc.remainingDays > 0).map(doc => doc.id)
+  ));
   const allVisibleDocIds = useMemo(
     () => batches.flatMap((b) => b.docIds),
     [batches]
@@ -80,14 +96,14 @@ export default function TrashTab({ documents = [], groupId }: TrashTabProps) {
 
   // Mutation: Khôi phục tài liệu về nhóm
   const restoreMutation = useMutation({
+    onError,
+    onMutate: () => setActionError(""),
     mutationFn: async (docIds: number[]) => {
-      await Promise.all(
-        docIds.map((docId) => groupService.restoreFromTrash(groupId, docId))
-      );
+      await groupService.restoreSelected(groupId, docIds);
     },
     onSuccess: (_, restoredIds) => {
       queryClient.invalidateQueries({ queryKey: ["group-trash", groupId] });
-      queryClient.invalidateQueries({ queryKey: ["group-documents", groupId] });
+      queryClient.invalidateQueries({ queryKey: ["documents", `group:${groupId}`] });
       setSelectedDocIds((prev) =>
         prev.filter((id) => !restoredIds.includes(id))
       );
@@ -96,10 +112,10 @@ export default function TrashTab({ documents = [], groupId }: TrashTabProps) {
 
   // Mutation: Xóa vĩnh viễn tài liệu khỏi nhóm
   const permanentDeleteMutation = useMutation({
+    onError,
+    onMutate: () => setActionError(""),
     mutationFn: async (docIds: number[]) => {
-      await Promise.all(
-        docIds.map((id) => groupService.permanentDeleteFromTrash(groupId, id))
-      );
+      await groupService.purgeSelected(groupId, docIds);
     },
     onSuccess: (_, deletedIds) => {
       queryClient.invalidateQueries({ queryKey: ["group-trash", groupId] });
@@ -112,6 +128,8 @@ export default function TrashTab({ documents = [], groupId }: TrashTabProps) {
 
   // Mutation: Dọn sạch toàn bộ thùng rác nhóm
   const emptyTrashMutation = useMutation({
+    onError,
+    onMutate: () => setActionError(""),
     mutationFn: () => groupService.emptyTrash(groupId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["group-trash", groupId] });
@@ -185,6 +203,7 @@ export default function TrashTab({ documents = [], groupId }: TrashTabProps) {
   return (
     <div className="flex flex-col gap-6">
       {/* Header + Bulk Actions Toolbar phong cách Paperless-ngx */}
+      {actionError && <p role="alert" className="text-sm text-red-600">{actionError}</p>}
       <section className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h2 className="text-xl font-semibold text-gray-900">Thùng rác nhóm</h2>
@@ -207,8 +226,8 @@ export default function TrashTab({ documents = [], groupId }: TrashTabProps) {
 
           <button
             type="button"
-            disabled={selectedDocIds.length === 0 || isProcessing}
-            onClick={() => restoreMutation.mutate(selectedDocIds)}
+            disabled={!selectedDocIds.some(id => restorable.has(id)) || isProcessing}
+            onClick={() => restoreMutation.mutate(selectedDocIds.filter(id => restorable.has(id)))}
             className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-xs font-medium text-emerald-700 shadow-2xs transition-colors hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <RotateCcw className="h-4 w-4" />

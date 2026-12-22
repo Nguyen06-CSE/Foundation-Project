@@ -1,3 +1,4 @@
+import { DocumentImage } from "@/components/shared/documents/DocumentImage";
 // src/components/shared/FileDocumentCard.tsx
 
 import { useState, useRef, useEffect, memo } from "react";
@@ -326,7 +327,7 @@ export const FileDocumentCard = memo(function FileDocumentCard({
             isExpanded ? (
               /* Chế độ Quick Look: giữ nguyên tỉ lệ ngang, cho phép dài tự nhiên để lăn chuột */
               <div className="flex min-h-full w-full items-center justify-center bg-gray-900/5">
-                <img
+                <DocumentImage
                   src={thumbnailUrl}
                   alt={document.name}
                   loading="lazy"
@@ -338,7 +339,7 @@ export const FileDocumentCard = memo(function FileDocumentCard({
               </div>
             ) : (
               /* Chế độ Card bình thường: ép vào khung cố định và cắt phần dư phía dưới */
-              <img
+              <DocumentImage
                 src={thumbnailUrl}
                 alt={document.name}
                 loading="lazy"

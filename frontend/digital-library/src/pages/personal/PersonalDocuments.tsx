@@ -194,6 +194,7 @@ export function PersonalDocuments() {
       />
 
       <PersonalDocumentsSection
+        enableVersions
         docsLoading={docsLoading}
         isFetching={isFetching}
         filteredDocCards={filteredDocCards}

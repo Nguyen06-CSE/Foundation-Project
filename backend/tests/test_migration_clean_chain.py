@@ -13,7 +13,7 @@ from alembic.script import ScriptDirectory
 BRIDGE = "c9d0e1f2a3b4"
 BASE = "dae4972dff87"
 F844 = "f844331e6c1e"
-HEAD = "b7d8e9f0a1b2"
+HEAD = "f6a7b8c9d0e1"
 
 
 def _script() -> ScriptDirectory:
@@ -78,8 +78,12 @@ def test_clean_chain_upgrade_from_empty_database():
             "folders", "subjects", "document_ratings", "community_submissions", "folder_tags",
             "document_index_runs", "document_chunks",
         } <= tables
-        cur.execute("SELECT extversion FROM pg_extension WHERE extname = 'vector'")
-        assert cur.fetchone() is not None
+        cur.execute("SELECT extname FROM pg_extension WHERE extname IN ('vector', 'btree_gist')")
+        assert {row[0] for row in cur.fetchall()} == {"vector", "btree_gist"}
+        cur.execute("SELECT refresh_document_stats()")
+        assert cur.fetchone()[0] == 0
+        cur.execute("SELECT count(*) FROM owned_or_group_documents(1)")
+        assert cur.fetchone()[0] == 0
         cur.execute(
             "SELECT udt_name FROM information_schema.columns "
             "WHERE table_name = 'document_chunks' AND column_name = 'embedding'"

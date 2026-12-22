@@ -1,3 +1,4 @@
+import { activityService } from "@/services/activityService";
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -258,30 +259,9 @@ export default function SharedWithMe() {
         );
         break;
       case "download":
-        if (targetCard?.file_path) {
-          const url = `${import.meta.env.VITE_API_URL}/${targetCard.file_path}`;
-          const link = window.document.createElement("a");
-          link.href = url;
-          link.download = targetCard.name;
-          link.target = "_blank";
-          link.rel = "noreferrer";
-          window.document.body.appendChild(link);
-          link.click();
-          window.document.body.removeChild(link);
-        }
-        break;
       case "download-markdown":
-        if (targetCard?.markdown_path) {
-          const url = `${import.meta.env.VITE_API_URL}/${targetCard.markdown_path}`;
-          const link = window.document.createElement("a");
-          link.href = url;
-          link.download = `${targetCard.name || "document"}.md`;
-          link.target = "_blank";
-          link.rel = "noreferrer";
-          window.document.body.appendChild(link);
-          link.click();
-          window.document.body.removeChild(link);
-        }
+        void activityService.downloadDocumentFile(numId, targetCard?.name || "document", undefined, action === "download-markdown")
+          .catch(() => alert("Không thể tải tài liệu. Vui lòng kiểm tra lại quyền truy cập."));
         break;
       case "share":
         if (targetCard) {

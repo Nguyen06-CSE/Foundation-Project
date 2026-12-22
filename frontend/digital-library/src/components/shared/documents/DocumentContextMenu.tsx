@@ -77,6 +77,10 @@ export function DocumentContextMenu({
   useEffect(() => {
     if (!isOpen) return;
 
+    const menu = menuRef.current;
+    if (menu && menu.getBoundingClientRect().bottom > window.innerHeight) {
+      menu.style.top = Math.max(4, window.innerHeight - menu.offsetHeight - 4) + "px";
+    }
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
       if (
@@ -89,7 +93,8 @@ export function DocumentContextMenu({
       }
     };
 
-    const handleScrollOrResize = () => {
+    const handleScrollOrResize = (event: Event) => {
+      if (event.target === menu) return;
       setIsOpen(false);
     };
 
@@ -158,7 +163,7 @@ export function DocumentContextMenu({
               top: `${coords.top}px`,
               right: `${coords.right}px`,
             }}
-            className="z-[9999] min-w-[210px] rounded-xl border border-gray-100 bg-white p-1.5 shadow-lg animate-in fade-in zoom-in-95"
+            className="z-[9999] max-h-[95vh] overflow-auto min-w-[210px] rounded-xl border border-gray-100 bg-white p-1.5 shadow-lg animate-in fade-in zoom-in-95"
             onClick={(e) => e.stopPropagation()}
           >
             {displayItems.map((item, index) => {

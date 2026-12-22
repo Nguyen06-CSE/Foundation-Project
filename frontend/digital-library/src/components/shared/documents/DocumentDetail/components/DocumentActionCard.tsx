@@ -21,6 +21,7 @@ import { activityService } from "@/services/activityService";
 interface DocumentActionCardProps {
   documentId?: number;
   fileTitle: string;
+  groupId?: number | null;
   fileDownloadUrl: string;
   markdownDownloadUrl: string | null;
   fileTypeLabel: string;
@@ -42,6 +43,7 @@ export function DocumentActionCard({
   documentId,
   fileTitle,
   fileDownloadUrl,
+  groupId,
   markdownDownloadUrl,
   fileTypeLabel,
   canEdit,
@@ -75,21 +77,13 @@ export function DocumentActionCard({
   }, [isDownloadMenuOpen]);
 
   const handleDownloadOriginal = async () => {
-    if (documentId) {
-      try {
-        await activityService.downloadDocumentFile(documentId, fileTitle);
-        onDownloadSuccess?.();
-        return;
-      } catch (err) {
-        console.error("Lỗi khi tải file qua API, dùng fallback link:", err);
-      }
+    if (!documentId) return;
+    try {
+      await activityService.downloadDocumentFile(documentId, fileTitle, groupId);
+      onDownloadSuccess?.();
+    } catch {
+      alert("Không thể tải tài liệu. Vui lòng kiểm tra lại quyền truy cập.");
     }
-    const link = window.document.createElement("a");
-    link.href = fileDownloadUrl;
-    link.download = fileTitle;
-    link.target = "_blank";
-    link.click();
-    onDownloadSuccess?.();
   };
 
   const handleDeleteClick = () => {
@@ -166,19 +160,19 @@ export function DocumentActionCard({
               </span>
             </button>
 
-            <a
-              href={markdownDownloadUrl}
-              download={`${fileTitle}.md`}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => setIsDownloadMenuOpen(false)}
+            <button
+              onClick={() => {
+                setIsDownloadMenuOpen(false);
+                if (documentId) void activityService.downloadDocumentFile(documentId, fileTitle, groupId, true)
+                  .catch(() => alert("Không thể tải bản Markdown."));
+              }}
               className="flex items-center justify-between px-3 py-2 text-sm font-medium text-primary-600 hover:bg-primary-50 rounded-lg transition-colors border-t border-gray-100"
             >
               <span>Tải về định dạng Markdown</span>
               <span className="text-xs font-bold bg-primary-100 text-primary-700 px-1.5 py-0.5 rounded">
                 .MD
               </span>
-            </a>
+            </button>
           </div>
         )}
       </div>

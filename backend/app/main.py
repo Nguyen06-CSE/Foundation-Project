@@ -3,7 +3,8 @@
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DBAPIError
 
 from app.routers import workspace_tags
 from app.routers.academic import router as academic_router
@@ -37,7 +38,7 @@ app = FastAPI(
     version="0.1.0",
 )
 
-# Đảm bảo thư mục lưu trữ thumbnail tồn tại và mount static path kèm cache header
+# Nội dung tài liệu chỉ được phục vụ sau khi kiểm tra quyền theo ID.
 STORAGE_DIR = ROOT_DIR / "storage"
 os.makedirs(STORAGE_DIR / "thumbnails", exist_ok=True)
 os.makedirs(STORAGE_DIR / "personal", exist_ok=True)
@@ -46,16 +47,22 @@ os.makedirs(STORAGE_DIR / "orphaned", exist_ok=True)
 os.makedirs(STORAGE_DIR / "community", exist_ok=True)
 os.makedirs(STORAGE_DIR / "markdowns", exist_ok=True)
 
-class CachedStaticFiles(StaticFiles):
-    """Phục vụ file tĩnh kèm Cache-Control header chuẩn HTTP"""
-    def file_response(self, *args, **kwargs):
-        response = super().file_response(*args, **kwargs)
-        if response.status_code == 200:
-            # 3600s (1h) cân bằng giữa HTTP caching và làm mới khi file được update
-            response.headers["Cache-Control"] = "public, max-age=3600"
-        return response
 
-app.mount("/storage", CachedStaticFiles(directory=str(STORAGE_DIR)), name="storage")
+@app.exception_handler(DBAPIError)
+async def handle_data_rule(request, error):
+    errors = {
+        "P4003": (403, "Bạn không có quyền thực hiện thao tác này"),
+        "P4004": (404, "Không tìm thấy nhóm hoặc tài liệu"),
+        "P4024": (409, "Trạng thái hoặc thời hạn giải tán không cho phép thao tác này"),
+        "P4090": (409, "Gói đã duyệt thiếu tệp công khai. Cần kiểm tra trước khi xóa nguồn."),
+        "P4030": (409, "Tài liệu đã hết hạn khôi phục hoặc thiếu ngày xóa"),
+    }
+    code = getattr(error.orig, "sqlstate", None)
+    if code not in errors:
+        raise error
+    status, detail = errors[code]
+    return JSONResponse(status_code=status, content={"detail": detail})
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -101,40 +108,7 @@ app.include_router(shares_router)
 
 @app.on_event("startup")
 async def startup():
-    # Fallback DDL (Batch 3): Giữ lại như cơ chế dự phòng an toàn cho đến khi toàn bộ
-    # môi trường triển khai (Docker Compose / Systemd) xác nhận runner migration độc lập.
-    try:
-        from sqlalchemy import text
-        from app.core.database import AsyncSessionLocal
-        async with AsyncSessionLocal() as db:
-            await db.execute(text("ALTER TABLE notifications ALTER COLUMN type TYPE VARCHAR(50)"))
-            await db.execute(text("ALTER TABLE notifications ADD COLUMN IF NOT EXISTS link VARCHAR(255)"))
-            await db.execute(
-                text(
-                    """
-                    CREATE TABLE IF NOT EXISTS user_todos (
-                        id SERIAL PRIMARY KEY,
-                        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-                        title VARCHAR(255) NOT NULL,
-                        note TEXT,
-                        task_type VARCHAR(30) NOT NULL DEFAULT 'custom',
-                        document_id INTEGER REFERENCES documents(id) ON DELETE SET NULL,
-                        workspace_id INTEGER REFERENCES workspaces(id) ON DELETE SET NULL,
-                        start_at TIMESTAMPTZ,
-                        due_at TIMESTAMPTZ,
-                        priority VARCHAR(10) NOT NULL DEFAULT 'normal',
-                        remind_before_minutes INTEGER DEFAULT 30,
-                        reminded_at TIMESTAMPTZ,
-                        completed_at TIMESTAMPTZ,
-                        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-                        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
-                    )
-                    """
-                )
-            )
-            await db.commit()
-    except Exception:
-        pass
+    # All schema changes run through Alembic before workers start.
     if not scheduler.running:
         register_jobs()
         scheduler.start()

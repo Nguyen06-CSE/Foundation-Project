@@ -19,6 +19,8 @@ from app.models.notification import Notification
 from app.models.tag import Tag
 from app.models.user import User
 from app.models.workspace import Workspace
+from app.models.workspace_member import WorkspaceMember
+from app.services.document_lifecycle import check_group_open
 from app.schemas.document import ProcessingOut
 from app.schemas.share import (
     DocumentShareOut,
@@ -35,7 +37,7 @@ from app.services.group_service import get_member_permission
 router = APIRouter(prefix="/shares", tags=["shares"])
 
 
-async def _record_share_log(
+def _record_share_log(
     db: AsyncSession,
     document_id: int,
     user_id: int,
@@ -54,34 +56,6 @@ async def _record_share_log(
             extra_data=extra_data or {},
         )
     )
-    now_utc = datetime.now(timezone.utc)
-    is_share = action == ActivityAction.SHARED
-
-    # PostgreSQL atomic upsert: ngăn chặn triệt để UniqueViolationError trên document_stats_pkey
-    stats_stmt = (
-        pg_insert(DocumentStats)
-        .values(
-            document_id=document_id,
-            view_count=0,
-            download_count=0,
-            save_count=0,
-            share_count=1 if is_share else 0,
-            unique_viewers=0,
-            trending_score=2.0,
-            last_activity_at=now_utc,
-            updated_at=now_utc,
-        )
-        .on_conflict_do_update(
-            index_elements=[DocumentStats.document_id],
-            set_={
-                "share_count": DocumentStats.share_count + (1 if is_share else 0),
-                "trending_score": func.coalesce(DocumentStats.trending_score, 0.0) + 2.0,
-                "last_activity_at": now_utc,
-                "updated_at": now_utc,
-            },
-        )
-    )
-    await db.execute(stats_stmt)
 
 
 async def _resolve_target_users(
@@ -223,14 +197,14 @@ async def _copy_doc_to_user(
 
     # Ghi log hoạt động 2 phía:
     # 1. Phía người nhận (trên bản sao new_doc): ghi nhận người gửi đã chia sẻ & người nhận đã nhận
-    await _record_share_log(
+    _record_share_log(
         db,
         document_id=new_doc.id,
         user_id=from_user.id,
         action=ActivityAction.SHARED,
         extra_data={"source_document_id": src_doc.id, "to_user_id": target_user_id},
     )
-    await _record_share_log(
+    _record_share_log(
         db,
         document_id=new_doc.id,
         user_id=target_user_id,
@@ -238,7 +212,7 @@ async def _copy_doc_to_user(
         extra_data={"source_document_id": src_doc.id, "from_user_id": from_user.id},
     )
     # 2. Phía người gửi (trên tài liệu gốc src_doc): ghi nhận người nhận đã nhận tài liệu
-    await _record_share_log(
+    _record_share_log(
         db,
         document_id=src_doc.id,
         user_id=target_user_id,
@@ -257,7 +231,7 @@ async def _validate_sources(
 
     if workspace_id is not None:
         perm = await get_member_permission(db, workspace_id, user_id)
-        ws = await db.get(Workspace, workspace_id)
+        ws = await check_group_open(db, workspace_id)
         if not ws or ws.is_deleted:
             raise HTTPException(404, "Không tìm thấy nhóm")
         if ws.owner_id != user_id:
@@ -637,7 +611,7 @@ async def create_share(
             src_meta["is_shared"] = True
             src_meta["last_shared_at"] = now_iso
             doc.metadata_ = src_meta
-            await _record_share_log(
+            _record_share_log(
                 db,
                 document_id=doc.id,
                 user_id=current_user.id,
@@ -739,6 +713,7 @@ async def list_received_shares(
     out_list: List[DocumentShareOut] = []
     for s in active_shares:
         item = DocumentShareOut.model_validate(s)
+        item.source_document = None
         if item.document:
             if item.document.is_bundle:
                 item.document.bundle_children_count = counts_map.get(
@@ -777,6 +752,8 @@ async def list_pending_shares(
         .where(
             DocumentShare.to_user_id == current_user.id,
             DocumentShare.status == "pending",
+            ~select(Workspace.id).where(Workspace.id == DocumentShare.source_workspace_id,
+                                        Workspace.is_dissolving.is_(True)).exists(),
         )
         .order_by(desc(DocumentShare.created_at))
     )
@@ -794,7 +771,13 @@ async def list_pending_shares(
     if expired_ids:
         await db.commit()
 
-    return valid_shares
+    results = []
+    for share in valid_shares:
+        item = DocumentShareOut.model_validate(share)
+        if item.source_document:
+            item.source_document.content = None
+        results.append(item)
+    return results
 
 
 @router.get("/sent", response_model=List[DocumentShareOut])
@@ -833,7 +816,24 @@ async def list_sent_shares(
     if expired_ids:
         await db.commit()
 
-    return [DocumentShareOut.model_validate(s) for s in shares]
+    # A share does not grant the sender access to a recipient’s personal copy.
+    accessible_groups = set((await db.scalars(select(Workspace.id).where(
+        Workspace.id.in_([s.source_workspace_id for s in shares if s.source_workspace_id]),
+        Workspace.is_deleted.is_(False),
+        or_(Workspace.owner_id == current_user.id, Workspace.id.in_(
+            select(WorkspaceMember.workspace_id).where(WorkspaceMember.user_id == current_user.id))),
+    ))).all())
+    output = []
+    for share in shares:
+        item = DocumentShareOut.model_validate(share)
+        item.document = None
+        if share.source_workspace_id and (
+            share.source_workspace_id not in accessible_groups or not item.source_document
+            or item.source_document.workspace_id != share.source_workspace_id
+        ):
+            item.source_document = None
+        output.append(item)
+    return output
 
 
 @router.post("/{share_id}/accept", response_model=DocumentShareOut)
@@ -860,6 +860,8 @@ async def accept_share(
     if not share:
         raise HTTPException(404, "Không tìm thấy lời mời chia sẻ")
 
+    if share.source_workspace_id:
+        await check_group_open(db, share.source_workspace_id)
     if share.status != "pending":
         raise HTTPException(400, f"Lời mời đã ở trạng thái '{share.status}'")
 
@@ -924,6 +926,8 @@ async def reject_share(
     if not share:
         raise HTTPException(404, "Không tìm thấy lời mời chia sẻ")
 
+    if share.source_workspace_id:
+        await check_group_open(db, share.source_workspace_id)
     if share.status != "pending":
         raise HTTPException(400, f"Lời mời đã ở trạng thái '{share.status}'")
 
@@ -958,6 +962,8 @@ async def withdraw_share(
     if not share:
         raise HTTPException(404, "Không tìm thấy yêu cầu chia sẻ")
 
+    if share.source_workspace_id:
+        await check_group_open(db, share.source_workspace_id)
     if share.status != "pending":
         raise HTTPException(
             400, f"Chỉ có thể rút yêu cầu đang ở trạng thái pending (hiện tại: '{share.status}')"

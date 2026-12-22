@@ -42,9 +42,13 @@ export const createDocumentService = (getBaseUrl: (groupId?: number | string) =>
     }).then(r => r.data),
 
   /** Phase 5 — Tải bundle dưới dạng ZIP */
-  downloadZip: (bundleId: number) => {
-    const url = `${api.defaults.baseURL ?? ''}/documents/${bundleId}/download-zip`
-    window.open(url, '_blank')
+  downloadZip: async (bundleId: number) => {
+    const { data } = await api.get<Blob>(`/documents/${bundleId}/download-zip`, { responseType: "blob" })
+    const link = document.createElement("a")
+    link.href = URL.createObjectURL(data)
+    link.download = "goi_tai_lieu.zip"
+    link.click()
+    URL.revokeObjectURL(link.href)
   },
 
   /** Phase 6 — Tách tài liệu khỏi bundle (giữ lại trong kho cá nhân) */

@@ -5,6 +5,7 @@ và cơ chế đổi màu nền (Heat Background) theo các mốc lượt xem (5
 import asyncio
 from datetime import datetime, timezone, timedelta
 from sqlalchemy import select, delete
+from app.constants.activity_actions import ActivityAction
 from app.core.database import AsyncSessionLocal
 from app.models.document import Document
 from app.models.document_stats import DocumentStats
@@ -53,38 +54,32 @@ async def seed_activity_heat():
         now = datetime.now(timezone.utc)
 
         for doc, views, score, desc in target_docs:
-            # 1. Cập nhật hoặc tạo DocumentStats
-            stats_res = await db.execute(
-                select(DocumentStats).where(DocumentStats.document_id == doc.id)
-            )
-            stats = stats_res.scalar_one_or_none()
-            if not stats:
-                stats = DocumentStats(document_id=doc.id)
-                db.add(stats)
-
-            stats.view_count = views
-            stats.download_count = max(1, views // 5)
-            stats.save_count = max(0, views // 10)
-            stats.unique_viewers = max(1, views // 3)
-            stats.trending_score = score
-            stats.last_activity_at = now - timedelta(minutes=5)
-
-            # 2. Xóa logs cũ và tạo logs mới tương ứng
             await db.execute(
                 delete(DownloadLog).where(
                     DownloadLog.document_id == doc.id,
                     DownloadLog.user_id == user.id,
+                    DownloadLog.action == ActivityAction.VIEWED,
                 )
             )
             for i in range(views):
                 log = DownloadLog(
                     document_id=doc.id,
                     user_id=user.id,
-                    action="view",
+                    action=ActivityAction.VIEWED,
                     workspace_context="personal",
                     created_at=now - timedelta(hours=i * 2),
                 )
                 db.add(log)
+
+            # Trigger đã cộng các lượt mới. Đặt mốc minh họa sau khi ghi xong cả lô.
+            await db.flush()
+            stats = await db.get(DocumentStats, doc.id)
+            stats.view_count = views
+            stats.download_count = max(1, views // 5)
+            stats.save_count = max(0, views // 10)
+            stats.unique_viewers = max(1, views // 3)
+            stats.trending_score = score
+            stats.last_activity_at = now - timedelta(minutes=5)
 
             print(f"✅ Doc ID {doc.id:2d} ('{doc.title[:25]}...'): {views} views, score {score} => {desc}")
 

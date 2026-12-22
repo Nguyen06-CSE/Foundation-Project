@@ -29,7 +29,7 @@ class Document(Base, TimestampMixin):
     owner_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=False)
     workspace_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("workspaces.id"))
     category_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("categories.id"))
-    source_document_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("documents.id"))
+    source_document_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("documents.id", ondelete="SET NULL"))
     subject_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("subjects.id"), nullable=True)
     is_public: Mapped[bool] = mapped_column(Boolean, default=False)
     title: Mapped[str] = mapped_column(String(255), nullable=False)
@@ -106,7 +106,7 @@ class Document(Base, TimestampMixin):
     ratings: Mapped[List["DocumentRating"]] = relationship("DocumentRating", back_populates="document", cascade="all, delete-orphan", lazy="selectin")
     activity_logs: Mapped[List["DownloadLog"]] = relationship(
         "DownloadLog", back_populates="document",
-        cascade="all, delete-orphan", lazy="select"
+        passive_deletes="all", lazy="select"
     )
     stats: Mapped[Optional["DocumentStats"]] = relationship(
         "DocumentStats",

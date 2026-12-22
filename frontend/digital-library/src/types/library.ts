@@ -52,7 +52,7 @@ export interface Rating {
 
 export interface Submission {
   id: number;
-  source_document_id: number;
+  source_document_id: number | null;
   source_document_title: string;
   published_document_id?: number | null;
   submitter_id: number;

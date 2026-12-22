@@ -1,3 +1,4 @@
+import { DocumentImage } from "@/components/shared/documents/DocumentImage";
 // src/components/shared/documents/DocumentDetailView.tsx
 
 import { useState } from 'react'
@@ -157,7 +158,7 @@ export function DocumentDetailView({
               )}
             >
               {thumbnailUrl ? (
-                <img
+                <DocumentImage
                   src={thumbnailUrl}
                   alt={doc.title}
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -211,7 +212,7 @@ export function DocumentDetailView({
                       <DocumentContextMenu
                         markdownPath={doc.markdown_path}
                         onAction={(action: DocumentAction) => onAction?.(action, doc.id)}
-                        extraItems={extraItems}
+                        extraItems={typeof extraItems === "function" ? extraItems(String(doc.id)) : extraItems}
                       />
                     )}
                   </div>
@@ -323,7 +324,7 @@ export function DocumentDetailView({
                   {showOwner && (
                     <>
                       <div className="h-3.5 w-px bg-gray-200 hidden sm:block"></div>
-                      <div className="flex items-center gap-1.5" title="Chủ sở hữu">
+                      <div className="flex items-center gap-1.5" title={workspaceType === "group" ? "Người tải lên" : "Chủ sở hữu"}>
                         {ownerAvatar ? (
                           <img
                             src={ownerAvatar}

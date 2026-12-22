@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -5,9 +6,10 @@ import type { SettingsTabProps } from "../../types/groupSpace.types";
 
 export default function SettingsTab({
   groupName,
-  members,
   onDissolve,
 }: SettingsTabProps) {
+  const [confirm, setConfirm] = useState(false);
+  const [error, setError] = useState(false);
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
       <Card className="space-y-4">
@@ -24,21 +26,17 @@ export default function SettingsTab({
           Khu vực nguy hiểm
         </h2>
         <p className="text-sm text-gray-600">
-          Giải tán nhóm sẽ thông báo cho thành viên trước 24h. Tài liệu chưa
-          được lưu về cá nhân có thể chuyển sang vùng orphaned.
+          Nhóm sẽ chuyển sang chế độ chỉ xem trong 24 giờ. Chủ nhóm có thể hủy yêu cầu.
+          Thành viên có quyền đầy đủ được lưu tài liệu về kho cá nhân.
+          Khi giải tán, bản nhóm của người đã rời nhóm sẽ bị xóa vĩnh viễn.
         </p>
-        <select className="h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm">
-          {members
-            .filter((member) => !member.is_owner)
-            .map((member) => (
-              <option key={member.user_id}>
-                {member.full_name || member.username}
-              </option>
-            ))}
-        </select>
-        <Button variant="danger" onClick={() => void onDissolve()}>
-          Giải tán nhóm
-        </Button>
+        {error && <p role="alert" className="text-sm text-red-600">Không thể yêu cầu giải tán nhóm.</p>}
+        {confirm ? <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setConfirm(false)}>Quay lại</Button>
+          <Button variant="danger" onClick={() => void onDissolve().catch(() => setError(true))}>
+            Xác nhận giải tán
+          </Button>
+        </div> : <Button variant="danger" onClick={() => setConfirm(true)}>Giải tán nhóm</Button>}
       </Card>
     </div>
   );

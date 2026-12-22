@@ -24,7 +24,7 @@ def upload(name: str, data: bytes) -> UploadFile:
     return UploadFile(filename=name, file=BytesIO(data), headers={"content-type": "text/plain"})
 
 
-@pytest_asyncio.fixture(scope="module")
+@pytest_asyncio.fixture
 async def db_factory():
     engine = create_async_engine(URL, hide_parameters=True)
     yield engine
@@ -94,7 +94,7 @@ async def test_single_group_empty_is_400_and_unchanged(db):
 @pytest.mark.parametrize("scope", ["personal", "group"])
 async def test_batch_empty_is_skipped_without_child_or_index_run(db, scope):
     user, group = (await user_and_group(db)) if scope == "group" else (await personal_user(db), None)
-    before = await count(db, group.id if group else None)
+    before = await count(db, group.id if group else None, owner_id=user.id)
     fn = documents.upload_batch_documents if scope == "personal" else groups.upload_group_batch_documents
     background = BackgroundTasks()
     args = (background, "bundle", None, "", None, [upload("empty.txt", b"")], db, user)
@@ -104,7 +104,7 @@ async def test_batch_empty_is_skipped_without_child_or_index_run(db, scope):
     assert result["skipped"] == [{"filename": "empty.txt", "reason": "empty_file"}]
     assert result["bundle"].bundle_children_count == 0
     assert not background.tasks
-    assert await count(db, group.id if group else None) == before + 1
+    assert await count(db, group.id if group else None, owner_id=user.id) == before + 1
 
 
 @pytest.mark.asyncio

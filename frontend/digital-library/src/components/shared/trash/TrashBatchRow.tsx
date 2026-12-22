@@ -167,8 +167,8 @@ export function TrashBatchRow({
           <div className="inline-flex items-center justify-end gap-1.5">
             <button
               type="button"
-              disabled={isProcessing}
-              onClick={() => onRestoreDocs(batch.docIds)}
+              disabled={isProcessing || !batch.documents.some(doc => doc.remainingDays > 0)}
+              onClick={() => onRestoreDocs(batch.documents.filter(doc => doc.remainingDays > 0).map(doc => doc.id))}
               className="inline-flex items-center gap-1.5 rounded-l-md border border-emerald-200 bg-white px-2.5 py-1.5 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-50 disabled:opacity-50"
               title="Khôi phục tất cả tài liệu trong ngày này"
             >
@@ -298,8 +298,7 @@ export function TrashBatchRow({
 
                           <button
                             type="button"
-                            disabled={isProcessing}
-                            onClick={() => onRestoreDocs([doc.id])}
+                            disabled={isProcessing || doc.remainingDays === 0} onClick={() => onRestoreDocs([doc.id])}
                             className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-white px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
                             title="Khôi phục tài liệu này"
                           >

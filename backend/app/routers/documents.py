@@ -6,8 +6,8 @@ import io
 import logging
 import math
 import os
+import re
 import uuid
-import zipfile
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
@@ -24,16 +24,22 @@ from fastapi import (
     UploadFile,
     status,
 )
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse, Response
+from fastapi import Request
+from app.services.file_service import get_r2_key_from_path
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.config import s3_client, settings
+from app.models.document_version import DocumentVersion
+from app.services.document_lifecycle import apply_trash, check_group_open
+from app.services.group_service import require_member, require_write_permission
+from app.services.storage_cleanup import lock_write
+from app.services.document_archive import document_archive
 from app.core.database import AsyncSessionLocal, get_db
 from app.core.dependencies import get_current_user, get_optional_user
-from app.core.security import decode_access_token
 from app.core.demo_logger import demo_info, demo_warning
 from app.models.document import Document
 from app.models.document_stats import DocumentStats
@@ -50,11 +56,9 @@ from app.constants.activity_actions import ActivityAction
 from app.services.file_service import (
     checksum_for_file,
     download_file_from_r2,
-    get_file_url,
     get_r2_key_from_path,
     local_file_copy,
     local_storage_path,
-    safe_remove as _safe_remove,
     save_upload_file,
     upload_bytes_to_r2,
 )
@@ -79,7 +83,7 @@ async def _process_document_background(doc_id: int, file_path: str, mime_type: s
     async with AsyncSessionLocal() as db:
         try:
             doc = await db.get(Document, doc_id)
-            if not doc:
+            if not doc or doc.is_deleted or doc.file_path != file_path:
                 return
 
             # ============================================================
@@ -115,13 +119,18 @@ async def _process_document_background(doc_id: int, file_path: str, mime_type: s
                 content = await loop.run_in_executor(
                     None, extract_text, effective_path, mime_type
                 )
+                artifact = uuid.uuid4().hex
+                await lock_write(db, f"storage/thumbnails/{artifact}.jpg", f"storage/markdowns/{artifact}.md")
                 thumbnail_path = await loop.run_in_executor(
-                    None, create_thumbnail, effective_path, mime_type, doc_id
+                    None, create_thumbnail, effective_path, mime_type, artifact
                 )
                 markdown_path = await loop.run_in_executor(
-                    None, generate_markdown, effective_path, doc_id
+                    None, generate_markdown, effective_path, artifact
                 )
 
+            await db.refresh(doc, with_for_update=True)
+            if doc.is_deleted or doc.file_path != file_path:
+                return
             # Chỉ ghi đè content nếu trích xuất được nội dung mới, không xóa trắng nội dung đã có
             if content and content.strip():
                 doc.content = content
@@ -138,7 +147,7 @@ async def _process_document_background(doc_id: int, file_path: str, mime_type: s
             elif not doc.thumbnail_path and markdown_path:
                 # Nếu không convert được ảnh bìa từ file gốc và doc chưa có thumbnail, lấy ảnh đầu tiên trong markdown
                 first_md_img = await loop.run_in_executor(
-                    None, extract_first_image_from_markdown, markdown_path, doc_id
+                    None, extract_first_image_from_markdown, markdown_path, artifact
                 )
                 if first_md_img:
                     first_md_img_local = local_storage_path(first_md_img)
@@ -198,6 +207,10 @@ async def upload_document(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    if workspace_id is not None:
+        await require_write_permission(db, workspace_id, current_user.id)
+    if thumbnail_path:
+        raise HTTPException(400, "Hãy dùng chức năng đặt ảnh bìa")
     try:
         content = None
         from app.services.file_processor import get_file_group
@@ -287,7 +300,6 @@ async def upload_batch_documents(
         except ValueError:
             raise HTTPException(status_code=400, detail="tag_ids không hợp lệ")
 
-    saved_file_paths = []
     try:
         tags_list = []
         if tag_ids_list:
@@ -331,6 +343,7 @@ async def upload_batch_documents(
                     Document.checksum == checksum,
                     Document.owner_id == current_user.id,
                     Document.workspace_id.is_(None),
+                    Document.is_public.is_(False),
                     Document.is_deleted == False,
                 )
             )).scalar_one_or_none()
@@ -340,7 +353,9 @@ async def upload_batch_documents(
                     Document.checksum == checksum,
                     Document.owner_id == current_user.id,
                     Document.workspace_id.is_(None),
+                    Document.is_public.is_(False),
                     Document.is_deleted == True,
+                    func.trash_deadline(Document.deleted_at) > func.clock_timestamp(),
                 )
             )).scalar_one_or_none()
 
@@ -366,7 +381,7 @@ async def upload_batch_documents(
                 Document.file_path != "__bundle__",
                 Document.file_path.is_not(None)
             )
-            existing_storage = (await db.execute(query_storage)).scalars().first()
+            existing_storage = (await db.execute(query_storage.limit(1).with_for_update(read=True, of=Document))).scalars().first()
 
             if existing_storage:
                 file_path = existing_storage.file_path
@@ -376,8 +391,7 @@ async def upload_batch_documents(
             else:
                 total_size += len(content)
                 await file.seek(0)
-                file_path = await save_upload_file(file, current_user.id)
-                saved_file_paths.append(file_path)
+                file_path = await save_upload_file(file, current_user.id, db=db)
                 thumbnail_path = None
                 markdown_path = None
                 from app.services.file_processor import get_file_group
@@ -451,8 +465,7 @@ async def upload_batch_documents(
         }
     except Exception as e:
         await db.rollback()
-        for p in saved_file_paths:
-            _safe_remove(p)
+        # A lost commit response is ambiguous. Reconciliation handles abandoned uploads.
         if isinstance(e, HTTPException):
             raise e
         raise HTTPException(status_code=500, detail=f"Lỗi khi tải lên gói tài liệu: {str(e)}")
@@ -465,7 +478,7 @@ async def get_bundle_children(
     current_user: User = Depends(get_current_user),
 ):
     bundle = await db.get(Document, doc_id)
-    if not bundle or bundle.owner_id != current_user.id or not bundle.is_bundle or bundle.is_deleted:
+    if not bundle or bundle.workspace_id is not None or bundle.owner_id != current_user.id or not bundle.is_bundle or bundle.is_deleted:
         raise HTTPException(status_code=404, detail="Không tìm thấy gói tài liệu")
 
     result = await db.execute(
@@ -499,6 +512,8 @@ async def list_documents(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    if workspace_id is not None:
+        await require_member(db, workspace_id, current_user.id)
     if folder_id is not None:
         folder = await db.get(Folder, folder_id)
         if not folder or folder.owner_id != current_user.id:
@@ -568,7 +583,7 @@ async def get_document(
         raise HTTPException(status_code=404, detail="Không tìm thấy tài liệu")
 
     # Kiểm tra quyền: chủ sở hữu, tài liệu công khai, hoặc thành viên workspace
-    if document.owner_id != current_user.id and not document.is_public:
+    if document.workspace_id is not None or (document.owner_id != current_user.id and not document.is_public):
         if document.workspace_id:
             from app.services.group_service import require_member
             await require_member(db, document.workspace_id, current_user.id)
@@ -631,6 +646,8 @@ async def get_document_activities(
     # 2. Hoặc nếu tài liệu thuộc workspace, current_user là owner của workspace đó
     # 3. Hoặc có log trong nhóm mà current_user là owner của nhóm đó
     has_permission = False
+    if doc.workspace_id:
+        await require_member(db, doc.workspace_id, current_user.id)
     if doc.owner_id == current_user.id:
         has_permission = True
     elif doc.workspace_id:
@@ -721,6 +738,10 @@ async def get_document_stats_endpoint(
     if not doc:
         raise HTTPException(status_code=404, detail="Không tìm thấy tài liệu")
 
+    if doc.workspace_id:
+        await require_member(db, doc.workspace_id, current_user.id)
+    elif not doc.is_public and doc.owner_id != current_user.id:
+        raise HTTPException(403, "Bạn không có quyền truy cập")
     stats = (
         await db.execute(select(DocumentStats).where(DocumentStats.document_id == document_id))
     ).scalar_one_or_none()
@@ -739,43 +760,72 @@ async def get_document_stats_endpoint(
     return DocumentStatsResponse.model_validate(stats)
 
 
-@router.get("/{document_id}/file")
+def _byte_range(header: str | None, size: int):
+    if not header:
+        return None
+    match = re.fullmatch(r"bytes=(\d{0,19})-(\d{0,19})", header)
+    if match and any(match.groups()):
+        left, right = match.groups()
+        start = int(left) if left else max(0, size - int(right))
+        end = min(size - 1, int(right)) if left and right else size - 1
+        if 0 <= start <= end < size:
+            return start, end
+    raise HTTPException(416, "Khoảng byte không hợp lệ", headers={"Content-Range": f"bytes */{size}"})
+
+
+def _read_range(path: Path, start: int, end: int):
+    with path.open("rb") as f:
+        f.seek(start)
+        remaining = end - start + 1
+        while remaining and (chunk := f.read(min(65536, remaining))):
+            remaining -= len(chunk)
+            yield chunk
+
+
+@router.get("/{document_id}/content/{scope}/{asset}")
+@router.head("/{document_id}/content/{scope}/{asset}", include_in_schema=False)
 async def get_document_file(
     document_id: int,
     background_tasks: BackgroundTasks,
-    download: bool = Query(False),
-    token: Optional[str] = Query(None),
+    scope: str,
+    asset: str,
+    request: Request,
+    download: bool = False,
+    version_id: int | None = None,
     db: AsyncSession = Depends(get_db),
     bearer_user: Optional[User] = Depends(get_optional_user),
 ):
-    current_user = bearer_user
-    if not current_user and token:
-        payload = decode_access_token(token)
-        if payload and payload.get("sub"):
-            try:
-                res = await db.execute(select(User).where(User.id == int(payload["sub"])))
-                current_user = res.scalar_one_or_none()
-            except Exception:
-                pass
-
     doc = await db.get(Document, document_id)
-    if not doc:
-        raise HTTPException(status_code=404, detail="Không tìm thấy tài liệu")
-
-    # Kiểm tra quyền truy cập: chủ sở hữu, tài liệu công khai, hoặc thành viên nhóm
+    if not doc or doc.is_deleted or scope != str(doc.workspace_id or "personal"):
+        raise HTTPException(404, "Không tìm thấy tài liệu")
+    current_user = bearer_user
     if not doc.is_public:
         if not current_user:
-            raise HTTPException(status_code=401, detail="Vui lòng đăng nhập để truy cập tài liệu")
-        if doc.owner_id != current_user.id:
-            if doc.workspace_id:
-                from app.services.group_service import require_member
-                await require_member(db, doc.workspace_id, current_user.id)
-            else:
-                raise HTTPException(status_code=403, detail="Không có quyền truy cập tài liệu này")
+            raise HTTPException(401, "Vui lòng đăng nhập")
+        if doc.workspace_id:
+            await require_member(db, doc.workspace_id, current_user.id)
+            if download or asset == "version":
+                await check_group_open(db, doc.workspace_id)
+        elif doc.owner_id != current_user.id:
+            raise HTTPException(403, "Không có quyền truy cập tài liệu này")
 
     file_path = doc.file_path
-    if not file_path:
-        raise HTTPException(status_code=404, detail="Tài liệu không có tệp tin đính kèm")
+    media_type = doc.file_type or "application/octet-stream"
+    if asset == "thumbnail":
+        file_path, media_type = doc.thumbnail_path, "image/jpeg"
+    elif asset == "markdown":
+        file_path, media_type = doc.markdown_path, "text/markdown"
+    elif asset == "version" and version_id is not None and not doc.is_public:
+        version = await db.scalar(select(DocumentVersion).where(
+            DocumentVersion.document_id == document_id, DocumentVersion.id == version_id))
+        if not version:
+            raise HTTPException(404, "Không tìm thấy phiên bản")
+        file_path = version.file_path
+        media_type = version.file_type or media_type
+    elif asset != "file":
+        raise HTTPException(404, "Không tìm thấy tệp")
+    if not file_path or file_path == "__bundle__":
+        raise HTTPException(404, "Tài liệu không có tệp đính kèm")
 
     filename = doc.title
     ext = Path(file_path).suffix
@@ -785,7 +835,7 @@ async def get_document_file(
     disposition = "attachment" if download else "inline"
     encoded_filename = quote(filename)
 
-    if current_user:
+    if current_user and asset == "file" and request.method == "GET":
         act = ActivityAction.DOWNLOADED if download else ActivityAction.VIEWED
         w_ctx = "group" if doc.workspace_id else "personal"
         dedup = 0 if download else 30
@@ -794,55 +844,56 @@ async def get_document_file(
             act, w_ctx, doc.workspace_id, None, dedup,
         )
 
-    # 1. Thử đọc từ local disk
-    local_path = local_storage_path(file_path)
-    if local_path and local_path.exists():
-        return FileResponse(
-            path=local_path,
-            filename=filename,
-            media_type=doc.file_type or "application/octet-stream",
-            content_disposition_type=disposition,
-        )
-
-    # 2. Thử lấy từ Cloudflare R2 / S3 nếu có cấu hình
-    if s3_client and settings.BUCKET_NAME:
-        key = file_path
-        if key.startswith("http://") or key.startswith("https://"):
-            if "/storage/" in key:
-                key = "storage/" + key.split("/storage/", 1)[1]
-            else:
-                key = key.split("/", 3)[-1]
-
-        try:
-            s3_obj = s3_client.get_object(Bucket=settings.BUCKET_NAME, Key=key)
-            content_type = doc.file_type or s3_obj.get("ContentType") or "application/octet-stream"
-
-            def iterfile():
-                for chunk in s3_obj["Body"].iter_chunks(chunk_size=64 * 1024):
-                    yield chunk
-
-            headers = {
-                "Content-Disposition": f"{disposition}; filename*=UTF-8''{encoded_filename}",
-                "Access-Control-Allow-Origin": "*",
-            }
-            if s3_obj.get("ContentLength"):
-                headers["Content-Length"] = str(s3_obj["ContentLength"])
-
-            return StreamingResponse(
-                iterfile(),
-                media_type=content_type,
-                headers=headers,
-            )
-        except Exception as e:
-            logging.warning(f"Không thể đọc file từ R2 ({key}): {e}")
-
-    raise HTTPException(status_code=404, detail="Tệp tin không tồn tại trên hệ thống lưu trữ")
-
+    headers = {
+        "Cache-Control": "private, no-store",
+        "Content-Security-Policy": "sandbox",
+        "Content-Disposition": f"{disposition}; filename*=UTF-8''{encoded_filename}",
+        "X-Content-Type-Options": "nosniff",
+        "Accept-Ranges": "bytes",
+    }
+    local = local_storage_path(file_path)
+    on_disk = local and local.is_file()
+    remote = dict(Bucket=settings.BUCKET_NAME, Key=get_r2_key_from_path(file_path))
+    try:
+        if on_disk:
+            size = local.stat().st_size
+        elif s3_client and settings.BUCKET_NAME:
+            size = s3_client.head_object(**remote)["ContentLength"]
+        else:
+            raise HTTPException(404, "Không tìm thấy tệp")
+        portion = _byte_range(request.headers.get("range"), size)
+        headers["Content-Length"] = str(size)
+        if portion:
+            start, end = portion
+            headers["Content-Range"] = f"bytes {start}-{end}/{size}"
+            headers["Content-Length"] = str(end - start + 1)
+            remote["Range"] = f"bytes={start}-{end}"
+        code = 206 if portion else 200
+        if request.method == "HEAD":
+            return Response(headers=headers, status_code=code, media_type=media_type)
+        if on_disk and not portion:
+            return FileResponse(path=local, headers=headers, media_type=media_type)
+        if on_disk:
+            stream = _read_range(local, start, end)
+        else:
+            body = s3_client.get_object(**remote)["Body"]
+            def chunks():
+                try:
+                    yield from body.iter_chunks(chunk_size=65536)
+                finally:
+                    body.close()
+            stream = chunks()
+        return StreamingResponse(stream, status_code=code, media_type=media_type, headers=headers)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(503, "Không đọc được tệp từ kho lưu trữ") from exc
 
 
 @router.get("/{document_id}/raw")
 async def get_document_raw(
     document_id: int,
+    group_id: int | None = None,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -854,11 +905,11 @@ async def get_document_raw(
         )
     )
     document = result.scalar_one_or_none()
-    if not document:
+    if not document or document.workspace_id != group_id:
         raise HTTPException(status_code=404, detail="Không tìm thấy tài liệu")
     
     # Kiểm tra quyền truy cập: chủ sở hữu, tài liệu công khai, hoặc thành viên nhóm
-    if document.owner_id != current_user.id and not document.is_public:
+    if document.workspace_id is not None or (document.owner_id != current_user.id and not document.is_public):
         if document.workspace_id:
             from app.services.group_service import require_member
             await require_member(db, document.workspace_id, current_user.id)
@@ -880,12 +931,6 @@ async def get_document_raw(
             file_bytes = download_file_from_r2(document.file_path)
             if file_bytes is not None:
                 content = file_bytes.decode('utf-8', errors='replace')
-                # Cache lại vào database để các lần sau không cần gọi lại R2
-                document.content = content
-                try:
-                    await db.commit()
-                except Exception:
-                    pass
 
     if not content:
         raise HTTPException(status_code=404, detail="Tài liệu không có nội dung text")
@@ -893,7 +938,7 @@ async def get_document_raw(
     return StreamingResponse(
         io.StringIO(content),
         media_type="text/plain; charset=utf-8",
-        headers={"Content-Disposition": f'inline; filename="{document.title}"'}
+        headers={"Cache-Control": "private, no-store"}
     )
 
 
@@ -909,6 +954,7 @@ async def get_document_tags(
         .where(
             Document.id == document_id,
             Document.owner_id == current_user.id,
+            Document.workspace_id.is_(None),
             Document.is_deleted == False,
             Document.is_public == False,
         )
@@ -935,6 +981,7 @@ async def update_document(
         select(Document).where(
             Document.id == document_id,
             Document.owner_id == current_user.id,
+            Document.workspace_id.is_(None),
             Document.is_deleted == False,
             Document.is_public == False,
         )
@@ -943,7 +990,7 @@ async def update_document(
     if not document:
         raise HTTPException(status_code=404, detail="Không tìm thấy tài liệu")
 
-    for key, value in payload.model_dump(exclude_unset=True).items():
+    for key, value in payload.model_dump(exclude_unset=True, exclude={"workspace_id", "thumbnail_path"}).items():
         setattr(document, key, value)
 
     await db.commit()
@@ -962,6 +1009,7 @@ async def update_document_tags(
         select(Document).where(
             Document.id == document_id,
             Document.owner_id == current_user.id,
+            Document.workspace_id.is_(None),
             Document.is_deleted == False,
             Document.is_public == False,
         )
@@ -1037,6 +1085,7 @@ async def add_files_to_bundle(
         .where(
             Document.id == bundle_id,
             Document.owner_id == current_user.id,
+            Document.workspace_id.is_(None),
             Document.is_bundle == True,
             Document.is_deleted == False,
             Document.is_public == False,
@@ -1050,10 +1099,10 @@ async def add_files_to_bundle(
         raise HTTPException(status_code=400, detail="Phải chọn ít nhất 1 file")
 
     bundle_tags = list(bundle.tags)
-    saved_paths = []
     new_children = []
     added_size = 0
 
+    pending_uploads = []
     try:
         for file in files:
             content = await file.read()
@@ -1066,8 +1115,8 @@ async def add_files_to_bundle(
             added_size += len(content)
             checksum = checksum_for_file(content)
 
-            file_path = await save_upload_file(file, current_user.id)
-            saved_paths.append(file_path)
+            file_path = await save_upload_file(file, current_user.id, db=db)
+            pending_uploads.append(file_path)
 
             from app.services.file_processor import get_file_group
             text_content = None
@@ -1112,6 +1161,7 @@ async def add_files_to_bundle(
                 0,
             )
 
+        pending_uploads.clear()  # After a commit attempt, only reconciliation can decide.
         bundle.file_size = (bundle.file_size or 0) + added_size
         await db.commit()
 
@@ -1126,8 +1176,10 @@ async def add_files_to_bundle(
 
     except Exception as e:
         await db.rollback()
-        for p in saved_paths:
-            _safe_remove(p)
+        if pending_uploads:
+            from app.services.file_service import safe_remove
+            for path in pending_uploads:
+                safe_remove(path)
         if isinstance(e, HTTPException):
             raise e
         raise HTTPException(status_code=500, detail=f"Lỗi khi thêm file vào gói: {str(e)}")
@@ -1146,6 +1198,7 @@ async def add_from_personal_to_bundle(
         .where(
             Document.id == bundle_id,
             Document.owner_id == current_user.id,
+            Document.workspace_id.is_(None),
             Document.is_bundle == True,
             Document.is_deleted == False,
             Document.is_public == False,
@@ -1166,6 +1219,7 @@ async def add_from_personal_to_bundle(
             .where(
                 Document.id == doc_id,
                 Document.owner_id == current_user.id,
+                Document.workspace_id.is_(None),
                 Document.is_deleted == False,
                 Document.is_public == False,
                 Document.is_bundle == False,
@@ -1198,39 +1252,8 @@ async def bulk_soft_delete_documents(
     if not doc_ids:
         raise HTTPException(status_code=400, detail="Danh sách tài liệu trống")
 
-    now = datetime.utcnow()
-    succeeded: list[int] = []
-    failed: list[dict] = []
-
-    for doc_id in doc_ids:
-        result = await db.execute(
-            select(Document).where(
-                Document.id == doc_id,
-                Document.owner_id == current_user.id,
-                Document.is_deleted == False,
-                Document.is_public == False,
-            )
-        )
-        document = result.scalar_one_or_none()
-        if not document:
-            failed.append({"id": doc_id, "reason": "Không tìm thấy hoặc không có quyền"})
-            continue
-
-        document.is_deleted = True
-        document.deleted_at = now
-        if document.is_bundle:
-            children_result = await db.execute(
-                select(Document).where(
-                    Document.bundle_parent_id == document.id,
-                    Document.is_deleted == False,
-                )
-            )
-            for child in children_result.scalars().all():
-                child.is_deleted = True
-                child.deleted_at = now
-        succeeded.append(doc_id)
-
-    await db.commit()
+    succeeded = await apply_trash(db, background_tasks, current_user.id, None, doc_ids, "trash")
+    failed = []
     for doc_id in succeeded:
         background_tasks.add_task(
             _log_activity, db, doc_id, current_user.id,
@@ -1260,67 +1283,18 @@ async def bulk_download_documents_zip(
         select(Document).where(
             Document.id.in_(doc_ids),
             Document.owner_id == current_user.id,
+            Document.workspace_id.is_(None),
+            Document.is_public.is_(False),
             Document.is_deleted == False,
         )
     )
     docs = result.scalars().all()
-    if not docs:
-        raise HTTPException(status_code=404, detail="Không tìm thấy tài liệu để tải xuống")
-
-    files_to_zip: list[tuple[str, str]] = []
-    used_names: dict[str, int] = {}
-
-    def _unique_name(raw_name: str) -> str:
-        base, ext = os.path.splitext(raw_name)
-        count = used_names.get(raw_name.lower(), 0)
-        used_names[raw_name.lower()] = count + 1
-        return raw_name if count == 0 else f"{base} ({count}){ext}"
-
+    if len(docs) != len(doc_ids):
+        raise HTTPException(404, "Có tài liệu không còn khả dụng")
     for doc in docs:
-        if doc.is_bundle:
-            c_res = await db.execute(
-                select(Document).where(
-                    Document.bundle_parent_id == doc.id,
-                    Document.is_deleted == False,
-                )
-            )
-            folder_prefix = doc.title.replace("/", "_")
-            for child in c_res.scalars().all():
-                if not child.file_path:
-                    continue
-                fname = child.title
-                ext = os.path.splitext(child.file_path)[1]
-                if ext and not fname.endswith(ext):
-                    fname = fname + ext
-                files_to_zip.append((child.file_path, _unique_name(f"{folder_prefix}/{fname}")))
-        elif doc.file_path:
-            fname = doc.title
-            ext = os.path.splitext(doc.file_path)[1]
-            if ext and not fname.endswith(ext):
-                fname = fname + ext
-            files_to_zip.append((doc.file_path, _unique_name(fname)))
-
-    zip_buffer = io.BytesIO()
-    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
-        for fpath, arcname in files_to_zip:
-            if os.path.exists(fpath):
-                zf.write(fpath, arcname=arcname)
-            else:
-                data = download_file_from_r2(fpath)
-                if data:
-                    zf.writestr(arcname, data)
-
-    zip_buffer.seek(0)
-    for doc in docs:
-        background_tasks.add_task(
-            _log_activity, db, doc.id, current_user.id,
-            ActivityAction.DOWNLOADED, "personal", None, None, 0,
-        )
-    return StreamingResponse(
-        zip_buffer,
-        media_type="application/zip",
-        headers={"Content-Disposition": "attachment; filename=tai_lieu_ca_nhan.zip"},
-    )
+        background_tasks.add_task(_log_activity, db, doc.id, current_user.id,
+                                  ActivityAction.DOWNLOADED, "personal", None, None, 0)
+    return await document_archive(db, docs, "tai_lieu")
 
 
 @router.get("/{bundle_id}/download-zip")
@@ -1335,6 +1309,7 @@ async def download_bundle_zip(
         .where(
             Document.id == bundle_id,
             Document.owner_id == current_user.id,
+            Document.workspace_id.is_(None),
             Document.is_bundle == True,
             Document.is_deleted == False,
             Document.is_public == False,
@@ -1344,43 +1319,9 @@ async def download_bundle_zip(
     if not bundle:
         raise HTTPException(status_code=404, detail="Không tìm thấy gói tài liệu")
 
-    children_result = await db.execute(
-        select(Document)
-        .where(
-            Document.bundle_parent_id == bundle_id,
-            Document.is_deleted == False,
-        )
-        .order_by(Document.created_at.asc())
-    )
-    children = children_result.scalars().all()
-
-    zip_buffer = io.BytesIO()
-    with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zf:
-        for child in children:
-            if not child.file_path:
-                continue
-            fname = child.title
-            ext = os.path.splitext(child.file_path)[1]
-            if ext and not fname.endswith(ext):
-                fname = fname + ext
-            if os.path.exists(child.file_path):
-                zf.write(child.file_path, arcname=fname)
-            else:
-                data = download_file_from_r2(child.file_path)
-                if data:
-                    zf.writestr(fname, data)
-
-    zip_buffer.seek(0)
-    safe_name = bundle.title.replace(' ', '_').replace('/', '_')
-    background_tasks.add_task(
-        _log_activity, db, bundle_id, current_user.id,
-        ActivityAction.DOWNLOADED, "personal", None, None, 0,
-    )
-    return StreamingResponse(
-        zip_buffer,
-        media_type="application/zip",
-        headers={"Content-Disposition": f"attachment; filename={safe_name}.zip"}
-    )
+    background_tasks.add_task(_log_activity, db, bundle_id, current_user.id,
+                              ActivityAction.DOWNLOADED, "personal", None, None, 0)
+    return await document_archive(db, [bundle], "goi_tai_lieu")
 
 
 @router.post("/{doc_id}/remove-from-bundle", status_code=status.HTTP_200_OK)
@@ -1394,6 +1335,7 @@ async def remove_from_bundle(
         .where(
             Document.id == doc_id,
             Document.owner_id == current_user.id,
+            Document.workspace_id.is_(None),
             Document.is_deleted == False,
             Document.is_public == False,
         )
@@ -1426,6 +1368,7 @@ async def update_document_thumbnail(
         .where(
             Document.id == document_id,
             Document.owner_id == current_user.id,
+            Document.workspace_id.is_(None),
             Document.is_deleted == False,
             Document.is_public == False,
         )
@@ -1441,8 +1384,10 @@ async def update_document_thumbnail(
     with local_file_copy(document.file_path, suffix=".pdf") as resolved_path:
         if not resolved_path:
             raise HTTPException(status_code=404, detail="Tệp tin không tồn tại trên hệ thống lưu trữ")
+        artifact = uuid.uuid4().hex
+        await lock_write(db, f"storage/thumbnails/{artifact}.jpg")
         thumbnail_path = await loop.run_in_executor(
-            None, create_thumbnail, str(resolved_path), document.file_type, document.id, page_number
+            None, create_thumbnail, str(resolved_path), document.file_type, artifact, page_number
         )
     
     if thumbnail_path:
@@ -1469,35 +1414,7 @@ async def soft_delete_document(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    result = await db.execute(
-        select(Document).where(
-            Document.id == document_id,
-            Document.owner_id == current_user.id,
-            Document.is_deleted == False,
-            Document.is_public == False,
-        )
-    )
-    document = result.scalar_one_or_none()
-    if not document:
-        raise HTTPException(status_code=404, detail="Không tìm thấy tài liệu")
-
-    now = datetime.utcnow()
-    document.is_deleted = True
-    document.deleted_at = now
-
-    if document.is_bundle:
-        children_result = await db.execute(
-            select(Document).where(
-                Document.bundle_parent_id == document.id,
-                Document.is_deleted == False,
-            )
-        )
-        for child in children_result.scalars().all():
-            child.is_deleted = True
-            child.deleted_at = now
-
-    await db.commit()
-
+    await apply_trash(db, background_tasks, current_user.id, None, [document_id], "trash")
     background_tasks.add_task(
         _log_activity, db, document_id, current_user.id,
         ActivityAction.DELETED, "personal", None, None, 0,
@@ -1517,6 +1434,7 @@ async def remove_document_tag(
         .where(
             Document.id == document_id,
             Document.owner_id == current_user.id,
+            Document.workspace_id.is_(None),
             Document.is_deleted == False,
             Document.is_public == False,
         )

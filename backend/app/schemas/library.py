@@ -60,7 +60,7 @@ class SubmissionRejectPayload(BaseModel):
 
 class SubmissionOut(BaseModel):
     id: int
-    source_document_id: int
+    source_document_id: Optional[int]
     source_document_title: str
     published_document_id: Optional[int] = None
     submitter_id: int

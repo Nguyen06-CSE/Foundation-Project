@@ -51,6 +51,10 @@ class Settings(BaseSettings):
 
     # Chế độ lưu trữ: "local" (mặc định cho main/local) hoặc "r2" (cho cloud/produc)
     STORAGE_BACKEND: str = "local"
+    # Enable only with an exclusive storage namespace and a session-capable DB endpoint.
+    DOCUMENT_CLEANUP_ENABLED: bool = False
+    DOCUMENT_CLEANUP_GRACE_SECONDS: int = Field(default=3600, ge=60)
+    DOCUMENT_CLEANUP_DATABASE_URL: Optional[str] = None
     STORAGE_QUOTA_BYTES: int = 15 * 1024 * 1024 * 1024
 
     # --- Các biến cấu hình Storage Cloudflare R2 / MinIO (tùy chọn) ---

@@ -1,5 +1,5 @@
 // frontend/digital-library/src/pages/personal/TrashPage.tsx
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ArchiveRestore,
@@ -16,7 +16,7 @@ import {
 
 import { trashService } from "@/services/trashService";
 import { formatSize } from "@/utils/formatSize";
-import { groupDocsIntoBatches } from "@/utils/trashUtils";
+import { groupDocsIntoBatches, remainingDaysAt } from "@/utils/trashUtils";
 import { invalidateDashboard } from "@/utils/dashboardUtils";
 import type { TrashDocument } from "@/types/trash";
 import {
@@ -58,16 +58,29 @@ export default function TrashPage() {
   });
 
   // Lọc tài liệu theo từ khóa tìm kiếm hoặc sắp hết hạn
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const [actionError, setActionError] = useState("");
+  const onError = () => {
+    setActionError("Không thể xử lý mục đã chọn. Hãy kiểm tra quyền và hạn khôi phục.");
+    void queryClient.invalidateQueries({ queryKey: ["trash"] });
+  };
   const filteredDocs = useMemo(() => {
     return trashedDocs.filter((doc: any) => {
       const name = (doc.title || doc.file_name || doc.name || "").toLowerCase();
       const matchSearch =
         !searchQuery.trim() || name.includes(searchQuery.toLowerCase());
-      const days = doc.remaining_days ?? doc.remainingDays ?? 30;
+      const days = remainingDaysAt(doc.purge_at, now);
       const matchUrgent = !filterUrgent || days <= 7;
-      return matchSearch && matchUrgent;
+      return matchSearch && matchUrgent && (doc.bundle_parent_id == null || !trashedDocs.some(
+        (parent: { id: number; deleted_at?: string | null }) =>
+          parent.id === doc.bundle_parent_id && parent.deleted_at === doc.deleted_at
+      ));
     });
-  }, [trashedDocs, searchQuery, filterUrgent]);
+  }, [trashedDocs, searchQuery, filterUrgent, now]);
 
   // Gom nhóm theo Ngày
   const batches = useMemo(
@@ -75,6 +88,9 @@ export default function TrashPage() {
     [filteredDocs]
   );
 
+  const restorable = new Set(batches.flatMap(batch =>
+    batch.documents.filter(doc => doc.remainingDays > 0).map(doc => doc.id)
+  ));
   const allVisibleDocIds = useMemo(
     () => batches.flatMap((b) => b.docIds),
     [batches]
@@ -82,8 +98,10 @@ export default function TrashPage() {
 
   // Mutation: Khôi phục 1 hoặc nhiều tài liệu
   const restoreMutation = useMutation({
+    onError,
+    onMutate: () => setActionError(""),
     mutationFn: async (docIds: number[]) => {
-      await Promise.all(docIds.map((id) => trashService.restore(id)));
+      await trashService.restoreSelected(docIds);
     },
     onSuccess: (_, restoredIds) => {
       queryClient.invalidateQueries({ queryKey: ["trash"] });
@@ -97,8 +115,10 @@ export default function TrashPage() {
 
   // Mutation: Xóa vĩnh viễn các tài liệu được chọn
   const permanentDeleteMutation = useMutation({
+    onError,
+    onMutate: () => setActionError(""),
     mutationFn: async (docIds: number[]) => {
-      await Promise.all(docIds.map((id) => trashService.permanentDelete(id)));
+      await trashService.purgeSelected(docIds);
     },
     onSuccess: (_, deletedIds) => {
       queryClient.invalidateQueries({ queryKey: ["trash"] });
@@ -112,6 +132,8 @@ export default function TrashPage() {
 
   // Mutation: Dọn sạch toàn bộ thùng rác
   const emptyTrashMutation = useMutation({
+    onError,
+    onMutate: () => setActionError(""),
     mutationFn: trashService.emptyTrash,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["trash"] });
@@ -190,6 +212,7 @@ export default function TrashPage() {
   return (
     <div className="flex flex-col gap-6">
       {/* Header + Cụm nút Bulk Actions phong cách Paperless-ngx */}
+      {actionError && <p role="alert" className="text-sm text-red-600">{actionError}</p>}
       <section className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h1 className="text-xl font-semibold text-gray-900">Thùng rác</h1>
@@ -213,8 +236,8 @@ export default function TrashPage() {
 
           <button
             type="button"
-            disabled={selectedDocIds.length === 0 || isProcessing}
-            onClick={() => restoreMutation.mutate(selectedDocIds)}
+            disabled={!selectedDocIds.some(id => restorable.has(id)) || isProcessing}
+            onClick={() => restoreMutation.mutate(selectedDocIds.filter(id => restorable.has(id)))}
             className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-xs font-medium text-emerald-700 shadow-2xs transition-colors hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <RotateCcw className="h-4 w-4" />

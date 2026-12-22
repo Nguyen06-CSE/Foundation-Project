@@ -7,13 +7,18 @@ export const getTrashSourceLabel = (
   source?: string | null,
   groupName?: string | null
 ): string => {
-  if (source === "group_orphaned") {
+  if (source === "group_orphaned" || source === "group_dissolved") {
     return groupName ? `Từ nhóm ${groupName}` : "Từ nhóm đã giải tán";
   }
   if (source === "group") {
     return groupName ? `Nhóm: ${groupName}` : "Kho nhóm";
   }
   return "Kho cá nhân";
+};
+
+export const remainingDaysAt = (deadline?: string | null, now = Date.now()) => {
+  const expires = Date.parse(deadline ?? "");
+  return Number.isFinite(expires) ? Math.max(0, Math.ceil((expires - now) / 86400000)) : 0;
 };
 
 const formatDocType = (rawType?: string | null): string => {
@@ -31,6 +36,8 @@ export const groupDocsIntoBatches = (trashedDocs: any[]): TrashBatch[] => {
   const groupedByDay = new Map<string, any[]>();
 
   trashedDocs.forEach((doc: any) => {
+    if (doc.bundle_parent_id != null && trashedDocs.some((parent) =>
+      parent.id === doc.bundle_parent_id && parent.deleted_at === doc.deleted_at)) return;
     const rawDate = doc.deleted_at ?? doc.updated_at ?? Date.now();
     const d = new Date(rawDate);
     const validDate = isNaN(d.getTime()) ? new Date() : d;
@@ -58,7 +65,7 @@ export const groupDocsIntoBatches = (trashedDocs: any[]): TrashBatch[] => {
       const fullDate = `${day}/${month}/${year}`;
 
       let totalBytes = 0;
-      let minRemainingDays = 30;
+      let minRemainingDays = Infinity;
       let earliestExpiresDate = new Date();
       let latestTimestamp = 0;
 
@@ -69,18 +76,13 @@ export const groupDocsIntoBatches = (trashedDocs: any[]): TrashBatch[] => {
           latestTimestamp = timestamp;
         }
 
-        const expiresAtDate = new Date(deletedAtDate);
-        expiresAtDate.setDate(expiresAtDate.getDate() + 30);
-
-        const remainingDays = Math.max(
-          0,
-          Math.ceil((expiresAtDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
-        );
+        const expiresAtDate = new Date(d.purge_at);
+        const remainingDays = remainingDaysAt(d.purge_at);
 
         const fileSize = d.file_size ?? 0;
         totalBytes += fileSize;
 
-        if (remainingDays < minRemainingDays) {
+        if (remainingDays < minRemainingDays || expiresAtDate < earliestExpiresDate) {
           minRemainingDays = remainingDays;
           earliestExpiresDate = expiresAtDate;
         }
@@ -92,7 +94,7 @@ export const groupDocsIntoBatches = (trashedDocs: any[]): TrashBatch[] => {
         return {
           id: d.id,
           name: d.title || d.name || `Tài liệu #${d.id}`,
-          type: formatDocType(d.file_type),
+          type: d.is_bundle ? "Gói tài liệu" : formatDocType(d.file_type),
           size: formatSize(fileSize),
           sizeBytes: fileSize,
           source: d.trash_source ?? "personal",
@@ -100,7 +102,7 @@ export const groupDocsIntoBatches = (trashedDocs: any[]): TrashBatch[] => {
           deletedAt: `${fullDate} ${hours}:${minutes}:${seconds}`,
           deletedTime: `${hours}:${minutes}`,
           remainingDays,
-          expiresAt: expiresAtDate.toLocaleDateString("vi-VN"),
+          expiresAt: d.purge_at ? expiresAtDate.toLocaleString("vi-VN") : "Chưa xác định",
           previewUrl: d.file_url || d.preview_url || d.url || "",
           originalPath: d.folder_name || d.original_path || "Thư mục cá nhân",
         };
@@ -118,7 +120,7 @@ export const groupDocsIntoBatches = (trashedDocs: any[]): TrashBatch[] => {
         totalSize: formatSize(totalBytes),
         totalSizeBytes: totalBytes,
         remainingDays: minRemainingDays,
-        expiresAt: earliestExpiresDate.toLocaleDateString("vi-VN"),
+        expiresAt: earliestExpiresDate.toLocaleString("vi-VN"),
         source: firstDoc.trash_source ?? "personal",
         groupName: firstDoc.trash_group_name,
         docIds: mappedDocuments.map((doc) => doc.id),

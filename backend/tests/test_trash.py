@@ -1,157 +1,101 @@
+"""HTTP contract and the boundary between SQL commits and file collection."""
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
+from fastapi import BackgroundTasks
 
-from app.routers import groups as groups_router
-from app.routers import trash as trash_router
-from app.services import document_service
-from conftest import FakeResult
-
-
-def _trashed_document(document_id=12, workspace_id=None):
-    return SimpleNamespace(
-        id=document_id,
-        workspace_id=workspace_id,
-        is_deleted=True,
-        is_public=False,
-        bundle_parent_id=None,
-    )
+from app.routers import groups
+from app.services import document_lifecycle as lifecycle
 
 
-def test_personal_trash_permanent_delete_route(client, fake_session, monkeypatch):
-    document = _trashed_document()
-    deleted = []
+@pytest.mark.parametrize("scope", [None, 7])
+@pytest.mark.parametrize("suffix,method,ids,status", [
+    ("12/purge", "DELETE", [12], 204),
+    ("empty", "DELETE", None, 200),
+    ("purge", "POST", [12,13], 200),
+    ("restore", "POST", [12,13], 200),
+])
+def test_routes_commit_before_file_collection(client, fake_session, monkeypatch, scope, suffix, method, ids, status):
+    events = []
+    action = "restore" if suffix == "restore" else "purge"
 
-    async def execute(query, params=None):
-        return FakeResult(document)
+    async def scalar(stmt, args):
+        assert "apply_trash" in str(stmt)
+        if scope is None and action == "purge":
+            assert "personal_apply_trash" in str(stmt)
+            assert args == dict(actor=1, ids=ids)
+        else:
+            assert args == dict(actor=1, g=scope, ids=ids, action=action)
+        events.append("db")
+        return {"ids": ids or [12,13], "paths": ["object"] if action == "purge" else []}
 
-    async def permanently_delete(db, target):
-        deleted.append(target.id)
-        return {target.id}
+    async def collect(paths):
+        assert paths == ["object"]
+        events.append("storage")
 
-    monkeypatch.setattr(fake_session, "execute", execute)
-    monkeypatch.setattr(trash_router, "permanently_delete_document", permanently_delete)
+    async def commit():
+        events.append("commit")
 
-    response = client.delete(f"/trash/{document.id}/purge")
-
-    assert response.status_code == 204
-    assert deleted == [document.id]
-
-
-def test_personal_trash_empty_route(client, fake_session, monkeypatch):
-    documents = [_trashed_document(12), _trashed_document(13)]
-    deleted = []
-
-    async def execute(query, params=None):
-        return FakeResult(documents)
-
-    async def permanently_delete(db, target):
-        deleted.append(target.id)
-        return {target.id}
-
-    monkeypatch.setattr(fake_session, "execute", execute)
-    monkeypatch.setattr(trash_router, "permanently_delete_document", permanently_delete)
-
-    response = client.delete("/trash/empty")
-
-    assert response.status_code == 200
-    assert response.json() == {"deleted_count": 2}
-    assert deleted == [12, 13]
-
-
-def test_group_trash_permanent_delete_route(client, fake_session, monkeypatch):
-    document = _trashed_document(workspace_id=7)
-    deleted = []
-
-    async def require_owner(db, group_id, user_id):
-        return None
-
-    async def get_document(model, document_id):
-        return document
-
-    async def permanently_delete(db, target):
-        deleted.append(target.id)
-        return {target.id}
-
-    monkeypatch.setattr(groups_router, "require_owner", require_owner)
-    monkeypatch.setattr(fake_session, "get", get_document, raising=False)
-    monkeypatch.setattr(
-        groups_router, "permanently_delete_document", permanently_delete
-    )
-
-    response = client.delete(f"/groups/7/trash/{document.id}/purge")
-
-    assert response.status_code == 204
-    assert deleted == [document.id]
-
-
-def test_group_trash_empty_route(client, fake_session, monkeypatch):
-    documents = [_trashed_document(12, workspace_id=7), _trashed_document(13, workspace_id=7)]
-    deleted = []
-
-    async def require_owner(db, group_id, user_id):
-        return None
-
-    async def execute(query, params=None):
-        return FakeResult(documents)
-
-    async def permanently_delete(db, target):
-        deleted.append(target.id)
-        return {target.id}
-
-    monkeypatch.setattr(groups_router, "require_owner", require_owner)
-    monkeypatch.setattr(fake_session, "execute", execute)
-    monkeypatch.setattr(
-        groups_router, "permanently_delete_document", permanently_delete
-    )
-
-    response = client.delete("/groups/7/trash/empty")
-
-    assert response.status_code == 200
-    assert response.json() == {"deleted_count": 2}
-    assert deleted == [12, 13]
+    monkeypatch.setattr(groups, "require_owner", AsyncMock())
+    monkeypatch.setattr(groups, "_log_activity", AsyncMock())
+    monkeypatch.setattr("app.routers.trash.log_activity", AsyncMock())
+    monkeypatch.setattr(fake_session, "scalar", scalar, raising=False)
+    monkeypatch.setattr(fake_session, "commit", commit)
+    monkeypatch.setattr(lifecycle, "collect_files", collect)
+    prefix = f"/groups/{scope}" if scope else ""
+    response = client.request(method, f"{prefix}/trash/{suffix}", json={"document_ids": ids} if method=="POST" else None)
+    assert response.status_code == status
+    assert events == ["db","commit"] + (["storage"] if action=="purge" else [])
+    if status == 200:
+        assert response.json() == {"deleted_count" if action == "purge" else "restored_count": 2}
 
 
 @pytest.mark.asyncio
-async def test_permanent_delete_removes_bundle_children_and_reuses_file_guard(
-    monkeypatch,
-):
-    child = SimpleNamespace(
-        id=13,
-        file_path="storage/1/child.pdf",
-        thumbnail_path=None,
-        markdown_path=None,
-    )
-    bundle = SimpleNamespace(
-        id=12,
-        is_bundle=True,
-        file_path="__bundle__",
-        thumbnail_path=None,
-        markdown_path=None,
-    )
+async def test_failed_commit_does_not_schedule_removal(monkeypatch):
+    collect = AsyncMock()
+    monkeypatch.setattr(lifecycle, "collect_files", collect)
+    db = SimpleNamespace(execute=AsyncMock(), scalar=AsyncMock(return_value={"ids":[1],"paths":["object"]}),
+                         commit=AsyncMock(side_effect=RuntimeError("commit failed")))
+    tasks = BackgroundTasks()
+    with pytest.raises(RuntimeError, match="commit failed"):
+        await lifecycle.apply_trash(db,tasks,1,None,[1],"purge")
+    await tasks()
+    collect.assert_not_awaited()
 
-    class Session:
-        deleted = []
 
-        async def execute(self, query):
-            return FakeResult([child])
+def test_group_requires_owner(client, fake_session, monkeypatch):
+    monkeypatch.setattr(fake_session, "get", AsyncMock(return_value=SimpleNamespace(
+        owner_id=2, is_deleted=False, type="group")), raising=False)
+    assert client.delete("/groups/7/trash/empty").status_code == 403
 
-        async def delete(self, document):
-            self.deleted.append(document.id)
 
-    session = Session()
-    checked_paths = []
+def test_reject_empty_selection(client):
+    assert client.post("/trash/purge",json={"document_ids":[]}).status_code == 422
 
-    async def remove_if_unreferenced(db, path, exclude_doc_ids=None):
-        if path and path != "__bundle__":
-            checked_paths.append((path, exclude_doc_ids))
 
-    monkeypatch.setattr(
-        document_service, "remove_file_if_unreferenced", remove_if_unreferenced
-    )
+@pytest.mark.asyncio
+async def test_expiry_retries_unblocked_documents(monkeypatch):
+    from collections import namedtuple
+    from fastapi import HTTPException
+    from unittest.mock import MagicMock
+    from app.jobs import scheduler as jobs
 
-    deleted_ids = await document_service.permanently_delete_document(session, bundle)
+    Row = namedtuple("Row", ["id", "workspace_id"])
+    db = MagicMock()
+    db.__aenter__.return_value = db
+    db.execute = AsyncMock(side_effect=[
+        SimpleNamespace(all=lambda: [Row(1, None), Row(2, None)]),
+        SimpleNamespace(all=lambda: []),
+    ])
+    calls = []
 
-    assert deleted_ids == {12, 13}
-    assert session.deleted == [13, 12]
-    assert checked_paths == [("storage/1/child.pdf", {12, 13})]
+    async def expire(session, tasks, actor, group, ids, action):
+        calls.append(ids)
+        if 1 in ids:
+            raise HTTPException(409)
+
+    monkeypatch.setattr(jobs, "AsyncSessionLocal", lambda: db)
+    monkeypatch.setattr(jobs, "apply_trash", expire)
+    await jobs.cleanup_deleted_documents()
+    assert calls == [[1, 2], [1], [2]]

@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { FileX, LayoutGrid, CheckSquare, Loader2 } from "lucide-react";
+import VersionModal from "./VersionModal";
+import { History, FileX, LayoutGrid, CheckSquare, Loader2 } from "lucide-react";
 import { DocumentCard } from "@/components/shared/documents/DocumentCard";
 import { BundleExpandedFrame } from "./BundleExpandedFrame";
 import { type DocumentAction } from "@/components/shared/documents/DocumentContextMenu";
@@ -53,6 +54,7 @@ export interface DocCardType {
 }
 
 interface PersonalDocumentsSectionProps {
+  enableVersions?: boolean;
   docsLoading: boolean;
   isFetching: boolean;
   filteredDocCards: DocCardType[];
@@ -134,6 +136,7 @@ export function PersonalDocumentsSection({
   docData: _docData,
   page: _page,
   setPage: _setPage,
+  enableVersions,
   onDocumentAction,
   onOpenUploadModal,
   CardSkeleton,
@@ -148,6 +151,18 @@ export function PersonalDocumentsSection({
   isError = false,
 }: PersonalDocumentsSectionProps) {
   const queryClient = useQueryClient();
+  const [versionDoc, setVersionDoc] = useState<DocCardType | null>(null);
+  function versionItems(id: string) {
+    if (!enableVersions) return [];
+    const doc = filteredDocCards.find(item => String(item.id) === id);
+    if (!doc || doc.is_bundle || doc.bundle_parent_id) return [];
+    return [{
+      action: "versions",
+      icon: <History className="h-4 w-4" />,
+      label: "Tải bản mới và xem lịch sử",
+      onClick: () => setVersionDoc(doc),
+    }];
+  }
   // Dùng chung preference với Tài liệu đã nhận và Kho học liệu theo môn.
   const [viewMode, setViewMode] = usePersistedViewMode("detail");
 
@@ -353,6 +368,7 @@ export function PersonalDocumentsSection({
                   <DocumentCard
                     key={doc.id}
                     document={doc}
+                    extraItems={versionItems(String(doc.id))}
                     onAction={onDocumentAction}
                     isSelected={selectedIds.includes(String(doc.id))}
                     onToggleSelect={toggleSelectDoc}
@@ -409,6 +425,7 @@ export function PersonalDocumentsSection({
       {viewMode === "list" && (
         <div className={cn(isFetching && "opacity-60 pointer-events-none")}>
           <DocumentListView
+            extraItems={versionItems}
             documents={listItems}
             isLoading={docsLoading}
             showOwner={showOwner || listItems.some((d) => Boolean(d.owner))}
@@ -444,6 +461,7 @@ export function PersonalDocumentsSection({
       {viewMode === "detail" && (
         <div className={cn(isFetching && "opacity-60 pointer-events-none")}>
           <DocumentDetailView
+            extraItems={versionItems}
             documents={listItems}
             isLoading={docsLoading}
             showOwner={showOwner || listItems.some((d) => Boolean(d.owner))}
@@ -456,6 +474,7 @@ export function PersonalDocumentsSection({
         </div>
       )}
 
+      {versionDoc && <VersionModal doc={versionDoc} onClose={() => setVersionDoc(null)} />}
       <DocumentBulkActionBar
         selectedCount={selectedIds.length}
         totalCount={filteredDocCards.length}

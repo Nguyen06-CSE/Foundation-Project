@@ -1,6 +1,8 @@
 import api from "@/services/api"
 
 export const trashService = {
+  restoreSelected: (document_ids: number[]) => api.post("/trash/restore", { document_ids }),
+  purgeSelected: (document_ids: number[]) => api.post("/trash/purge", { document_ids }),
   // Lấy danh sách tất cả document trong thùng rác
   getAll: async () => {
     const response = await api.get("/trash/")

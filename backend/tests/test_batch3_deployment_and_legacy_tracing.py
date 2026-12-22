@@ -23,7 +23,8 @@ def test_migration_chain_is_single_head():
     script = ScriptDirectory.from_config(cfg)
     heads = script.get_heads()
     assert len(heads) == 1, f"Kỳ vọng 1 head duy nhất nhưng nhận {heads}"
-    assert heads[0] == "b7d8e9f0a1b2"
+    assert heads[0] == "f6a7b8c9d0e1"
+    assert script.get_revision(heads[0]).down_revision == "e5f6a7b8c9d0"
 
 
 def test_legacy_artifacts_and_models_preservation():

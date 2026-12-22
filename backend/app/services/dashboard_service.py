@@ -5,7 +5,6 @@ from typing import Optional
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants.trash_constants import EXPIRING_TRASH_DAYS, TRASH_RETENTION_DAYS
 from app.core.config import settings
 from app.models.user import User
 from app.routers.groups import _role_for
@@ -27,8 +26,6 @@ async def get_dashboard_summary(db: AsyncSession, current_user: User) -> Dashboa
 
     # Tính toán các mốc thời gian lọc
     # documents.deleted_at được lưu dạng timestamp without time zone qua datetime.utcnow()
-    trash_cutoff_days = TRASH_RETENTION_DAYS - EXPIRING_TRASH_DAYS  # 27 ngày
-    expiring_trash_cutoff = naive_utc - timedelta(days=trash_cutoff_days)
     new_docs_7d_cutoff = naive_utc - timedelta(days=7)
     rejected_14d_cutoff = now_utc - timedelta(days=14)
 
@@ -39,15 +36,15 @@ async def get_dashboard_summary(db: AsyncSession, current_user: User) -> Dashboa
         SELECT
             -- [Khối 2.1] Lời mời nhóm đang chờ
             (SELECT COUNT(*) 
-             FROM workspace_invitations 
-             WHERE invited_user_id = :uid AND status = 'pending') AS pending_invitations,
+             FROM workspace_invitations wi JOIN workspaces w ON wi.workspace_id=w.id
+             WHERE NOT w.is_dissolving AND NOT w.is_deleted AND invited_user_id = :uid AND status = 'pending') AS pending_invitations,
 
             -- [Khối 2.1 - Names] Tối đa 2 tên nhóm mới nhất
             (SELECT ARRAY(
                 SELECT w.name 
                 FROM workspace_invitations wi 
                 JOIN workspaces w ON wi.workspace_id = w.id 
-                WHERE wi.invited_user_id = :uid AND wi.status = 'pending' 
+                WHERE NOT w.is_dissolving AND NOT w.is_deleted AND wi.invited_user_id = :uid AND wi.status = 'pending'
                 ORDER BY wi.created_at DESC 
                 LIMIT 2
             )) AS pending_invitation_names,
@@ -61,11 +58,12 @@ async def get_dashboard_summary(db: AsyncSession, current_user: User) -> Dashboa
             -- [Khối 2.2 - Detail] Đóng góp bị từ chối gần nhất trong 14 ngày
             (SELECT json_build_object(
                 'submission_id', cs.id,
-                'title', d.title,
+                'title', COALESCE(d.title,p.title,'Tài liệu nguồn đã xóa'),
                 'reason', cs.reject_reason
              )
              FROM community_submissions cs
-             JOIN documents d ON cs.source_document_id = d.id
+             LEFT JOIN documents d ON cs.source_document_id = d.id
+             LEFT JOIN documents p ON cs.published_document_id = p.id
              WHERE cs.submitter_id = :uid AND cs.status = 'rejected' 
                AND cs.reviewed_at >= :rejected_cutoff
              ORDER BY cs.reviewed_at DESC 
@@ -75,7 +73,8 @@ async def get_dashboard_summary(db: AsyncSession, current_user: User) -> Dashboa
             (SELECT COUNT(*) 
              FROM documents 
              WHERE owner_id = :uid AND workspace_id IS NULL AND is_deleted = true 
-               AND deleted_at <= :expiring_trash_cutoff 
+               AND NOT is_public AND trash_deadline(deleted_at)>clock_timestamp()
+               AND trash_deadline(deleted_at) <= clock_timestamp() + interval '72 hours'
                AND bundle_parent_id IS NULL) AS expiring_trash_count,
 
             -- [Khối 3.1] Tổng tài liệu cá nhân root & doc mới trong 7 ngày
@@ -113,7 +112,7 @@ async def get_dashboard_summary(db: AsyncSession, current_user: User) -> Dashboa
              WHERE submitter_id = :uid) AS contrib_total,
             (SELECT COUNT(*) 
              FROM community_submissions 
-             WHERE submitter_id = :uid AND status = 'pending') AS contrib_pending,
+             WHERE submitter_id = :uid AND status = 'pending' AND source_document_id IS NOT NULL) AS contrib_pending,
             (SELECT COUNT(*) 
              FROM community_submissions 
              WHERE submitter_id = :uid AND status = 'approved') AS contrib_approved,
@@ -142,7 +141,6 @@ async def get_dashboard_summary(db: AsyncSession, current_user: User) -> Dashboa
 
     params = {
         "uid": user_id,
-        "expiring_trash_cutoff": expiring_trash_cutoff,
         "rejected_cutoff": rejected_14d_cutoff,
         "new_docs_cutoff": new_docs_7d_cutoff,
     }
@@ -244,7 +242,7 @@ async def get_dashboard_summary(db: AsyncSession, current_user: User) -> Dashboa
             file_type=v["file_type"],
             is_bundle=v["is_bundle"],
             children_count=v["children_count"],
-            thumbnail_path=v["thumbnail_path"],
+            thumbnail_path=f"documents/{v['id']}/content/personal/thumbnail" if v["thumbnail_path"] else None,
             last_viewed_at=v["last_viewed_at"],
         )
         for v in viewed_rows
@@ -261,7 +259,7 @@ async def get_dashboard_summary(db: AsyncSession, current_user: User) -> Dashboa
             d.title AS document_title,
             dl.created_at
         FROM download_logs dl
-        LEFT JOIN documents d ON dl.document_id = d.id
+        JOIN documents d ON dl.document_id = d.id
         WHERE dl.user_id = :uid
         ORDER BY dl.created_at DESC
         LIMIT 6;

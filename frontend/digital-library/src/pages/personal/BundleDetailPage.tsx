@@ -79,8 +79,10 @@ export default function BundleDetailPage() {
   const addFileInputRef = useRef<HTMLInputElement>(null);
 
   // ─── Group info ─────────────────────────────────────────────────────
-  const { data: workspace } = useQuery({
+  const { data: workspace, isError: noAccess } = useQuery({
     queryKey: ["group", groupId],
+    refetchInterval: 15000,
+    retry: false,
     queryFn: () => groupService.getById(groupId!),
     enabled: isGroup,
   });
@@ -257,32 +259,10 @@ export default function BundleDetailPage() {
         );
         break;
       case "download":
-        if (child.file_path) {
-          activityService.downloadDocumentFile(child.id, child.title || "document").catch((err) => {
-            console.error("Lỗi tải file bundle qua API, fallback:", err);
-            const downloadUrl = `${import.meta.env.VITE_API_URL}/${child.file_path}`;
-            window.open(downloadUrl, "_blank");
-          });
-        }
+      case "download-markdown":
+        void activityService.downloadDocumentFile(child.id, child.title || "document", groupId, action === "download-markdown")
+          .catch(() => alert("Không thể tải tài liệu. Vui lòng kiểm tra lại quyền truy cập."));
         break;
-      case "download-markdown": {
-        const mdPath = child?.markdown_path;
-        if (!mdPath) {
-          console.warn("Tài liệu không có markdown_path, bỏ qua");
-          break;
-        }
-        const apiBase = import.meta.env.VITE_API_URL || "http://localhost:8000";
-        const url = `${apiBase}/${mdPath}`;
-        const link = window.document.createElement("a");
-        link.href = url;
-        link.download = `${child?.title || "document"}.md`;
-        link.target = "_blank";
-        link.rel = "noreferrer";
-        window.document.body.appendChild(link);
-        link.click();
-        window.document.body.removeChild(link);
-        break;
-      }
       case "rename":
         setRenamingChild(child);
         break;
@@ -332,6 +312,18 @@ export default function BundleDetailPage() {
         <Button variant="outline" size="sm" onClick={handleBack}>
           ← Quay lại danh sách
         </Button>
+      </div>
+    );
+  }
+
+  if (isGroup && (noAccess || !workspace)) return <p>Không thể truy cập thông tin nhóm.</p>;
+  if (isGroup && workspace?.is_dissolving) {
+    return (
+      <div className="space-y-4">
+        <Button variant="outline" onClick={handleBack}>Quay lại nhóm</Button>
+        <h1 className="text-xl font-semibold">{bundle.title}</h1>
+        {children.map(child => <button key={child.id} className="block text-primary-700 hover:underline"
+          onClick={() => navigate(`/groups/${groupId}/documents/${child.id}`)}>{child.title}</button>)}
       </div>
     );
   }

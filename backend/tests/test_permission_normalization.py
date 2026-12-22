@@ -113,7 +113,7 @@ async def test_require_write_permission_logic(monkeypatch):
     fake_workspace = Workspace(id=999, owner_id=1, is_deleted=False, type="group")
 
     class MockSession:
-        async def get(self, model, id):
+        async def get(self, model, id, **kwargs):
             return fake_workspace
 
     async def mock_require_member_view(db, workspace_id, user_id):

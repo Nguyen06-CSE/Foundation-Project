@@ -32,12 +32,8 @@ from app.services.evidence_text import (
 # cannot authorize a subsequent citation request, including a cached summary.
 _VISIBLE = """
   SELECT d.id, d.title, d.content, d.workspace_id, d.checksum, d.search_vector
-  FROM documents d
-  WHERE NOT d.is_deleted AND NOT coalesce(d.is_public,false) AND (
-    (d.workspace_id IS NULL AND d.owner_id=:uid)
-    OR EXISTS (SELECT 1 FROM workspaces w WHERE w.id=d.workspace_id
-      AND w.type='group' AND NOT w.is_deleted AND (w.owner_id=:uid OR EXISTS (
-        SELECT 1 FROM workspace_members m WHERE m.workspace_id=w.id AND m.user_id=:uid))))
+  FROM owned_or_group_documents(:uid) d
+  WHERE NOT coalesce(d.is_public,false)
 """
 _ACTIVE = """JOIN document_index_runs r ON r.document_id=d.id AND r.is_active AND r.checksum=d.checksum"""
 _FIELDS = """c.id AS chunk_id, d.id AS document_id, d.workspace_id, r.id AS run_id, c.body AS text, c.heading, c.source, c.location"""

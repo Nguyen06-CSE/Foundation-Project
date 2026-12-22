@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from app.schemas.tag import TagOut
-from app.services.file_service import get_file_url
+from pydantic import field_serializer
 
 
 
@@ -73,6 +73,7 @@ class DocumentListOut(DocumentBase):
     is_important: bool = False
     is_deleted: bool = False
     deleted_at: Optional[datetime] = None
+    purge_at: Optional[datetime] = None
     is_orphaned: bool = False
     orphaned_at: Optional[datetime] = None
     trash_source: Optional[str] = None
@@ -107,14 +108,13 @@ class DocumentListOut(DocumentBase):
             return merged or None
         return None
 
-    @field_validator("file_path", "thumbnail_path", "markdown_path", mode="before")
-    @classmethod
-    def convert_to_public_url(cls, v: Optional[str]) -> Optional[str]:
-        if not v:
-            return v
-        if isinstance(v, str) and v.startswith("__") and v.endswith("__"):
-            return v
-        return get_file_url(v)
+    @field_serializer("file_path", "thumbnail_path", "markdown_path")
+    def protected_url(self, value, info):
+        if not value or value == "__bundle__":
+            return value
+        scope = self.workspace_id if self.workspace_id is not None else "personal"
+        asset = {"file_path": "file", "thumbnail_path": "thumbnail", "markdown_path": "markdown"}
+        return f"documents/{self.id}/content/{scope}/{asset[info.field_name]}"
 
 
 class DocumentOut(DocumentListOut):

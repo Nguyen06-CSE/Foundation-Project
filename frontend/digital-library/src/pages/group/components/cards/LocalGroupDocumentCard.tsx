@@ -1,3 +1,5 @@
+import { activityService } from "@/services/activityService";
+import { DocumentImage } from "@/components/shared/documents/DocumentImage";
 // frontend/digital-library/src/pages/group/components/LocalGroupDocumentCard.tsx
 
 import { useState, memo } from "react";
@@ -83,36 +85,12 @@ export default memo(function LocalGroupDocumentCard({
       case "view":
         handleViewDetail();
         break;
-      case "download": {
-        const downloadUrl = `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/groups/${groupId}/documents/${document.id}/download`;
-        const link = window.document.createElement("a");
-        link.href = downloadUrl;
-        link.download = document.title;
-        link.target = "_blank";
-        link.rel = "noreferrer";
-        window.document.body.appendChild(link);
-        link.click();
-        window.document.body.removeChild(link);
+      case "download":
+      case "download-markdown":
+        void activityService.downloadDocumentFile(document.id, document.title || "document", groupId, action === "download-markdown")
+          .catch(() => alert("Không thể tải tài liệu. Vui lòng kiểm tra lại quyền truy cập."));
         break;
-      }
-      case "download-markdown": {
-        const mdPath = document?.markdown_path;
-        if (!mdPath) {
-          console.warn("Tài liệu không có markdown_path, bỏ qua");
-          break;
-        }
-        const apiBase = import.meta.env.VITE_API_URL || "http://localhost:8000";
-        const url = `${apiBase}/${mdPath}`;
-        const link = window.document.createElement("a");
-        link.href = url;
-        link.download = `${document?.title || "document"}.md`;
-        link.target = "_blank";
-        link.rel = "noreferrer";
-        window.document.body.appendChild(link);
-        link.click();
-        window.document.body.removeChild(link);
-        break;
-      }
+      case "save-to-personal":
       case "save_personal":
       case "save":
         onSave?.(document.id);
@@ -206,7 +184,7 @@ export default memo(function LocalGroupDocumentCard({
         )}
 
         {thumbnailUrl ? (
-          <img
+          <DocumentImage
             src={thumbnailUrl}
             alt={document.title}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"

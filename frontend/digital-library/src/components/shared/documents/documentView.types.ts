@@ -37,6 +37,8 @@ export interface DocumentListItem {
   processing?: ProcessingInfo | null
 }
 
+import type { DocumentMenuItem } from "./DocumentContextMenu"
+
 export interface BaseDocumentViewProps {
   documents: DocumentListItem[]
   isLoading?: boolean
@@ -45,7 +47,7 @@ export interface BaseDocumentViewProps {
   showOwner?: boolean
   workspaceType?: 'personal' | 'group'
   permission?: 'owner' | 'full' | 'view'
-  extraItems?: any[]
+  extraItems?: DocumentMenuItem[] | ((id: string) => DocumentMenuItem[])
   selectedIds?: (string | number)[]
   onToggleSelect?: (docId: string | number) => void
 }

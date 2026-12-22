@@ -33,7 +33,16 @@ export const groupService = {
   update: (id: number, payload: { name?: string; description?: string }) =>
     api.patch<Workspace>(`/groups/${id}`, payload).then((r) => r.data),
 
+  cancelDissolution: (id: number) => api.post(`/groups/${id}/cancel-dissolution`),
+  restoreSelected: (id: number, document_ids: number[]) =>
+    api.post(`/groups/${id}/trash/restore`, { document_ids }),
+  purgeSelected: (id: number, document_ids: number[]) =>
+    api.post(`/groups/${id}/trash/purge`, { document_ids }),
+
   dissolve: (id: number) => api.delete(`/groups/${id}`),
+
+  getUploaders: (id: number) =>
+    api.get<Pick<WorkspaceMember, "user_id" | "username" | "full_name">[]>(`/groups/${id}/uploaders`).then(r => r.data),
 
   getDocuments: (id: number, params?: DocumentQueryParams, signal?: AbortSignal) =>
     api.get<PaginatedDocuments>(`/groups/${id}/documents/`, { params, signal }).then((r) => r.data),
