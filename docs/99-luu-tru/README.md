@@ -2,6 +2,11 @@
 
 Thư mục này lưu các tài liệu phát sinh trong quá trình phát triển Foundation Project. Đây là **kho hồ sơ**, không phải nơi đọc chính. Nội dung đã được tổng hợp và liên kết từ `docs/01` đến `docs/06`.
 
+> **Quy tắc ưu tiên:** đọc các phân hệ đánh số và `api/`, `requirements/` trước. Chỉ mở archive khi cần truy nguyên bằng chứng, lịch sử quyết định hoặc tái hiện một phase cụ thể.
+
+> [!NOTE]
+> **Về Cloudflare R2:** Mọi tài liệu trong kho hồ sơ nhắc tới Cloudflare R2/S3/MinIO đều nhằm **minh hoạ cho phương án triển khai thực tế sau này với một server lưu trữ backup** (object storage tương thích S3), không phải cấu hình đang chạy. Hiện tại hệ thống lưu trữ tệp 100% local (`STORAGE_BACKEND=local`, không cấu hình `MINIO_*`).
+
 ## Cấu trúc hồ sơ
 
 | Nhóm | Nội dung |
@@ -25,3 +30,9 @@ Thư mục này lưu các tài liệu phát sinh trong quá trình phát triển
 ## Quy ước bằng chứng
 
 Mỗi báo cáo cần ghi thời điểm, môi trường, phiên bản, lệnh chạy, kết quả thực tế, tệp bằng chứng và giới hạn. Không dùng “PASS toàn hệ thống” nếu mới chỉ chạy unit/service test.
+
+## Lối tra cứu hồ sơ
+
+- Cần lịch sử triển khai: bắt đầu tại [`deployment-cu/README.md`](./deployment-cu/README.md), sau đó quay lại [hướng dẫn local hiện hành](../02-huong-dan-local/README.md).
+- Cần bằng chứng kiểm thử: xem [`test-case/README.md`](./test-case/README.md) và báo cáo phase liên quan.
+- Cần lịch sử AI/vector: xem kế hoạch trong `ke-hoach/AI-Vector/`, rồi đối chiếu [baseline hiện hành](../06-kiem-thu-va-han-che/ai-baseline.md).

@@ -23,7 +23,7 @@ Lượt sửa cuối bổ sung:
 
 ## Nguyên nhân đã xác định
 
-`file_path` được lưu dạng `storage/<owner>/<uuid>`. Worker lại gọi `Path(key)` và thư mục tạm tương đối. Vì vậy chạy từ repository root và chạy từ `backend/` có thể trỏ tới hai filesystem khác nhau, gây `OSError` khi rendition/original không tồn tại ở current working directory. R2 key và local path cũng bị trộn trong cùng phép thử path.
+`file_path` được lưu dạng `storage/<owner>/<uuid>`. Worker lại gọi `Path(key)` và thư mục tạm tương đối. Vì vậy chạy từ repository root và chạy từ `backend/` có thể trỏ tới hai filesystem khác nhau, gây `OSError` khi rendition/original không tồn tại ở current working directory. Key của kho lưu trữ backup (minh hoạ R2) và local path cũng bị trộn trong cùng phép thử path.
 
 Nguồn lập chỉ mục hiện được ưu tiên theo thứ tự Markdown, trang/slide từ file gốc, rồi `document.content`; nguồn thiếu được phép fallback. `coverage` được lưu khi có trang/slide và trạng thái `partial` không bị công bố như `full`. Khi không có nguồn đọc được, `collect` vẫn phát ra `OSError` để run không publish index rỗng.
 
@@ -64,7 +64,7 @@ Test mới trong `backend/tests/test_phase6a_contracts.py` (9 test):
 `test_batch_group_empty_file_returns_skipped_reason_empty_file`,
 `test_add_files_bundle_valid_then_empty_rolls_back_and_removes_object`.
 
-Lệnh chạy riêng test mới: `9 passed`. Lệnh hồi quy cũ + test mới: kết quả `91 passed` (12 warning deprecation, không có failure). Các test retry kiểm tra trực tiếp status, quyền, SQL mutation/không mutation; test upload kiểm tra HTTP 400 và mã `EMPTY_FILE`; hai test batch gọi handler thật và kiểm tra `skipped`; test bundle gọi handler thật với `[valid, empty]`, kiểm tra rollback, không commit, dung lượng không đổi và object local bị xóa. Cleanup bundle dùng `_safe_remove`, abstraction này xử lý local path qua resolver và R2 khi cấu hình cloud.
+Lệnh chạy riêng test mới: `9 passed`. Lệnh hồi quy cũ + test mới: kết quả `91 passed` (12 warning deprecation, không có failure). Các test retry kiểm tra trực tiếp status, quyền, SQL mutation/không mutation; test upload kiểm tra HTTP 400 và mã `EMPTY_FILE`; hai test batch gọi handler thật và kiểm tra `skipped`; test bundle gọi handler thật với `[valid, empty]`, kiểm tra rollback, không commit, dung lượng không đổi và object local bị xóa. Cleanup bundle dùng `_safe_remove`, abstraction này xử lý local path qua resolver và kho lưu trữ backup/R2 khi bật cấu hình cloud (minh hoạ triển khai thực tế sau này).
 
 Các fixture đã bao phủ Markdown + content dedupe, Markdown mất, file gốc mất, extract text fallback, PDF coverage partial, nguồn không đọc được, retry khi collect lỗi, reuse chunk, batch embedding và lock hai worker. Test mới xác nhận key tương đối được resolve thành absolute path dưới `ROOT_DIR`.
 

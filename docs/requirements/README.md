@@ -55,7 +55,11 @@ Một trong những mục tiêu trọng tâm của tài liệu này là chỉ ra
 2. [Yêu Cầu Chức Năng (FUNCTIONAL_REQUIREMENTS.md)](./FUNCTIONAL_REQUIREMENTS.md) — Đặc tả chi tiết hành vi và chức năng của từng phân hệ (Kho cá nhân, Nhóm, Khoa, Thư viện cộng đồng, Tìm kiếm, Xem trước,...).
 3. [Yêu Cầu Phi Chức Năng (NON_FUNCTIONAL_REQUIREMENTS.md)](./NON_FUNCTIONAL_REQUIREMENTS.md) — Tiêu chuẩn về hiệu năng, độ sẵn sàng, bảo mật cấp sản phẩm, tính toán bộ nhớ và khả năng mở rộng.
 4. [Quy Tắc Nghiệp Vụ Dùng Chung (BUSINESS_RULES.md)](./BUSINESS_RULES.md) — Các ràng buộc bất biến (Invariants) ở cấp sản phẩm: quyền riêng tư kho cá nhân, cơ chế nhân bản tài liệu, thuật toán trending, vòng đời thùng rác 30 ngày.
-5. [Các Luồng Nghiệp Vụ Trọng Yếu (Use Cases)](./use-cases/README.md) — 6 kịch bản tương tác người dùng quan trọng nhất của hệ thống.
+5. [Các Luồng Nghiệp Vụ Trọng Yếu (Use Cases)](./use-cases/README.md) — 7 kịch bản tương tác người dùng quan trọng nhất của hệ thống, gồm UC-07 cho retrieval/insights có hỗ trợ AI.
+
+## Cách dùng tài liệu
+
+Đây là bộ yêu cầu và quy tắc sản phẩm; dùng cùng [đặc tả tính năng](../05-tinh-nang/README.md) để đọc hành vi, rồi đối chiếu [QA hiện hành](../06-kiem-thu-va-han-che/README.md) để biết mức độ kiểm chứng. Kế hoạch hoặc yêu cầu cũ trong `99-luu-tru` chỉ có giá trị lịch sử, không tự động thay thế yêu cầu hiện tại.
 # AI requirements
 
 UC-07 và FR/BR/NFR AI được mô tả trong [UC07](./use-cases/UC07_AI_ASSISTED_RETRIEVAL_AND_INSIGHTS.md).

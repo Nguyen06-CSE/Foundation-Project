@@ -50,8 +50,8 @@ erDiagram
     documents ||--o{ community_submissions : "tài liệu nguồn"
     documents ||--o{ document_ratings : "được đánh giá"
     users ||--o{ document_ratings : "đánh giá"
-    documents ||--o{ download_logs : "lượt tải"
-    documents ||--|| document_stats : "thống kê tương tác"
+    documents ||--o{ download_logs : "nhật ký tương tác"
+    documents ||--o| document_stats : "thống kê tương tác"
 
     %% Miền 5: Tương tác & Tiện ích
     documents ||--o{ document_shares : "chia sẻ"

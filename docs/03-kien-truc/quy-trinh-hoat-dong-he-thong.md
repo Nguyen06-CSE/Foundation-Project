@@ -30,7 +30,7 @@ Mỗi tài liệu có một bản ghi trong bảng `documents`. Các trường q
 | `search_vector` | `tsvector` phục vụ FTS |
 | `is_deleted`, `deleted_at` | Trạng thái xóa mềm |
 
-Ở local Storage, tệp có dạng `storage/{owner_id}/{uuid}.{extension}`. Tên UUID là tên vật lý; tên hiển thị nằm ở `documents.title`. Hệ thống cũng có nhánh lưu trên Cloudflare R2.
+Ở local Storage (hiện hành), tệp có dạng `storage/{owner_id}/{uuid}.{extension}`. Tên UUID là tên vật lý; tên hiển thị nằm ở `documents.title`. Nhánh dùng Cloudflare R2 (server lưu trữ backup tương thích S3) chỉ là minh hoạ cho phương án triển khai thực tế sau này và hiện đang tắt.
 
 ## 3. Quy trình upload
 
@@ -88,7 +88,7 @@ Luồng xử lý nhiều ảnh thành một PDF là chức năng đã triển kh
 
 Hàm `_process_document_background` thực hiện:
 
-1. Đọc tệp từ local Storage hoặc tải tạm từ R2.
+1. Đọc tệp từ local Storage (hiện hành); tải tạm từ kho lưu trữ backup/R2 chỉ dùng trong phương án minh hoạ triển khai thực tế sau này.
 2. Trích xuất text và cập nhật `documents.content`.
 3. Tạo thumbnail.
 4. Sinh Markdown.
@@ -102,7 +102,7 @@ Nếu bản ghi đã có đầy đủ `content`, thumbnail và Markdown do tái 
 - Hình ảnh được resize thành thumbnail.
 - DOCX/PPTX không được render thumbnail trực tiếp bởi backend; giao diện dùng icon mặc định nếu không có thumbnail.
 - Nếu Markdown có ảnh đầu tiên phù hợp và tài liệu chưa có thumbnail, ảnh đó có thể được dùng làm thumbnail.
-- Markdown lưu ở `storage/markdowns/{document_id}.md` hoặc key tương ứng trên R2.
+- Markdown lưu ở `storage/markdowns/{document_id}.md` (hiện hành); key tương ứng trên kho backup/R2 chỉ là minh hoạ cho triển khai thực tế sau này.
 
 ## 7. Tìm kiếm PostgreSQL
 

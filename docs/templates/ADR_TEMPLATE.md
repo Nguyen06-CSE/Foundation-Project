@@ -6,7 +6,7 @@ sidebar_position: 2
 
 # Khung Mẫu Quyết Định Kiến Trúc (Architecture Decision Record - ADR)
 
-> 💡 **Hướng dẫn**: Khi nhóm đưa ra một quyết định kỹ thuật quan trọng (lựa chọn công nghệ, thay đổi cấu trúc lưu trữ, chiến lược API...), hãy tạo một file mới tại `docs/system-architecture/adr/ADR-XXX-TEN-QUYET-DINH.md` dựa trên mẫu này.
+> 💡 **Hướng dẫn**: Khi nhóm đưa ra một quyết định kỹ thuật quan trọng (lựa chọn công nghệ, thay đổi cấu trúc lưu trữ, chiến lược API...), hãy tạo một file mới tại `docs/03-kien-truc/quyet-dinh-kien-truc/ADR-XXX-TEN-QUYET-DINH.md` dựa trên mẫu này.
 
 ---
 
@@ -67,4 +67,4 @@ sidebar_position: 2
 
 1. **Bước 1**: Xây dựng PoC và kiểm thử hiệu năng.
 2. **Bước 2**: Viết migration CSDL và tích hợp mã nguồn vào nhánh chính.
-3. **Bước 3**: Cập nhật tài liệu kiến trúc tương ứng tại `docs/system-architecture/`.
+3. **Bước 3**: Cập nhật tài liệu kiến trúc tương ứng tại `docs/03-kien-truc/` và landing page của phân hệ nếu cần.

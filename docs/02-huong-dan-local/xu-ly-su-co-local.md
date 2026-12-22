@@ -83,8 +83,8 @@ Khi tải file lên, backend trả về lỗi HTTP 500 với log: `PermissionErr
 Cấp quyền ghi cho người dùng hiện tại trên thư mục lưu trữ:
 
 ```bash
-mkdir -p backend/storage
-chmod -R 755 backend/storage
+mkdir -p storage
+chmod -R 755 storage
 ```
 # Sự cố AI/vector
 

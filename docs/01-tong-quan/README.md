@@ -36,3 +36,11 @@ Phân hệ này cung cấp bức tranh toàn cảnh về dự án: từ bài to�
 3. Giải thích kiến trúc tại [03-kien-truc](../03-kien-truc/README.md), dữ liệu tại [04-co-so-du-lieu](../04-co-so-du-lieu/README.md).
 4. Trình diễn nghiệp vụ trong [05-tinh-nang](../05-tinh-nang/README.md), đặc biệt phân hệ AI/vector số 10.
 5. Kết luận bằng [06-kiem-thu-va-han-che](../06-kiem-thu-va-han-che/README.md), rồi mở bằng chứng gốc từ [99-luu-tru](../99-luu-tru/README.md).
+
+## Đường đọc theo vai trò
+
+- **Hội đồng/giảng viên:** bối cảnh → phạm vi 3 kho → [luồng tài liệu đi qua hệ thống](../07-co-che-cot-loi/README.md) → tính năng → QA.
+- **Lập trình viên mới:** phạm vi → [cài đặt local](../02-huong-dan-local/README.md) → kiến trúc → API và CSDL.
+- **QA/nghiệm thu:** phạm vi quyền → tính năng cần kiểm → [kịch bản kiểm thử](../06-kiem-thu-va-han-che/kich-ban-kiem-thu.md) → bằng chứng trong archive.
+
+Phân hệ này là nội dung định hướng hiện hành. Các quyết định, kế hoạch hoặc báo cáo cũ được đánh dấu và tập trung tại [kho lưu trữ](../99-luu-tru/README.md).

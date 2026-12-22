@@ -30,3 +30,11 @@ Mỗi tài liệu phân hệ tuân thủ cấu trúc chuẩn mực gồm 6 phầ
 ## 📋 Biểu Mẫu Chuẩn Hóa
 Để phục vụ việc mở rộng các tính năng mới trong tương lai hoặc làm mẫu báo cáo đồ án, vui lòng tham khảo:
 👉 [**Biểu Mẫu Chuẩn Đặc Tả Tính Năng (Feature Template)**](./template-tai-lieu-tinh-nang.md).
+
+## Đọc theo nhiệm vụ
+
+- Muốn hiểu luồng người dùng từ lưu tệp đến hỏi đáp: bắt đầu ở **01**, tiếp tục **04**, **05** và **10**.
+- Muốn kiểm tra cộng tác và quyền: đọc **02**, **03**, **06**, rồi đối chiếu [kiến trúc bảo mật](../03-kien-truc/bao-mat-va-phan-quyen.md).
+- Muốn xem trạng thái, hiệu năng hoặc giới hạn hiện tại: đọc **07**, **08**, **09**, sau đó xem [QA và giới hạn](../06-kiem-thu-va-han-che/README.md).
+
+Các bài trong thư mục này mô tả hành vi sản phẩm hiện hành. Kế hoạch chưa triển khai và báo cáo theo giai đoạn nằm trong [kho lưu trữ lịch sử](../99-luu-tru/README.md), không dùng làm hướng dẫn vận hành mới.

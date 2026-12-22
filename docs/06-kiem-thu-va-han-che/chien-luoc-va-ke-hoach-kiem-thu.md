@@ -11,7 +11,7 @@ sidebar_position: 2
 Chiến lược kiểm thử của **Foundation Project** được thiết kế cân đối theo mô hình kim tự tháp:
 
 ```
-                  /                  /                   / E2E \          -> Kiểm thử thủ công (Manual QA 6 kịch bản Use Case)
+                  /                  /                   / E2E \          -> Kiểm thử thủ công (Manual QA 7 kịch bản Use Case, gồm retrieval/AI)
                /-------              /  Integ  \        -> Pytest Backend Integration Tests (test_auth, test_storage, test_library)
              /-----------            /  TypeCheck  \      -> TypeScript Static Analysis, Pydantic V2 Schemas & Oxlint
            /---------------```

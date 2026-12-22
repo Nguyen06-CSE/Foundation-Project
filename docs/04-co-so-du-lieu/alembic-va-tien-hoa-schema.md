@@ -6,6 +6,8 @@ sidebar_position: 5
 
 # 🔄 LỊCH SỬ DI CHUYỂN LƯỢC ĐỒ (ALEMBIC MIGRATIONS)
 
+Ngày 20/12/2026, đã chạy **24 revision** từ DB trống trên PostgreSQL 18.7 tạm tới `d4e5f6a7b8c9`. Đã thử quay lui một revision rồi nâng cấp lại. [Mã SQL, quy tắc và hướng dẫn triển khai](./thong-ke-va-tuong-tac.md).
+
 Ngày 13/12/2026, PostgreSQL 18.7 tạm có pgvector đã chạy đủ **23 revision** từ DB trống. `alembic current` và `alembic heads` cùng chỉ tới `b7d8e9f0a1b2`. Kết quả tháng 11 bên dưới dùng mốc cũ.
 
 > **Trạng thái triển khai (25/11/2026):** `alembic upgrade head` đã chạy thành công từ **database hoàn toàn trống** trên PostgreSQL 18.6 disposable, kèm kiểm thử downgrade/upgrade vòng bridge và `a2b3c4d5e6f7 ↔ b3c4d5e6f7a8`. Chưa chạy migration này lên Live DB; trạng thái `alembic_version` trên Live cần được xác minh lại trước khi triển khai (xem mục 4).
@@ -77,7 +79,9 @@ Ngày 13/12/2026, PostgreSQL 18.7 tạm có pgvector đã chạy đủ **23 revi
                              ↓
                     [ b2c3d4e5a6b8 ] hạn mức và cache
                              ↓
-                    [ b7d8e9f0a1b2 ] progress_at (HEAD)
+                    [ b7d8e9f0a1b2 ] progress_at
+                             ↓
+                    [ d4e5f6a7b8c9 ] thống kê, chống trùng, quyền đọc (HEAD)
 ```
 
 ---

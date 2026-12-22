@@ -19,7 +19,7 @@ Hệ thống Thư viện số cần một giải pháp lưu trữ các tệp tin
 - Đảm bảo độ tin cậy và không phụ thuộc vào đường truyền mạng Internet của hội trường chấm thi.
 
 ## 2. Quyết Định (Decision)
-Chúng tôi quyết định chọn **Hệ thống tập tin cục bộ (Local Filesystem)** tại thư mục `backend/storage/{owner_id}/` làm cơ chế lưu trữ chính thức của đồ án:
+Chúng tôi quyết định chọn **Hệ thống tập tin cục bộ (Local Filesystem)** tại thư mục `storage/{owner_id}/` ở thư mục gốc dự án làm cơ chế lưu trữ chính thức của đồ án:
 - Sử dụng hàm I/O bất đồng bộ của Python kết hợp đặt tên file theo UUIDv4.
 - Quản lý siêu dữ liệu tập tin (đường dẫn, tên gốc, kích thước, mime type, checksum) trong CSDL PostgreSQL.
 

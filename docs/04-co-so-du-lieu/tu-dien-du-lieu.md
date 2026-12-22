@@ -73,7 +73,7 @@ Thực thể trung tâm quản lý tài liệu, phân bản, gom nhóm (bundle) 
 | `is_bundle` | `BOOLEAN` | NOT NULL | - | `False` | Cờ đánh dấu tài liệu là một bundle (gói nhiều file) |
 | `title` | `VARCHAR(255)`| NOT NULL | Index | - | Tiêu đề hiển thị của tài liệu |
 | `description` | `TEXT` | NULL | - | - | Mô tả chi tiết hoặc tóm tắt tài liệu |
-| `file_name` | `VARCHAR(255)`| NOT NULL | - | - | Tên file vật lý trên đĩa / S3 |
+| `file_name` | `VARCHAR(255)`| NOT NULL | - | - | Tên file vật lý trên đĩa cục bộ (kho lưu trữ backup minh hoạ S3/R2 chỉ dùng nếu triển khai thực tế sau này) |
 | `original_name`| `VARCHAR(255)`| NULL | - | - | Tên file gốc người dùng tải lên |
 | `file_path` | `VARCHAR(500)`| NOT NULL | - | - | Đường dẫn tương đối trên hệ thống tập tin cục bộ (storage/{owner_id}/...) |
 | `file_size` | `INTEGER` | NOT NULL | - | - | Kích thước file tính bằng byte |
@@ -85,8 +85,6 @@ Thực thể trung tâm quản lý tài liệu, phân bản, gom nhóm (bundle) 
 | `is_deleted` | `BOOLEAN` | NOT NULL | Index | `False` | Cờ xóa mềm (True nếu ở trong thùng rác) |
 | `deleted_at` | `DATETIME` | NULL | - | - | Thời điểm chuyển vào thùng rác |
 | `permanent_delete_at`| `DATETIME` | NULL | - | - | Thời hạn xóa vĩnh viễn (mặc định sau 30 ngày) |
-| `view_count` | `INTEGER` | NOT NULL | - | `0` | Tổng số lượt xem trực tuyến |
-| `download_count`| `INTEGER` | NOT NULL | - | `0` | Tổng số lượt tải về máy |
 | `created_at` | `DATETIME` | NOT NULL | Index | `utcnow` | Thời điểm tải lên |
 | `updated_at` | `DATETIME` | NOT NULL | - | `utcnow` | Thời điểm cập nhật cuối |
 
@@ -105,19 +103,7 @@ Theo dõi lịch sử các phiên bản tệp tin được cập nhật.
 | `created_at` | `DATETIME` | NOT NULL | - | Thời điểm tạo phiên bản |
 
 ### 2.3. Bảng `document_stats`
-Bảng tổng hợp thống kê tương tác thời gian thực cho tài liệu.
-
-| Tên cột | Kiểu dữ liệu | Bắt buộc | Khóa | Mặc định | Ý nghĩa nghiệp vụ |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `document_id` | `INTEGER` | NOT NULL | PK, FK -> `documents.id` | - | Khóa chính đồng thời là khóa ngoại tới `documents` |
-| `view_count` | `INTEGER` | NOT NULL | - | `0` | Số lượt xem tài liệu |
-| `download_count`| `INTEGER` | NOT NULL | - | `0` | Số lượt tải tài liệu |
-| `share_count` | `INTEGER` | NOT NULL | - | `0` | Số lần được chia sẻ |
-| `fork_count` | `INTEGER` | NOT NULL | - | `0` | Số lần người dùng sao chép về kho riêng |
-| `rating_count` | `INTEGER` | NOT NULL | - | `0` | Số lượng lượt đánh giá sao |
-| `rating_avg` | `FLOAT` | NOT NULL | - | `0.0` | Điểm đánh giá trung bình (1.0 đến 5.0) |
-| `last_viewed_at`| `DATETIME` | NULL | - | - | Thời điểm xem gần nhất |
-| `updated_at` | `DATETIME` | NOT NULL | - | `utcnow` | Thời điểm cập nhật thống kê |
+Mỗi tài liệu có tối đa một dòng thống kê, liên kết bằng khóa chính kiêm khóa ngoại `document_id`. Cột `view_count`, `download_count`, `save_count` và `share_count` lần lượt ghi số lượt xem, tải, lưu và chia sẻ (gồm đóng góp). `unique_viewers` được đối soát theo giờ. `trending_score` là điểm dùng để sắp xếp. `last_activity_at` ghi mốc hoạt động cuối, `updated_at` ghi lần cập nhật thống kê. Xem [cách tính](./thong-ke-va-tuong-tac.md).
 
 ## 3. Cụm Phân Loại & Cây Thư Mục
 
@@ -295,18 +281,7 @@ Danh sách tài liệu yêu thích của từng người dùng.
 | `document_id` | `INTEGER` | NOT NULL | FK -> `documents.id` | Tài liệu được yêu thích |
 
 ### 5.3. Bảng `download_logs`
-Nhật ký kiểm toán truy cập tải xuống tài liệu.
-
-| Tên cột | Kiểu dữ liệu | Bắt buộc | Khóa | Ý nghĩa nghiệp vụ |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `INTEGER` | NOT NULL | PK | Khóa chính bản ghi nhật ký |
-| `user_id` | `INTEGER` | NULL | FK -> `users.id` | Người tải (NULL nếu là khách vãng lai) |
-| `document_id` | `INTEGER` | NOT NULL | FK -> `documents.id` | Tài liệu được tải |
-| `workspace_id` | `INTEGER` | NULL | FK -> `workspaces.id` | Tải trong phạm vi nhóm (nếu có) |
-| `ip_address` | `VARCHAR(45)` | NULL | - | Địa chỉ IP của máy khách (hỗ trợ IPv4 và IPv6) |
-| `user_agent` | `VARCHAR(255)`| NULL | - | Trình duyệt / Ứng dụng client gửi yêu cầu |
-| `source` | `VARCHAR(30)` | NOT NULL | - | Nguồn tải (`personal`, `group`, `community`) |
-| `created_at` | `DATETIME` | NOT NULL | Index | Thời điểm tải tệp |
+Mỗi hàng mô tả hành động `action` của `user_id` trên `document_id` tại `created_at`. Phạm vi ghi bằng `workspace_context` và `workspace_id`. `extra_data` lưu thông tin như nguồn tìm kiếm. Khi có chống trùng, `dedup_window` lưu khoảng thời gian để so khớp bằng `excl_activity_window`. Xem bảng kiểu dữ liệu [trong lược đồ](#schema).
 
 ### 5.4. Bảng `notifications`
 Thông báo gửi tới người dùng.
@@ -358,7 +333,7 @@ Quản lý công việc cá nhân (Todos) gắn với tài liệu học tập.
 
 ## Cấu trúc đã xác minh {#schema}
 
-PostgreSQL 18.7, revision `b7d8e9f0a1b2`. Danh sách lấy từ `information_schema.columns` và `pg_constraint` sau khi nâng cấp DB trống. Tên kiểu dùng ký hiệu nội bộ PostgreSQL. Mỗi mục liệt kê khoá chính và khoá ngoại, không bao gồm các chỉ mục phụ.
+PostgreSQL 18.7, revision `d4e5f6a7b8c9`. Danh sách lấy từ `information_schema.columns` và `pg_constraint` sau khi nâng cấp DB trống. Tên kiểu dùng ký hiệu nội bộ PostgreSQL. Mỗi mục liệt kê khoá chính và khoá ngoại, không bao gồm các chỉ mục phụ.
 
 ### `categories`
 
@@ -600,6 +575,7 @@ PostgreSQL 18.7, revision `b7d8e9f0a1b2`. Danh sách lấy từ `information_sch
 | `workspace_context` | `varchar` | Không | `'personal'::character varying` |
 | `workspace_id` | `int4` | Có | — |
 | `extra_data` | `jsonb` | Không | `'{}'::jsonb` |
+| `dedup_window` | `tstzrange` | Có | — |
 
 ### `embedding_query_cache`
 

@@ -44,7 +44,7 @@ Kỹ thuật tìm kiếm văn bản nâng cao trong cơ sở dữ liệu dựa t
 Kiểu chỉ mục đảo ngược nâng cao của PostgreSQL, đặc biệt tối ưu cho các kiểu dữ liệu có thể chứa nhiều phần tử bên trong một giá trị đơn lẻ, chẳng hạn như `tsvector` trong tìm kiếm toàn văn hoặc mảng (`ARRAY`).
 
 ### Local Storage (Lưu trữ cục bộ)
-Cơ chế lưu trữ tệp tin trực tiếp trên hệ thống tập tin (Filesystem) của máy chủ cục bộ tại thư mục `backend/storage/`, phục vụ tốt nhất cho kịch bản triển khai offline và bảo vệ đồ án.
+Cơ chế lưu trữ tệp tin trực tiếp trên hệ thống tập tin (Filesystem) của máy chủ cục bộ tại thư mục `storage/` ở thư mục gốc dự án, phục vụ tốt nhất cho kịch bản triển khai offline và bảo vệ đồ án.
 
 ### Partial Unique Index (Chỉ mục duy nhất có điều kiện)
 Chỉ mục trong PostgreSQL áp dụng tính duy nhất chỉ trên một tập con các hàng thỏa mãn mệnh đề `WHERE`. Ví dụ: `uq_document_share_pending` chỉ đảm bảo không trùng lặp chia sẻ khi trạng thái đang là `pending`.

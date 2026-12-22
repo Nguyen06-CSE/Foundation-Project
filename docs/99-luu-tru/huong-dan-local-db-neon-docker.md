@@ -29,7 +29,7 @@ Lệnh `pg_dump -Fc` có thể sao lưu schema và dữ liệu trong một datab
 - Grant/Revoke nếu dùng `--no-acl`.
 - Nhiều cấu hình cluster khác.
 - File vật lý nằm trong `storage/`.
-- File hoặc object đang nằm trên Cloudflare R2.
+- File hoặc object đang nằm trên server lưu trữ backup (minh hoạ Cloudflare R2 cho phương án triển khai thực tế sau này).
 
 Với môi trường hiện tại, database cần đặt biệt chú ý đến các extension và tính năng PostgreSQL sau:
 
@@ -564,8 +564,8 @@ Không xóa dump Neon sau restore nếu chưa xác minh dữ liệu local bằng
 
 Database không lưu nội dung PDF hoặc file markdown hoàn chỉnh trong mọi trường hợp. Cần kiểm tra riêng:
 
-- `STORAGE_BACKEND=local` thì thư mục `storage/` và đường dẫn file trong database phải tồn tại cùng máy.
-- `STORAGE_BACKEND=r2` thì file trên R2 không được đưa xuống chỉ bằng database dump.
+- `STORAGE_BACKEND=local` (hiện hành) thì thư mục `storage/` và đường dẫn file trong database phải tồn tại cùng máy.
+- `STORAGE_BACKEND=r2` (minh hoạ cho phương án triển khai thực tế sau này với server lưu trữ backup) thì file trên R2 không được đưa xuống chỉ bằng database dump.
 - Nếu đổi `STORAGE_BACKEND`, không dùng đồng thời production và local storage.
 
 Tài liệu cấu hình storage cũ có thể tham khảo trong `docs/99-luu-tru/deployment-cu/`.

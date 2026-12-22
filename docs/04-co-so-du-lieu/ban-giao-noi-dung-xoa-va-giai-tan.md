@@ -84,7 +84,7 @@ Các API chính gồm thùng rác cá nhân và nhóm, khôi phục, purge, dọ
 - Kiểm thử storage mô phỏng lỗi gỡ tệp cho kết quả đối soát `(1,0)`, lần dọn lại `(1,1)`, lần chạy tiếp `(0,0)`.
 - `test_trash.py` kiểm tra commit thành công phải xảy ra trước đăng ký dọn tệp và commit thất bại không được đăng ký dọn.
 
-Các số liệu trên là kết quả môi trường thử, không phải số liệu production. Chưa có kiểm chứng trực tiếp trên R2, CDN thật, dữ liệu thật hoặc tải lớn.
+Các số liệu trên là kết quả môi trường thử, không phải số liệu production. Chưa có kiểm chứng trực tiếp trên kho lưu trữ backup/R2 (nhánh minh hoạ triển khai thực tế sau này), CDN thật, dữ liệu thật hoặc tải lớn.
 
 ## 5. Những nội dung phiên làm slide cần tìm hiểu sâu
 
@@ -118,7 +118,7 @@ Các số liệu trên là kết quả môi trường thử, không phải số 
 
 - Khi dùng số 283, phải nói đây là toàn bộ backend, không phải 283 ca riêng cho chức năng này.
 - Phân biệt ca DB thật, ca HTTP ASGI, ca storage cục bộ và ca PA3 cũ chỉ kiểm tra rollback DB.
-- Không suy diễn hiệu năng từ các ca chức năng. Cần đo nhóm lớn, nhiều phiên bản, nhiều phiên đồng thời và R2/CDN thật.
+- Không suy diễn hiệu năng từ các ca chức năng. Cần đo nhóm lớn, nhiều phiên bản, nhiều phiên đồng thời và kho lưu trữ backup/R2, CDN thật (nếu triển khai nhánh minh hoạ).
 
 ### F. Vận hành và quay lui
 
@@ -132,7 +132,7 @@ Các số liệu trên là kết quả môi trường thử, không phải số 
 2. Có được trình bày tên hàm, revision và mã lỗi PostgreSQL hay chỉ trình bày luồng nghiệp vụ?
 3. Có muốn dùng số liệu 283/30/13 trong slide chính hay đưa vào phụ lục?
 4. Có cần thêm bằng chứng trực quan từ Graphify, screenshot giao diện hoặc log kiểm thử không?
-5. Phạm vi slide có bao gồm phần storage/R2 và vận hành phát hành không?
+5. Phạm vi slide có bao gồm phần storage local, phương án server backup/R2 minh hoạ và vận hành phát hành không?
 
 ## 7. Tài liệu và mã nguồn tham chiếu
 

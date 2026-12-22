@@ -48,12 +48,12 @@ Tìm hiểu thời điểm kiểm tra NO ACTION và DEFERRABLE, khác biệt v�
 
 ### 4. PostgreSQL và tệp vật lý
 
-Rollback không thể hoàn tác thao tác trên R2. Việc dọn sau commit phụ thuộc DOCUMENT_CLEANUP_ENABLED và kiểm tra lại tham chiếu dưới khóa. Một bản khôi phục có thể dùng chung đường dẫn với bản đã rời lịch sử. Nếu upload thành công nhưng giao dịch lỗi, cần đối soát tệp mồ côi. Transactional outbox là hướng phát triển để lưu bền yêu cầu dọn và thử lại. Chưa triển khai outbox.
+Rollback không thể hoàn tác thao tác ghi tệp ngoài DB (đĩa cục bộ hiện hành; kho lưu trữ backup/R2 chỉ là minh hoạ triển khai thực tế sau này). Việc dọn sau commit phụ thuộc DOCUMENT_CLEANUP_ENABLED và kiểm tra lại tham chiếu dưới khóa. Một bản khôi phục có thể dùng chung đường dẫn với bản đã rời lịch sử. Nếu upload thành công nhưng giao dịch lỗi, cần đối soát tệp mồ côi. Transactional outbox là hướng phát triển để lưu bền yêu cầu dọn và thử lại. Chưa triển khai outbox.
 
 ## Số liệu và tài liệu nguồn
 
 - Tại thời điểm nâng DB foundation cục bộ lên f6a7b8c9d0e1 đã tạo 923 hàng V1, không có sai lệch đường dẫn hoặc checksum so với documents. Đây là đối chiếu các cột DB, chưa đọc lại 923 tệp vật lý.
-- Đợt kiểm tra phiên bản gồm 21 ca vòng đời, API và thùng rác trên môi trường PostgreSQL tạm cùng 11 ca lưu trữ. Frontend build thành công. Không diễn đạt thành 32 ca riêng cho phiên bản. Chưa kiểm thử thao tác trình duyệt và R2 thật.
+- Đợt kiểm tra phiên bản gồm 21 ca vòng đời, API và thùng rác trên môi trường PostgreSQL tạm cùng 11 ca lưu trữ. Frontend build thành công. Không diễn đạt thành 32 ca riêng cho phiên bản. Chưa kiểm thử thao tác trình duyệt và kho lưu trữ backup/R2 thật (nhánh minh hoạ triển khai thực tế sau này).
 - Đọc [kiểm thử PA3](./kiem-thu-pa3-xoa-tai-lieu.md), [luồng phiên bản](./phien-ban-tai-lieu.md) và [vòng đời nhóm](./ban-giao-noi-dung-xoa-va-giai-tan.md). Khi tài liệu cũ khác schema, ưu tiên migration e5f6a7b8c9d0 và f6a7b8c9d0e1 trong alembic/versions.
 - Đối chiếu backend/tests/evaluation/pa3_delete.sql và backend/tests/test_postgresql_pa3.py cho phân quyền, NOTICE và rollback. Dùng backend/tests/test_document_lifecycle_http.py cho API thật với DB thử. Đọc backend/app/routers/document_versions.py và backend/app/services/storage_cleanup.py để phân định trách nhiệm.
 - Nếu AI làm slide chỉ nhận một tệp, chuyển nguyên văn tài liệu này. Yêu cầu AI ghi rõ đâu là dữ liệu thử, đâu là ứng dụng đã tích hợp và đâu là hướng phát triển. Chỉ chạy demo phá hủy trên dữ liệu thử riêng.

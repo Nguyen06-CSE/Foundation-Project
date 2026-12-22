@@ -61,7 +61,7 @@ graph TD
 * **Yêu cầu:** Ngăn chặn kẻ tấn công tải lên file độc hại hoặc đặt tên file chứa các ký tự điều hướng (`../`, `..\`) để ghi đè tệp hệ thống.
 * **Cơ chế thực thi:**
   1. **MIME Type Whitelisting:** Chỉ chấp nhận các định dạng học tập hợp lệ trong danh mục cho phép.
-  2. **Safe Filename Generation:** Tên file lưu trữ vật lý trên đĩa hoặc R2 luôn được băm hóa an toàn theo cấu trúc: `{uuid4}_{safe_filename}` hoặc `{sha256}.{ext}`.
+  2. **Safe Filename Generation:** Tên file lưu trữ vật lý trên đĩa cục bộ (hoặc kho lưu trữ backup/R2 nếu bật phương án minh hoạ triển khai thực tế sau này) luôn được băm hóa an toàn theo cấu trúc: `{uuid4}_{safe_filename}` hoặc `{sha256}.{ext}`.
 
 ### NFR-SEC-05: Đánh giá An toàn Lưu trữ Token (Implementation Gap)
 * **Trạng thái nghiệp vụ:** `[Confirmed]` | **Mã nguồn:** `[Needs Verification]`

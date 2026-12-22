@@ -213,7 +213,7 @@ Router `groups` cung cấp 48 endpoints phục vụ làm việc nhóm, trao đ�
 | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/trash/` | Danh sách tài liệu cá nhân trong thùng rác (`list_trash`) | Bearer Token | Implemented |
 | `POST` | `/trash/{document_id}/restore` | Khôi phục tài liệu về kho cá nhân (`restore_document`) | Owner / Bearer | Implemented |
-| `DELETE` | `/trash/{document_id}/purge` | Xóa vĩnh viễn tài liệu và tệp lưu trữ R2 (`hard_delete_document`) | Owner / Bearer | Implemented |
+| `DELETE` | `/trash/{document_id}/purge` | Xóa vĩnh viễn tài liệu và tệp lưu trữ cục bộ (`hard_delete_document`; kho backup/R2 chỉ dùng nếu bật phương án triển khai thực tế sau này) | Owner / Bearer | Implemented |
 | `DELETE` | `/trash/empty` | Dọn toàn bộ thùng rác cá nhân (`empty_trash`) | Owner / Bearer | Implemented |
 | `GET` | `/notifications/` | Danh sách thông báo (`list_notifications`) | Bearer Token | Implemented |
 | `GET` | `/notifications/unread-count` | Số lượng thông báo chưa đọc (`get_unread_count`) | Bearer Token | Implemented |

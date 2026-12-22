@@ -5,8 +5,8 @@ sidebar_position: 3
 ---
 
 > [!WARNING] TÀI LIỆU LƯU TRỮ LỊCH SỬ
-> Tài liệu này mô tả hạ tầng thử nghiệm điện toán đám mây trước đây (Cloudflare R2, Neon Database, Vercel).
-> **Không phản ánh hiện trạng vận hành chính thức của hệ thống.** Hiện trạng đồ án hoạt động 100% trên môi trường Cục bộ (Localhost).
+> Tài liệu này mô tả hạ tầng thử nghiệm điện toán đám mây trước đây (Neon Database, Vercel); riêng phần Cloudflare R2 là **minh hoạ cho phương án triển khai thực tế sau này với một server lưu trữ backup** (object storage tương thích S3).
+> **Không phản ánh hiện trạng vận hành chính thức của hệ thống.** Hiện trạng đồ án hoạt động 100% trên môi trường Cục bộ (Localhost), lưu trữ tệp local hoàn toàn (`STORAGE_BACKEND=local`), không cấu hình Cloudflare R2.
 > Vui lòng tham khảo: [Hướng dẫn Localhost](../../02-huong-dan-local/README.md) và [Kiến trúc lưu trữ](../../03-kien-truc/he-thong-luu-tru-tap-tin.md).
 
 ---
@@ -15,6 +15,9 @@ sidebar_position: 3
 # 🌐 Cấu Hình Theo Từng Môi Trường (Environment Configuration)
 
 Tài liệu này giải thích chiến lược quản trị cấu hình theo từng môi trường triển khai (**Local Development**, **Staging**, và **Production**), cách bảo vệ bí mật hệ thống và quy tắc chuyển đổi giữa các môi trường.
+
+> [!NOTE]
+> Môi trường hiện tại của đồ án là **Local Development** với lưu trữ local hoàn toàn (`STORAGE_BACKEND=local`). Các cột **Staging**/**Production** dùng Cloudflare R2 là **minh hoạ cho phương án triển khai thực tế sau này với một server lưu trữ backup** (object storage tương thích S3), không phải cấu hình đang chạy.
 
 > 📚 *Để tra cứu danh mục, kiểu dữ liệu và mô tả chi tiết của từng biến đơn lẻ, vui lòng xem:  
 > 👉 [Chuẩn Hóa Biến Môi Trường (docs/development/ENVIRONMENT_VARIABLES.md)](../../02-huong-dan-local/cau-hinh-va-bien-moi-truong.md).*

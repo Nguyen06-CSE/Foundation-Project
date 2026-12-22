@@ -78,6 +78,9 @@ psql -U postgres -c "CREATE DATABASE elibrary_db ENCODING 'UTF8';"
    EOF
    ```
 
+   > [!NOTE]
+   > Cấu hình trên chỉ dùng local. Không cần khai báo `MINIO_*`/`BUCKET_NAME`; phần Cloudflare R2 trong tài liệu chỉ là minh hoạ cho phương án triển khai thực tế sau này khi dùng thêm một server lưu trữ backup.
+
 5. Đảm bảo máy chủ PostgreSQL đã cài pgvector và tài khoản có quyền tạo extension. Chạy di chuyển lược đồ CSDL bằng Alembic:
    ```bash
    # Tạo kho đoạn nội dung và bật extension pgvector cho Phase 2
@@ -150,5 +153,5 @@ Log thành công cần có `embedding_done` và `outcome=ready_or_empty`. Khi pr
 1. Mở trình duyệt web tại `http://localhost:5173`.
 2. Đăng ký tài khoản người dùng mới (ví dụ: `demo_user` / mật khẩu `Password123!`).
 3. Đăng nhập và thử tải lên một tệp tin PDF bất kỳ vào **Kho cá nhân**.
-4. Kiểm tra thư mục vật lý `backend/storage/` trên máy tính để thấy tệp tin đã được lưu trữ an toàn.
+4. Kiểm tra thư mục vật lý `storage/` ở thư mục gốc dự án trên máy tính để thấy tệp tin đã được lưu trữ an toàn.
 5. Mở trang chi tiết tài liệu và kiểm tra trạng thái lập chỉ mục chuyển sang **Đã lập chỉ mục**.

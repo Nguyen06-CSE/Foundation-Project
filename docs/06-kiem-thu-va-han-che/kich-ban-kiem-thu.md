@@ -27,7 +27,7 @@ Tài liệu này tổng hợp các ca kiểm thử then chốt của hệ thốn
 ## 2. 📦 Phân Hệ Lưu Trữ & Khử Trùng Lặp (Storage & Deduplication)
 
 ### TC-STOR-01: Tải lên tệp tin hợp lệ lần đầu
-- **Mục tiêu**: Tệp tin được ghi vào thư mục đĩa cứng `backend/storage/{owner_id}/`, mã checksum SHA-256 được lưu vào CSDL.
+- **Mục tiêu**: Tệp tin được ghi vào thư mục đĩa cứng `storage/{owner_id}/` ở thư mục gốc dự án, mã checksum SHA-256 được lưu vào CSDL.
 - **Dữ liệu đầu vào**: `POST /documents/upload` kèm tệp `tailieu.pdf`.
 - **Kết quả kỳ vọng**: HTTP 201 Created; tệp vật lý xuất hiện trên ổ đĩa; bản ghi `documents` lưu chính xác `checksum`.
 

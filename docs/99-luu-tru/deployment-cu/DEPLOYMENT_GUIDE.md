@@ -1,20 +1,20 @@
 ---
 id: DEPLOYMENT_GUIDE
-title: Hướng Dẫn Triển Khai Thực Tế
+title: Hướng Dẫn Triển Khai Thực Tế (Minh Hoạ — Lịch Sử)
 sidebar_position: 2
 ---
 
 > [!WARNING] TÀI LIỆU LƯU TRỮ LỊCH SỬ
-> Tài liệu này mô tả hạ tầng thử nghiệm điện toán đám mây trước đây (Cloudflare R2, Neon Database, Vercel).
-> **Không phản ánh hiện trạng vận hành chính thức của hệ thống.** Hiện trạng đồ án hoạt động 100% trên môi trường Cục bộ (Localhost).
+> Tài liệu này mô tả hạ tầng thử nghiệm điện toán đám mây trước đây (Neon Database, Vercel); riêng phần Cloudflare R2 là **minh hoạ cho phương án triển khai thực tế sau này với một server lưu trữ backup** (object storage tương thích S3).
+> **Không phản ánh hiện trạng vận hành chính thức của hệ thống.** Hiện trạng đồ án hoạt động 100% trên môi trường Cục bộ (Localhost), lưu trữ tệp local hoàn toàn (`STORAGE_BACKEND=local`), không cấu hình Cloudflare R2.
 > Vui lòng tham khảo: [Hướng dẫn Localhost](../../02-huong-dan-local/README.md) và [Kiến trúc lưu trữ](../../03-kien-truc/he-thong-luu-tru-tap-tin.md).
 
 ---
 
 
-# 🚀 Hướng Dẫn Triển Khai Thực Tế (Production Deployment Guide)
+# 🚀 Hướng Dẫn Minh Hoạ Triển Khai Thực Tế Sau Này (Production Deployment Guide — Hồ sơ lịch sử)
 
-Tài liệu này cung cấp quy trình từng bước đã được kiểm chứng để triển khai toàn bộ hệ thống **Digital Library** lên môi trường Production (hoặc Staging), bao gồm FastAPI Backend, React Frontend SPA, Cơ sở dữ liệu PostgreSQL Serverless, Lưu trữ đám mây Cloudflare R2 và Website tài liệu GitHub Pages.
+Tài liệu này ghi lại quy trình từng bước trong hồ sơ lịch sử/minh hoạ cho phương án triển khai thực tế sau này với một **server lưu trữ backup tương thích S3** (ví dụ Cloudflare R2), bao gồm FastAPI Backend, React Frontend SPA, PostgreSQL Serverless, kho lưu trữ backup và Website tài liệu GitHub Pages. Hiện tại đồ án chạy 100% cục bộ và lưu trữ local, không cấu hình Cloudflare R2.
 
 ---
 

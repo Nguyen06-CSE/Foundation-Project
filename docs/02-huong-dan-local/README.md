@@ -35,7 +35,7 @@ Tài liệu này được biên soạn đặc biệt phục vụ các thành vi�
 
 ## ⚡ Điểm Cần Nhớ Khi Chạy Môi Trường Cục Bộ
 
-1. **Chế độ lưu trữ tệp tin**: Đặt `STORAGE_BACKEND=local` trong `.env`. Tệp tin tải lên sẽ được lưu trữ tại thư mục `storage/{owner_id}/` của project root.
+1. **Chế độ lưu trữ tệp tin**: Hệ thống hiện dùng **hoàn toàn local** — đặt `STORAGE_BACKEND=local` trong `.env` (giá trị mặc định). Tệp tin tải lên được lưu tại thư mục `storage/{owner_id}/` của project root. Phần Cloudflare R2/S3 trong tài liệu chỉ là phương án minh hoạ cho lần triển khai thực tế sau này khi dùng thêm một server lưu trữ backup; hiện không cần cấu hình.
 2. **Cơ sở dữ liệu**: Có thể dùng PostgreSQL local hoặc Neon. Với container nghiệm thu hiện tại: `foundation-local-postgres`, cổng `5433`, database `foundation`, user/password `admin/admin`.
 3. **Frontend API Endpoint**: Trỏ `VITE_API_URL=http://localhost:8000` trong `frontend/digital-library/.env`.
 
@@ -43,3 +43,9 @@ Tài liệu này được biên soạn đặc biệt phục vụ các thành vi�
 # AI/vector local
 
 Xem [cấu hình embedding](./cau-hinh-va-bien-moi-truong.md), [khởi động worker](./khoi-chay-he-thong.md) và [xử lý sự cố AI/vector](./xu-ly-su-co-local.md). PostgreSQL local verification vẫn deferred; Neon không thay đổi kiến trúc triển khai.
+
+## Sau khi khởi chạy
+
+- Kiểm tra API tại `http://localhost:8000/docs` và giao diện tại `http://localhost:5173`.
+- Nếu cần hiểu luồng dữ liệu, đọc [quy trình hoạt động hệ thống](../03-kien-truc/quy-trinh-hoat-dong-he-thong.md).
+- Nếu cần nghiệm thu, chuyển sang [kịch bản kiểm thử](../06-kiem-thu-va-han-che/kich-ban-kiem-thu.md); không dùng tài liệu triển khai cũ trong archive làm lệnh mặc định.

@@ -17,11 +17,12 @@ Thẻ tài liệu ưu tiên hiển thị số lần **chính người dùng** đ
 
 ## Từ sự kiện đến điểm xu hướng
 
-1. Backend ghi sự kiện vào `download_logs` cùng tài liệu, người dùng, hành động và thời điểm. Nếu nơi gọi cấu hình khoảng chống lặp, sự kiện cùng người, tài liệu và hành động trong khoảng đó được bỏ qua.
-2. Cùng lúc ghi log, service tăng bộ đếm tương ứng trong `document_stats`. Điểm tăng tức thời theo tương tác, với xem +1, tải +2, lưu +5 và chia sẻ +2.
-3. Mỗi giờ, scheduler chọn các tài liệu có hoạt động trong 48 giờ qua rồi tính lại từ lịch sử của từng tài liệu. Cửa sổ 48 giờ dùng để chọn tài liệu cần cập nhật. Các lượt được tính trên toàn bộ lịch sử của tài liệu đó.
+1. Backend ghi sự kiện vào `download_logs`. Nếu luồng có chống trùng, PostgreSQL từ chối các khoảng giao nhau cho cùng người, tài liệu và hành động.
+2. Trigger `trg_document_activity` cộng bộ đếm cho các dòng vừa chèn. Điểm tức thời tăng 1 khi xem, 3 khi tải, 5 khi lưu và 2 với sự kiện khác.
+3. Mỗi giờ scheduler gọi hàm PostgreSQL `refresh_document_stats()`. Hàm chọn tài liệu có hoạt động mới hơn 48 giờ rồi đếm trên toàn bộ lịch sử. Chia sẻ gồm cả đóng góp. Tổng trọng số là `xem + 2 × tải + 3 × lưu + 2 × chia sẻ`. Điểm bằng tổng nhân hệ số gần đây rồi chia cho `(tuổi_giờ + 2)^1,5`. Hệ số là 1,5 nếu hoạt động cuối mới hơn 24 giờ, còn lại là 1.
 
-Điểm tính lại bằng `(xem + 2 × tải + 5 × lưu + 2 × chia sẻ) × hệ_số_gần_đây / (tuổi_giờ + 2)^1,5`. Hệ số là 1,5 nếu hoạt động cuối trong vòng 24 giờ, còn lại là 1. Ví dụ, hai tài liệu cùng tuổi, cùng có hoạt động hôm nay: tài liệu A có 10 lượt xem, tài liệu B có 6 lượt xem và 1 lượt lưu. A đứng trước khi sắp theo lượt xem, còn B đứng trước khi tính lại xu hướng vì tổng có trọng số là 11 so với 10. [Ghi sự kiện](../../backend/app/services/document_service.py) · [Tính lại thống kê](../../backend/app/jobs/scheduler.py) · [Sắp xếp trong kho](../../backend/app/services/document_query_service.py)
-# Interest stats
+Xem [ví dụ tính tay và hướng dẫn kiểm tra](../04-co-so-du-lieu/thong-ke-va-tuong-tac.md).
+
+## Chủ đề quan tâm
 
 `GET /stats/me?days=7|30` hỗ trợ chủ đề quan tâm và tracking `from_search`. Chi tiết [tài liệu AI](./10-tra-cuu-ho-tro-AI-va-goi-y-noi-dung.md).

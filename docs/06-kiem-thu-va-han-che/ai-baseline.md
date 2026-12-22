@@ -8,6 +8,9 @@ sidebar_position: 5
 
 Tài liệu này chấm mức độ tích hợp thực tế của các năng lực tài liệu dựa trên **code đang có**, **test đang có** và **baseline chạy thật ở Phase 0B**. Mục tiêu không phải ca ngợi tính năng, mà là chỉ ra chỗ nào đã dùng được, chỗ nào mới là khung code, và chỗ nào chưa có bằng chứng.
 
+> [!NOTE]
+> **Hiện trạng lưu trữ:** Hệ thống hiện dùng 100% local (`STORAGE_BACKEND=local`, không cấu hình `MINIO_*`). Các mục R2 trong baseline này mô tả nhánh mã nguồn tùy chọn/minh hoạ cho phương án triển khai thực tế sau này với một server lưu trữ backup tương thích S3; nhánh đó đang tắt và chưa được kiểm thử.
+
 ## 0. Phạm vi, thang điểm và quy ước bằng chứng
 
 ### 0.1. Phạm vi
@@ -15,8 +18,8 @@ Tài liệu này chấm mức độ tích hợp thực tế của các năng l�
 | Nhóm | Nội dung được chấm |
 |---|---|
 | Upload | Upload cá nhân, upload nhóm, upload gói (bundle) nhiều file |
-| Lưu trữ | Khử trùng lặp theo checksum, tái sử dụng file vật lý, local storage, R2 |
-| Nội dung | Sinh Markdown, đồng bộ Markdown/thumbnail lên local hoặc R2 |
+| Lưu trữ | Khử trùng lặp theo checksum, tái sử dụng file vật lý, local storage (hiện hành), R2 (minh hoạ triển khai thực tế sau này) |
+| Nội dung | Sinh Markdown, đồng bộ Markdown/thumbnail lên local (hiện hành) hoặc kho backup minh hoạ R2 |
 | Tra cứu | Full-text search, xếp hạng, snippet, phân quyền theo kho cá nhân/nhóm |
 | Tổ chức | Tag cá nhân, tag nhóm, gắn tag cho tài liệu và bundle |
 | Đo lường | View count, download count, trending score, thống kê theo thời gian |
@@ -61,7 +64,7 @@ Tài liệu này chấm mức độ tích hợp thực tế của các năng l�
 | P0 | Upload cá nhân nhận `workspace_id` nhưng không kiểm tra membership | `backend/app/routers/documents.py` → `upload_document()` truyền thẳng `workspace_id` vào `create_document_from_upload()`; không có `require_member`/`require_full_permission`. |
 | P0 | Gắn tag không kiểm tra tag thuộc đúng owner/workspace | `document_service.create_document_from_upload()` và `PATCH /documents/{id}/tags` chỉ `select(Tag).where(Tag.id.in_(...))`; group batch upload cũng không lọc `workspace_id`. |
 | P0 | Kiểm tra trùng checksum không nguyên tử | Kiểm tra `SELECT` rồi `INSERT` nhưng không có unique constraint trên `(checksum, owner_id, workspace_id)`. |
-| P1 | R2 và Markdown gần như không có test | Không có test nào chạm `upload_bytes_to_r2`, `download_r2_to_temp_file`, `generate_markdown`. |
+| P1 | R2 (nhánh minh hoạ) và Markdown gần như không có test | Không có test nào chạm `upload_bytes_to_r2`, `download_r2_to_temp_file`, `generate_markdown`. |
 | P1 | PDF mixed mất trang scan khi index | `extract_text()` chỉ OCR khi **toàn bộ** PDF không có text layer; baseline 0B cho thấy token recall của `pdf_mixed` chỉ 0.518. |
 | P1 | View count có thể mất cập nhật khi đồng thời | `_do_log_activity()` dùng `stats.view_count += 1` (read-modify-write) không khóa. |
 | P2 | FTS chưa xử lý token kiểu `Wi-Fi` / `wifi` | Baseline 0B miss câu EQ04 vì `Wi-Fi` tách thành `wi` + `fi`. |
@@ -77,8 +80,8 @@ Tài liệu này chấm mức độ tích hợp thực tế của các năng l�
 | 3 | Upload gói (bundle) | 3/5 | Thấp | Tạo cha/con, skip trùng, dọn file lỗi; chưa có test upload thật. |
 | 4 | CAS / khử trùng lặp | 3/5 | Trung bình | Có SHA-256 + single-instance; không phải CAS thật; có race. |
 | 5 | Local storage | 4/5 | Cao | Có test ghi/đọc/xóa thật; thiếu kiểm soát path/quota ở tầng storage. |
-| 6 | R2 storage | 2/5 | Thấp | Có code path; không test; lỗi bị nuốt, không retry. |
-| 7 | Markdown local/R2 | 3/5 | Thấp | Có sinh và đồng bộ; phụ thuộc `anydoc`; không test. |
+| 6 | R2 storage (nhánh minh hoạ triển khai thực tế sau này) | 2/5 | Thấp | Có code path; không test; lỗi bị nuốt, không retry. |
+| 7 | Markdown local (hiện hành) / R2 (minh hoạ) | 3/5 | Thấp | Có sinh và đồng bộ; phụ thuộc `anydoc`; không test. |
 | 8 | Full-text search | 4/5 | Cao | Có migration/trigger/scope + baseline thật; còn giới hạn token hóa và PDF mixed. |
 | 9 | Tags | 3/5 | Trung bình thấp | CRUD cá nhân/nhóm có; assignment thiếu ownership; test chỉ status code. |
 | 10 | View count / trending | 4/5 | Trung bình | Near-real-time + scheduler; thiếu test thật; có race và endpoint stats chưa auth. |
@@ -218,7 +221,7 @@ Tài liệu này chấm mức độ tích hợp thực tế của các năng l�
 
 **Kết luận**: nền local storage đủ tốt cho demo và có test thật; cần thêm phòng thủ path/quota.
 
-### 3.6. R2 storage — 2/5
+### 3.6. R2 storage (nhánh minh hoạ triển khai thực tế sau này) — 2/5
 
 **Code evidence**
 
@@ -238,9 +241,9 @@ Tài liệu này chấm mức độ tích hợp thực tế của các năng l�
 - Không có test cấu hình thiếu bucket/key.
 - `doc.markdown_path` vẫn là path local sau khi upload R2; cần đảm bảo các consumer khác hiểu đúng.
 
-**Kết luận**: code path tồn tại nhưng chưa có bằng chứng vận hành; không nên tuyên bố “hỗ trợ R2 hoàn chỉnh” trong báo cáo.
+**Kết luận**: code path tồn tại nhưng chưa có bằng chứng vận hành; nhánh này hiện tắt (hệ thống đang dùng local) và chỉ là minh hoạ cho triển khai thực tế sau này với server lưu trữ backup; không nên tuyên bố “hỗ trợ R2 hoàn chỉnh” trong báo cáo.
 
-### 3.7. Markdown local/R2 — 3/5
+### 3.7. Markdown local/R2 (nhánh R2 minh hoạ triển khai thực tế sau này) — 3/5
 
 **Code evidence**
 
@@ -381,7 +384,7 @@ Tài liệu này chấm mức độ tích hợp thực tế của các năng l�
 | Bundle | `routers/documents.py`, `routers/groups.py` | `test_dashboard.py` (mock service) | Hợp đồng mock, chưa upload |
 | CAS/dedupe | `utils/checksum.py`, `services/document_service.py`, `services/file_service.py` | `test_storage_dedup.py` (1 test thật, 1 mock) | Một phần thật |
 | Local storage | `services/file_service.py` | `test_local_storage_save_and_url` | **Thật** |
-| R2 | `services/file_service.py`, `routers/documents.py` | Không có | **Không có** |
+| R2 (minh hoạ triển khai thực tế sau này) | `services/file_service.py`, `routers/documents.py` | Không có | **Không có** |
 | Markdown | `services/file_processor.py`, `_process_document_background` | Không có | **Không có** |
 | FTS | `services/search_service.py`, migration `b7c8…`, model | `test_search.py` (mock), `test_search_unaccent_integration.py` (real, cần DB), **0B runner** | **Thật qua 0B** |
 | Tags | `routers/tags.py`, `routers/groups.py`, `routers/workspace_tags.py` | `test_categories_tags.py` (status 200) | Rất mỏng |
@@ -461,7 +464,7 @@ Chi tiết trong `backend/tests/evaluation/README.md`, kết quả máy đọc t
 ### P1 — trước khi coi là production-ready
 
 5. Test tích hợp thật cho upload cá nhân/nhóm/bundle: file → storage → DB → background → search.
-6. Test R2 bằng mock S3/MinIO; không nuốt lỗi upload, có retry/outbox.
+6. Khi bật phương án server lưu trữ backup (minh hoạ R2/S3), test bằng mock S3/MinIO; không nuốt lỗi upload, có retry/outbox.
 7. Test Markdown cho PDF text/scan/mixed, DOCX, PPTX; đánh dấu trạng thái nếu thất bại.
 8. OCR từng trang PDF khi trang đó không có text layer, thay vì chỉ OCR khi toàn bộ PDF rỗng.
 9. Thêm auth cho `GET /documents/{id}/stats`; cân nhắc quyền member nhóm.
@@ -480,4 +483,4 @@ Chi tiết trong `backend/tests/evaluation/README.md`, kết quả máy đọc t
 
 Hệ thống đã có một **luồng tài liệu end-to-end tương đối hoàn chỉnh** cho demo: upload cá nhân/nhóm/bundle, lưu local, xử lý nền, tìm kiếm full-text có phân quyền, tag và thống kê lượt xem. Điểm mạnh lớn nhất là FTS có nền tảng CSDL đúng và lần đầu có **bằng chứng chạy thật** với corpus tiếng Việt 30 tài liệu/60 câu hỏi.
 
-Điểm yếu lớn nhất không nằm ở tính năng mà ở **ranh giới quyền và bằng chứng kiểm thử**: upload có thể ghi vào nhóm không thuộc quyền, tag chưa được scoped, R2/Markdown gần như chưa được test, và một số test hiện tại chỉ kiểm tra mock/schema. Vì vậy, mức 3.3/5 là đánh giá trung thực: **dùng được cho bảo vệ đồ án và demo, nhưng cần xử lý P0/P1 trước khi triển khai thật**.
+Điểm yếu lớn nhất không nằm ở tính năng mà ở **ranh giới quyền và bằng chứng kiểm thử**: upload có thể ghi vào nhóm không thuộc quyền, tag chưa được scoped, nhánh R2 minh hoạ/Markdown gần như chưa được test, và một số test hiện tại chỉ kiểm tra mock/schema. Vì vậy, mức 3.3/5 là đánh giá trung thực: **dùng được cho bảo vệ đồ án và demo, nhưng cần xử lý P0/P1 trước khi triển khai thật**.

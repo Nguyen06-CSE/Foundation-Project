@@ -25,7 +25,7 @@ Tài liệu này được biên soạn dành cho phần chất vấn và bảo v
 
 ## 2. Hệ Thống Chỉ Mục Chuyên Sâu (Specialized Indexing)
 
-Hệ thống tận dụng 3 kỹ thuật lập chỉ mục nâng cao của PostgreSQL:
+Ngoài các chỉ mục bên dưới, hệ thống dùng GiST để bảo vệ các khoảng thời gian chống trùng. Xem [ví dụ hai lượt xem đồng thời](./thong-ke-va-tuong-tac.md).
 
 ### 2.1. Chỉ Mục Đảo Ngược GIN (Generalized Inverted Index) trên `tsvector`
 - **Mục đích**: Tối ưu hóa truy vấn tìm kiếm toàn văn Full-Text Search.
@@ -58,19 +58,18 @@ Hệ thống tận dụng 3 kỹ thuật lập chỉ mục nâng cao của Postg
 ## 3. Cơ Chế Full-Text Search & Trigger Tự Động Hóa
 
 ### 3.1. Đánh Trọng Số Tìm Kiếm (Lexeme Weighting)
-Hệ thống sử dụng hàm `setweight` trong trigger PL/pgSQL để ưu tiên độ liên quan:
-- **Trọng số 'A' (Hệ số cao nhất)**: Gán cho tiêu đề tài liệu (`title`).
-- **Trọng số 'B' (Hệ số trung bình)**: Gán cho nội dung trích xuất (`content`).
+Trigger `update_document_search_vector()` chuẩn hóa dấu bằng `unaccent` và phân trọng số A cho tiêu đề, B cho mô tả, C cho nội dung.
 
 ```sql
 NEW.search_vector :=
-    setweight(to_tsvector('simple', coalesce(NEW.title, '')), 'A') ||
-    setweight(to_tsvector('simple', coalesce(NEW.content, '')), 'B');
+    setweight(to_tsvector('simple', unaccent(coalesce(NEW.title, ''))), 'A') ||
+    setweight(to_tsvector('simple', unaccent(coalesce(NEW.description, ''))), 'B') ||
+    setweight(to_tsvector('simple', unaccent(coalesce(NEW.content, ''))), 'C');
 ```
 
-### 3.2. Lựa Chọn Cấu Hình Ngôn Ngữ `'simple'`
-- **Lý do khoa học**: PostgreSQL mặc định sử dụng từ điển `'english'` với thuật toán biến đổi gốc từ Porter Stemming (ví dụ: chuyển `classes` thành `class`). Thuật toán này không phù hợp với tiếng Việt không dấu (có thể làm biến dạng các âm tiết tiếng Việt).
-- Cấu hình `'simple'` giữ nguyên dạng nguyên bản của từng từ sau khi chuyển sang chữ thường (lowercase), giúp phép đối khớp từ khóa tiếng Việt không dấu đạt độ chính xác 100%.
+### 3.2. Cấu hình `simple`
+
+Hệ thống chọn cấu hình `simple` để chuyển các từ về chữ thường và tránh áp dụng quy tắc rút gọn từ tiếng Anh cho tài liệu tiếng Việt. Bỏ dấu giúp tìm khi gõ thiếu dấu nhưng có thể gộp các từ khác nghĩa.
 
 ---
 

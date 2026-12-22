@@ -34,7 +34,9 @@ const config: Config = {
       '@easyops-cn/docusaurus-search-local',
       {
         hashed: true,
-        language: ['en'],
+        // Index Vietnamese content (including accents) and keep English technical terms searchable.
+        language: ['vi', 'en'],
+        docsDir: '../docs',
         indexDocs: true,
         indexBlog: false,
         indexPages: false,
@@ -55,7 +57,7 @@ const config: Config = {
       'classic',
       {
         docs: {
-          path: '../docs',           // Trỏ về docs/ ở root
+          path: '../docs',
           sidebarPath: './sidebars.ts',
           routeBasePath: '/',        // Docs là trang chủ của site
           editUrl:

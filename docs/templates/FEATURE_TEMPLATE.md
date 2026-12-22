@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Khung Mẫu Đặc Tả Tính Năng Mới (Feature Specification Template)
 
-> 💡 **Hướng dẫn sử dụng**: Sao chép mẫu này khi phát triển một phân hệ tính năng mới. Lưu file vào thư mục `docs/feat/ten-tinh-nang-moi/README.md` (hoặc các file con tương ứng `API.md`, `BUSINESS_RULES.md`, `DATABASE.md`, `FRONTEND.md`). **Không** dùng file này để ghi đè các tài liệu tính năng hiện có trong `docs/feat/`.
+> 💡 **Hướng dẫn sử dụng**: Sao chép mẫu này khi phát triển một phân hệ tính năng mới. Lưu file tại `docs/05-tinh-nang/NN-ten-tinh-nang-moi.md` theo quy ước đánh số hiện có. Nếu tính năng cần tài liệu API, quy tắc hoặc CSDL riêng, liên kết tới các trang tương ứng trong `docs/api/`, `docs/requirements/` và `docs/04-co-so-du-lieu/`. **Không** dùng file này để ghi đè các tài liệu tính năng hiện có.
 
 ---
 

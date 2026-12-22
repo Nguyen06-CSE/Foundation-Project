@@ -15,12 +15,15 @@ Tài liệu này cung cấp định nghĩa chi tiết, kiểu dữ liệu, giá 
 | Tên biến | Kiểu dữ liệu | Giá trị chuẩn Localhost | Bắt buộc | Mô tả chi tiết |
 | :--- | :--- | :--- | :---: | :--- |
 | `DATABASE_URL` | String (URI) | `postgresql+asyncpg://postgres:postgres@localhost:5432/elibrary_db` | **Có** | Chuỗi kết nối bất đồng bộ đến CSDL PostgreSQL thông qua driver `asyncpg`. |
-| `STORAGE_BACKEND` | String | `local` | **Có** | Cơ chế lưu trữ tệp tin. Đặt `local` để lưu trực tiếp vào thư mục đĩa cứng `backend/storage/`. |
+| `STORAGE_BACKEND` | String | `local` | **Có** | Cơ chế lưu trữ tệp tin. Đặt `local` (mặc định hiện hành) để lưu trực tiếp vào thư mục `storage/` tại project root. |
 | `SECRET_KEY` | String | `chuỗi_ngẫu_nhiên_an_toàn` | **Có** | Khóa bí mật dùng để ký và giải mã chữ ký điện tử của JSON Web Token (JWT). |
 | `ALGORITHM` | String | `HS256` | Không | Thuật toán mã hóa chữ ký JWT. Mặc định là HMAC với SHA-256. |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Integer | `1440` (24 giờ) | Không | Thời hạn sống của mã thông báo truy cập (Access Token), tính theo phút. |
 | `STORAGE_QUOTA_BYTES` | Integer | `16106127360` (15 GB) | Không | Hạn ngạch dung lượng lưu trữ tối đa cấp cho một tài khoản người dùng (tính bằng byte). |
 | `CORS_ORIGINS` | JSON Array | `["http://localhost:5173", "http://127.0.0.1:5173"]` | Không | Danh sách các nguồn gốc (Origin) được phép gửi yêu cầu HTTP chéo miền đến API. |
+
+> [!NOTE]
+> Hiện tại hệ thống chỉ dùng lưu trữ local. Các biến `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_PUBLIC_URL` và `BUCKET_NAME` đang được comment/không cấu hình trong `.env`; chúng chỉ là minh hoạ cho phương án triển khai thực tế sau này với một server lưu trữ backup tương thích S3 (ví dụ Cloudflare R2).
 
 ---
 

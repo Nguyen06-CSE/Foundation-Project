@@ -26,7 +26,7 @@
    Chỉ một số bảng có `updated_at`: `workspaces`, `document_ratings`, `document_stats`, và `user_todos` (chỉ tồn tại ở tầng DB, ORM không map).
    **`documents` KHÔNG có `updated_at` trong ORM** (xem mục 8 — cột legacy).
 3. **Xóa mềm:** `documents.is_deleted`, `workspaces.is_deleted`. Hầu hết query nghiệp vụ phải thêm `is_deleted = false`.
-4. **File vật lý không nằm trong DB.** DB chỉ lưu `file_path`, `thumbnail_path`, `markdown_path` (local path hoặc R2 key). Nhiều bản ghi `documents` có thể trỏ tới **cùng một file vật lý** (single-instance storage theo `checksum`).
+4. **File vật lý không nằm trong DB.** DB chỉ lưu `file_path`, `thumbnail_path`, `markdown_path` (hiện tại là local path; key/URL của server lưu trữ backup tương thích S3 — minh hoạ R2 — chỉ dùng nếu bật phương án triển khai thực tế sau này). Nhiều bản ghi `documents` có thể trỏ tới **cùng một file vật lý** (single-instance storage theo `checksum`).
 5. **`ON DELETE`:** chỉ ghi nhận hành vi khi model/migration khai báo rõ. Nếu không ghi, FK mặc định là `NO ACTION/RESTRICT` ở DB.
 6. **JSONB:** `documents.metadata` (ORM attr `metadata_`) và `download_logs.extra_data`. Cấu trúc key xem mục 6.7.
 7. **Không có CHECK constraint cho hầu hết cột trạng thái** (role, status, permission…). Giá trị hợp lệ được kiểm soát ở tầng ứng dụng — xem mục 6.
@@ -275,7 +275,7 @@ erDiagram
 | `is_public` | BOOLEAN | NO | DEFAULT false. `true` = tài liệu kho cộng đồng. |
 | `title` | VARCHAR(255) | NO | |
 | `description` | TEXT | YES | |
-| `file_path` | VARCHAR(1024) | NO | Local path hoặc R2 key. Bundle dùng sentinel `__bundle__`. |
+| `file_path` | VARCHAR(1024) | NO | Local path (hiện hành); key/URL kho lưu trữ backup (minh hoạ R2) nếu triển khai thực tế sau này. Bundle dùng sentinel `__bundle__`. |
 | `thumbnail_path` | TEXT | YES | Ảnh bìa. |
 | `markdown_path` | VARCHAR(1024) | YES | File markdown sinh ra từ tài liệu. |
 | `file_type` | VARCHAR(255) | YES | MIME type; bundle = `application/bundle`. |

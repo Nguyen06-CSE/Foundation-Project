@@ -4,6 +4,8 @@ title: Một tài liệu đi qua hệ thống như thế nào?
 
 # Một tài liệu đi qua hệ thống như thế nào?
 
+Đây là trang minh hoạ luồng end-to-end hiện hành. Nó giúp người đọc nối ba kho, API, PostgreSQL, worker và AI; xem đặc tả chi tiết tại [10. Tra cứu và hỗ trợ AI](../05-tinh-nang/10-tra-cuu-ho-tro-AI-va-goi-y-noi-dung.md) và [UC-07](../requirements/use-cases/UC07_AI_ASSISTED_RETRIEVAL_AND_INSIGHTS.md).
+
 An có một đề cương dài 40 trang. Bình cần biết hạn nộp bài. Hai bạn muốn tìm đúng câu, kiểm tra được nguồn và chỉ chia sẻ cho người cần đọc. Hãy theo dõi cùng một tệp qua ba bước.
 
 ## 1. Ai được xem?
@@ -63,3 +65,5 @@ Nếu dịch vụ vector gián đoạn, phần tìm theo từ vẫn có thể tr
 **Đọc tiếp** · [Kịch bản bảo vệ](./bao-ve.md) · [Quyền truy cập](../03-kien-truc/bao-mat-va-phan-quyen.md) · [Chi tiết AI và tra cứu](../05-tinh-nang/10-tra-cuu-ho-tro-AI-va-goi-y-noi-dung.md)
 
 [Mở bộ năm ảnh minh chứng để trình chiếu](./minh-chung.md)
+
+**Đọc tiếp:** [hướng dẫn local](../02-huong-dan-local/README.md) để chạy luồng, hoặc [QA và giới hạn](../06-kiem-thu-va-han-che/README.md) để xem mức độ đã kiểm chứng.

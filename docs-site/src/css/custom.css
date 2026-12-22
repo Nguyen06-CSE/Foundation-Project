@@ -5,6 +5,74 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap');
 
+/* Foundation visual language: quiet graphite surfaces with a signal-orange accent. */
+:root {
+  --ifm-color-primary: #d95f2b;
+  --ifm-color-primary-dark: #bd4c1e;
+  --ifm-color-primary-darker: #a9431b;
+  --ifm-color-primary-darkest: #7d3216;
+  --ifm-color-primary-light: #e87a4b;
+  --ifm-color-primary-lighter: #f09a76;
+  --ifm-color-primary-lightest: #f7c2ad;
+  --portal-accent: #d95f2b;
+  --portal-accent-soft: rgba(217, 95, 43, .1);
+  --portal-bg: #fbfaf8;
+  --portal-surface: #f5f3ef;
+  --portal-surface-hover: #eeece7;
+  --portal-surface-card: #fff;
+  --portal-border: #dedbd4;
+  --portal-border-subtle: #ece9e3;
+  --portal-border-accent: rgba(217, 95, 43, .36);
+  --portal-active-pill: rgba(217, 95, 43, .1);
+  --portal-text-primary: #1d1d1b;
+  --portal-text-secondary: #575650;
+  --portal-text-muted: #85837b;
+  --portal-code-inline-bg: rgba(217, 95, 43, .08);
+  --portal-code-inline-border: rgba(217, 95, 43, .18);
+  --portal-zebra-bg: rgba(245, 243, 239, .75);
+  --portal-hover-bg: rgba(238, 236, 231, .72);
+  --portal-card-shadow: 0 1px 2px rgba(29,29,27,.04), 0 10px 30px rgba(29,29,27,.035);
+  --portal-card-shadow-hover: 0 12px 32px rgba(29,29,27,.1);
+  --ifm-background-color: var(--portal-bg);
+  --ifm-background-surface-color: var(--portal-surface-card);
+  --ifm-navbar-background-color: rgba(251,250,248,.88);
+  --ifm-navbar-height: 4rem;
+  --ifm-sidebar-width: 280px;
+  --ifm-container-width: 1360px;
+}
+
+[data-theme='dark'] {
+  --ifm-color-primary: #f09267;
+  --ifm-color-primary-dark: #e67b4b;
+  --ifm-color-primary-darker: #d95f2b;
+  --ifm-color-primary-darkest: #b54920;
+  --ifm-color-primary-light: #f3a57f;
+  --ifm-color-primary-lighter: #f8c3aa;
+  --ifm-color-primary-lightest: #fbded2;
+  --portal-accent: #f09267;
+  --portal-accent-soft: rgba(240,146,103,.12);
+  --portal-bg: #121312;
+  --portal-surface: #191a18;
+  --portal-surface-hover: #22231f;
+  --portal-surface-card: #171816;
+  --portal-border: #30312d;
+  --portal-border-subtle: #252622;
+  --portal-border-accent: rgba(240,146,103,.4);
+  --portal-active-pill: rgba(240,146,103,.13);
+  --portal-text-primary: #f4f1eb;
+  --portal-text-secondary: #b3b0a8;
+  --portal-text-muted: #85847d;
+  --portal-code-inline-bg: rgba(240,146,103,.13);
+  --portal-code-inline-border: rgba(240,146,103,.24);
+  --portal-zebra-bg: rgba(25,26,24,.7);
+  --portal-hover-bg: rgba(34,35,31,.8);
+  --portal-card-shadow: 0 8px 28px rgba(0,0,0,.18);
+  --portal-card-shadow-hover: 0 14px 36px rgba(0,0,0,.32);
+  --ifm-background-color: var(--portal-bg);
+  --ifm-background-surface-color: var(--portal-surface-card);
+  --ifm-navbar-background-color: rgba(18,19,18,.88);
+}
+
 /* ==========================================================================
    1. GLOBAL DESIGN TOKENS & LIGHT THEME
    ========================================================================== */
@@ -444,3 +512,28 @@ code {
   color: var(--ifm-color-primary) !important;
   font-weight: 600;
 }
+
+/* Homepage utilities and final theme overrides. */
+:root {
+  --ifm-color-primary: #d95f2b; --ifm-color-primary-dark: #bd4c1e; --ifm-color-primary-darker: #a9431b; --ifm-color-primary-darkest: #7d3216;
+  --ifm-color-primary-light: #e87a4b; --ifm-color-primary-lighter: #f09a76; --ifm-color-primary-lightest: #f7c2ad;
+  --portal-accent: #d95f2b; --portal-accent-soft: rgba(217,95,43,.1); --portal-bg: #fbfaf8; --portal-surface: #f5f3ef; --portal-surface-hover: #eeece7; --portal-surface-card: #fff;
+  --portal-border: #dedbd4; --portal-border-subtle: #ece9e3; --portal-border-accent: rgba(217,95,43,.36); --portal-active-pill: rgba(217,95,43,.1); --portal-text-primary: #1d1d1b; --portal-text-secondary: #575650; --portal-text-muted: #85837b;
+}
+[data-theme='dark'] { --ifm-color-primary: #f09267; --ifm-color-primary-dark: #e67b4b; --ifm-color-primary-darker: #d95f2b; --portal-accent: #f09267; --portal-accent-soft: rgba(240,146,103,.12); --portal-bg: #121312; --portal-surface: #191a18; --portal-surface-hover: #22231f; --portal-surface-card: #171816; --portal-border: #30312d; --portal-border-subtle: #252622; --portal-border-accent: rgba(240,146,103,.4); --portal-active-pill: rgba(240,146,103,.13); --portal-text-primary: #f4f1eb; --portal-text-secondary: #b3b0a8; --portal-text-muted: #85847d; }
+.portalNotice { display:flex; align-items:center; gap:.8rem; margin: 0 0 2rem; padding:.75rem 1rem; border:1px solid var(--portal-border); border-radius:8px; background:var(--portal-surface); color:var(--portal-text-secondary); font-size:.88rem; }
+.portalNotice a { color:var(--ifm-color-primary); font-weight:600; }
+.principlesGrid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin:1.25rem 0 2.25rem; }
+.principle { display:flex; gap:.8rem; padding:1rem; border:1px solid var(--portal-border); border-radius:10px; background:var(--portal-surface-card); }
+.principleIndex { display:grid; place-items:center; flex:0 0 26px; height:26px; border-radius:6px; background:var(--portal-active-pill); color:var(--ifm-color-primary); font:700 .75rem var(--ifm-font-family-monospace); }
+.principle strong { display:block; color:var(--portal-text-primary); font-size:.9rem; }
+.principle p { margin:.3rem 0 0; font-size:.82rem; line-height:1.5; }
+.techStack { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem; margin:1rem 0 2.25rem; }
+.nextStep { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin:2.5rem 0 1rem; padding:1rem 1.2rem; border:1px solid var(--portal-border-accent); border-radius:10px; background:var(--portal-active-pill); }
+.nextStep > div { display:flex; flex-direction:column; gap:.18rem; }
+.nextStepEyebrow { color:var(--ifm-color-primary); font:700 .68rem var(--ifm-font-family-monospace); letter-spacing:.08em; }
+.nextStep strong { color:var(--portal-text-primary); font-size:.92rem; }
+.nextStep a { color:var(--ifm-color-primary); font-weight:700; white-space:nowrap; }
+.theme-doc-markdown h2 { margin-top:2.8rem; border-bottom:0; font-size:1.45rem; }
+@media (max-width: 700px) { .principlesGrid { grid-template-columns:1fr; } .portalNotice { align-items:flex-start; flex-direction:column; gap:.45rem; } .nextStep { align-items:flex-start; flex-direction:column; } }
+@media (max-width: 700px) { .docItemContainer { box-sizing:border-box; width:calc(100vw - 2rem); max-width:calc(100vw - 2rem); min-width:0; } .theme-doc-markdown { min-width:0; } }

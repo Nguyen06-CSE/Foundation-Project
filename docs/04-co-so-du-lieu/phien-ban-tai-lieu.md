@@ -16,7 +16,7 @@ Giới hạn 5 bản gồm bản hiện tại và 4 bản trước để giới 
 
 Backend khóa hàng tài liệu bằng `SELECT FOR UPDATE`, đối chiếu số phiên bản người dùng đã đọc rồi mới ghi. Nếu hai yêu cầu cùng xuất phát từ V1, chỉ một yêu cầu tạo V2. Yêu cầu còn lại nhận 409. Mở lại lịch sử để kiểm tra trước khi gửi lại. Tệp trùng nội dung hiện tại cũng bị từ chối.
 
-Trigger `trg_trim_document_versions` gọi `trim_document_versions()` sau INSERT để bỏ các hàng ngoài 5 bản mới nhất của tài liệu. Thay đổi tệp hiện tại, thêm phiên bản và loại hàng cũ cùng rollback nếu giao dịch lỗi. PostgreSQL không hoàn tác ghi tệp trên R2. Khi bật `DOCUMENT_CLEANUP_ENABLED`, tác vụ dọn kiểm tra lại tham chiếu sau commit. Tệp ghi trước giao dịch thất bại cần được đối soát.
+Trigger `trg_trim_document_versions` gọi `trim_document_versions()` sau INSERT để bỏ các hàng ngoài 5 bản mới nhất của tài liệu. Thay đổi tệp hiện tại, thêm phiên bản và loại hàng cũ cùng rollback nếu giao dịch lỗi. PostgreSQL không hoàn tác ghi tệp ngoài DB (đĩa cục bộ hiện hành; kho lưu trữ backup/R2 chỉ là minh hoạ cho triển khai thực tế sau này). Khi bật `DOCUMENT_CLEANUP_ENABLED`, tác vụ dọn kiểm tra lại tham chiếu sau commit. Tệp ghi trước giao dịch thất bại cần được đối soát.
 
 Khi xóa vĩnh viễn tài liệu gốc cá nhân có phiên bản, hàm xóa lịch sử tường minh. Ghi chú hoặc lượt yêu thích có thể chặn xóa và khiến lịch sử được hoàn tác. FK của `download_logs.document_id` dùng SET NULL để giữ nhật ký còn lại mà không chặn xóa. Nếu đã có nhật ký không còn liên kết, downgrade về cột NOT NULL sẽ bị chặn.
 

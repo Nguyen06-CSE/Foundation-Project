@@ -6,7 +6,7 @@ sidebar_position: 3
 
 # Khung Mẫu Ca Kiểm Thử Chuẩn (Test Case Template)
 
-> 💡 **Hướng dẫn**: Sử dụng khung mẫu này khi biên soạn các ca kiểm thử mới cho hệ thống hoặc bổ sung vào tài liệu `docs/testing/TEST_CASES.md`.
+> 💡 **Hướng dẫn**: Sử dụng khung mẫu này khi biên soạn các ca kiểm thử mới hoặc bổ sung vào [ma trận kịch bản kiểm thử](../06-kiem-thu-va-han-che/kich-ban-kiem-thu.md). Nếu cần báo cáo kết quả chi tiết, lưu hồ sơ trong `docs/99-luu-tru/test-case/` và liên kết ngược về trang QA hiện hành.
 
 ---
 

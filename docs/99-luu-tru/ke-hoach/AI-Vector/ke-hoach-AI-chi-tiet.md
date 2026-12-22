@@ -11,7 +11,7 @@ CLI `opencode` có trên máy tại `/opt/homebrew/bin/opencode`. Model ưu tiê
 
 **Mục tiêu:** trước khi thêm AI, biết ứng dụng hiện tìm đúng những gì và có dữ liệu để chứng minh phần cải thiện.
 
-- **OpenCode `0A` — Lập bản đồ tích hợp.** Dùng Graphify tìm các luồng upload cá nhân, nhóm, upload nhiều file, tái sử dụng file trùng, đọc Markdown từ local/R2, tìm kiếm toàn văn, gắn tag và ghi lượt xem. Đối chiếu từng luồng với mã nguồn. Bàn giao bảng gồm điểm vào, hàm xử lý, dữ liệu được ghi và test hiện có.
+- **OpenCode `0A` — Lập bản đồ tích hợp.** Dùng Graphify tìm các luồng upload cá nhân, nhóm, upload nhiều file, tái sử dụng file trùng, đọc Markdown từ local (hoặc kho backup minh hoạ R2 khi triển khai thực tế sau này), tìm kiếm toàn văn, gắn tag và ghi lượt xem. Đối chiếu từng luồng với mã nguồn. Bàn giao bảng gồm điểm vào, hàm xử lý, dữ liệu được ghi và test hiện có.
 - **OpenCode `0B` — Chuẩn bị bộ mẫu.** Lập danh mục mặc định 30 tài liệu và 60 câu hỏi tiếng Việt. Có PDF chữ, PDF scan, PDF hỗn hợp, DOCX, PPTX, file trùng và tài liệu cùng chủ đề nhưng khác quyền. Với mỗi câu, ghi tài liệu đúng, câu nguồn, vị trí và trường hợp thiếu đáp án. Chia bộ hiệu chỉnh và bộ đánh giá cuối.
 - **Codex — Duyệt đáp án và đo mốc ban đầu.** Kiểm tra thủ công các ca dễ nhầm, đặc biệt *cây nhị phân* và *cây tìm kiếm nhị phân*. Chốt phép đo, sau đó giao OpenCode chạy `/search/full` hiện tại và ghi kết quả.
 

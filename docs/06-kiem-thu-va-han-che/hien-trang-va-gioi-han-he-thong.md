@@ -29,7 +29,7 @@ Mặc dù hệ thống đã có bộ kiểm thử tích hợp Backend bằng `py
 
 | Khoảng trống | Mô tả chi tiết | Tác động & Rủi ro | Giải pháp nâng cấp trong tương lai |
 | :--- | :--- | :--- | :--- |
-| **Kiểm thử E2E Giao diện Tự động** | Chưa cài đặt framework kiểm thử tự động đầu cuối (như Playwright hoặc Cypress) trên Frontend React. | Có rủi ro phát sinh lỗi hiển thị hoặc hồi quy giao diện khi thay đổi các component React phức tạp. | Bổ sung bộ kịch bản kiểm thử Playwright tự động hóa 6 luồng người dùng cốt lõi. |
+| **Kiểm thử E2E Giao diện Tự động** | Chưa cài đặt framework kiểm thử tự động đầu cuối (như Playwright hoặc Cypress) trên Frontend React. | Có rủi ro phát sinh lỗi hiển thị hoặc hồi quy giao diện khi thay đổi các component React phức tạp. | Bổ sung bộ kịch bản kiểm thử Playwright tự động hóa 7 luồng người dùng cốt lõi, gồm retrieval/AI. |
 | **Kiểm thử Chịu tải Đồng thời (Load/Stress Testing)** | Chưa thực hiện đo kiểm hiệu năng chịu tải dưới áp lực hàng trăm người dùng gửi request cùng lúc (bằng k6 hoặc Locust). | Chưa có số liệu chính xác về ngưỡng nghẽn cổ chai (Bottleneck) khi nhiều người dùng cùng tải tệp tin dung lượng lớn. | Xây dựng kịch bản k6 mô phỏng 500 sinh viên đồng thời truy cập tra cứu mùa thi cử. |
 
 ---
@@ -37,9 +37,9 @@ Mặc dù hệ thống đã có bộ kiểm thử tích hợp Backend bằng `py
 ## 3. Các Giới Hạn Kiến Trúc Đã Biết (Known Architectural Limitations)
 
 ### 3.1. Giới Hạn Lưu Trữ Đơn Máy Chủ (Single-Node Filesystem)
-- **Hiện trạng**: Toàn bộ tệp tin được lưu trên đĩa cứng của một máy chủ duy nhất (`backend/storage/`).
+- **Hiện trạng**: Toàn bộ tệp tin hiện được lưu 100% local trên đĩa cứng của một máy chủ duy nhất (`storage/` tại thư mục gốc dự án; `STORAGE_BACKEND=local`, không cấu hình Cloudflare R2).
 - **Giới hạn**: Không có cơ chế nhân bản (Replication) tự động giữa nhiều ổ đĩa. Nếu máy tính bị hỏng ổ cứng vật lý, dữ liệu có nguy cơ bị mất mát nếu không có bản sao lưu (Backup) thủ công.
-- **Phương án khắc phục**: Khi hệ thống được nâng cấp lên môi trường phân tán quy mô lớn, có thể chuyển đổi sang cụm lưu trữ MinIO hoặc Ceph On-premises hỗ trợ giao thức S3.
+- **Phương án khắc phục**: Khi hệ thống được nâng cấp lên môi trường phân tán quy mô lớn, có thể chuyển đổi sang một server lưu trữ backup tương thích giao thức S3 (minh hoạ bằng Cloudflare R2, MinIO hoặc Ceph On-premises cho triển khai thực tế sau này).
 
 ### 3.2. Chưa Có Hàng Đợi Tác Vụ Nặng Độc Lập (Task Queue / Celery)
 - **Hiện trạng**: Các tác vụ như trích xuất văn bản từ PDF, sinh ảnh thu nhỏ trang bìa hiện đang chạy bằng `BackgroundTasks` nội tại của FastAPI.

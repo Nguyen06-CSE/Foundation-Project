@@ -68,7 +68,7 @@ sequenceDiagram
     
     loop Xử lý từng tài liệu quá hạn
         Svc->>Storage: Kiểm tra reference count của file_path, thumbnail_path, markdown_path
-        Storage-->>Svc: Xác nhận đã xóa file trên đĩa / R2
+        Storage-->>Svc: Xác nhận đã xóa file trên đĩa cục bộ (hoặc kho backup/R2 nếu bật phương án minh hoạ)
         Svc->>DB: DELETE FROM documents WHERE id = :id (Hard Delete)
     end
     

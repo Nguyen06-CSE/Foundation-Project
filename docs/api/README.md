@@ -8,6 +8,8 @@ sidebar_position: 1
 
 Chào mừng bạn đến với tài liệu kỹ thuật API của nền tảng **Thư Viện Số (Foundation Project)**. Hệ thống backend được xây dựng trên nền tảng **FastAPI (Python 3.11)**, cung cấp bộ RESTful API hiệu năng cao, bất đồng bộ (`async`/`await`), tài liệu hóa tự động theo chuẩn **OpenAPI 3.1.0** và **JSON Schema**.
 
+> **Nguồn hiện hành:** dùng OpenAPI và router trong repository để kiểm tra endpoint. Các endpoint hoặc payload xuất hiện trong báo cáo lịch sử dưới `99-luu-tru` chỉ là bằng chứng theo thời điểm, không mặc định còn hoạt động.
+
 ---
 
 ## 1. Thông Tin Chung & Điểm Kết Nối
@@ -65,4 +67,4 @@ Host: localhost:8000
 Endpoint này được sử dụng bởi Docker container health checks, bộ cân bằng tải (Load Balancer) và kịch bản giám sát CI/CD.
 # AI API
 
-Xem mục AI/vector trong [API catalog](./API_CATALOG.md) và [error handling](./ERROR_HANDLING.md).
+Các endpoint AI/vector được tra trong [API catalog](./API_CATALOG.md); khi client gặp trạng thái `not_ready` hoặc `insufficient`, đối chiếu [xử lý lỗi](./ERROR_HANDLING.md) và [UC-07](../requirements/use-cases/UC07_AI_ASSISTED_RETRIEVAL_AND_INSIGHTS.md).

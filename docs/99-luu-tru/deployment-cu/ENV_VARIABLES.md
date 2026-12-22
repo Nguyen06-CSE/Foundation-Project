@@ -1,13 +1,13 @@
 
 > [!WARNING] TÀI LIỆU LƯU TRỮ LỊCH SỬ
-> Tài liệu này mô tả hạ tầng thử nghiệm điện toán đám mây trước đây (Cloudflare R2, Neon Database, Vercel).
-> **Không phản ánh hiện trạng vận hành chính thức của hệ thống.** Hiện trạng đồ án hoạt động 100% trên môi trường Cục bộ (Localhost).
+> Tài liệu này mô tả hạ tầng thử nghiệm điện toán đám mây trước đây (Neon Database, Vercel); riêng phần Cloudflare R2 là **minh hoạ cho phương án triển khai thực tế sau này với một server lưu trữ backup** (object storage tương thích S3).
+> **Không phản ánh hiện trạng vận hành chính thức của hệ thống.** Hiện trạng đồ án hoạt động 100% trên môi trường Cục bộ (Localhost), lưu trữ tệp local hoàn toàn (`STORAGE_BACKEND=local`), không cấu hình Cloudflare R2.
 > Vui lòng tham khảo: [Hướng dẫn Localhost](../../02-huong-dan-local/README.md) và [Kiến trúc lưu trữ](../../03-kien-truc/he-thong-luu-tru-tap-tin.md).
 
 ---
 # Danh Mục Biến Môi Trường (Environment Variables Reference)
 
-Tài liệu này tổng hợp toàn bộ các biến môi trường cần thiết để vận hành và triển khai hệ thống lưu trữ tài liệu Cloudflare R2 trên cả **Backend (FastAPI)** và **Frontend (React/Vite)**.
+Tài liệu này tổng hợp toàn bộ biến môi trường trong hồ sơ minh hoạ cho phương án triển khai thực tế sau này với server lưu trữ backup (Cloudflare R2/S3) trên cả **Backend (FastAPI)** và **Frontend (React/Vite)**. Hiện tại hệ thống chỉ dùng local (`STORAGE_BACKEND=local`) và không cấu hình các biến `MINIO_*`/`BUCKET_NAME`.
 
 ---
 

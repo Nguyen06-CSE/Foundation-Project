@@ -8,14 +8,17 @@ sidebar_position: 5
 
 Tài liệu này mô tả luồng upload, lưu trữ, khử trùng lặp, xử lý nội dung, tìm kiếm và vòng đời xóa tài liệu theo source hiện tại.
 
+> [!NOTE]
+> **Hiện trạng:** Hệ thống đang lưu trữ tệp 100% cục bộ (`STORAGE_BACKEND=local`, không cấu hình `MINIO_*`). Mọi nhắc tới Cloudflare R2/S3 trong tài liệu là **minh hoạ cho phương án triển khai thực tế sau này** khi dùng thêm một server lưu trữ backup tương thích S3, không phải cấu hình đang chạy.
+
 ---
 
 ## 1. Lưu trữ tệp
 
-Khi chạy với `STORAGE_BACKEND=local`, tệp gốc được lưu dưới dạng:
+Khi chạy với `STORAGE_BACKEND=local` (giá trị mặc định và hiện đang áp dụng), tệp gốc được lưu dưới dạng:
 
 ```
-backend/storage/
+storage/                      # tại thư mục gốc dự án
 ├── {owner_id_1}/
 │   ├── {uuid_1}.pdf            # Tệp tài liệu gốc
 │   ├── {uuid_1}_thumb.jpg      # Ảnh thu nhỏ / bìa trích xuất tự động
@@ -26,7 +29,7 @@ backend/storage/
     └── default_avatar.png
 ```
 
-Tên vật lý dùng UUID ngẫu nhiên; tên hiển thị được lưu trong `documents.title`. `documents.file_path` lưu đường dẫn dùng để truy xuất tệp. Hệ thống cũng hỗ trợ lưu trên Cloudflare R2; khi đó `file_path` là key hoặc URL tương ứng.
+Tên vật lý dùng UUID ngẫu nhiên; tên hiển thị được lưu trong `documents.title`. `documents.file_path` lưu đường dẫn dùng để truy xuất tệp. Trong phương án minh hoạ cho lần triển khai thực tế sau này, hệ thống có thể dùng thêm một server lưu trữ backup tương thích S3 (ví dụ Cloudflare R2/MinIO); khi đó `file_path` là key hoặc URL trên server backup. Hiện tại nhánh này đang tắt và mọi tệp đều nằm trên đĩa cục bộ.
 
 Các artifact được sinh trong quá trình xử lý gồm `thumbnail_path`, `markdown_path` và `content`.
 
@@ -131,11 +134,13 @@ Phân loại tệp, OCR, Pygments, Anydoc và luồng gộp nhiều ảnh thành
 - Bổ sung cơ chế chống race condition nếu cần bảo đảm tuyệt đối theo checksum.
 - Xem xét thứ tự xóa Storage và DB để tránh bản ghi mồ côi khi commit thất bại.
 
-<!-- Phần so sánh Local Storage và Cloud Object Storage được giữ ở dưới để tham khảo. -->
+<!-- Phần so sánh dưới đây giữ Local Storage làm hiện trạng; cột kho lưu trữ backup chỉ là minh hoạ cho triển khai thực tế sau này. -->
 
-## 9. Local Storage và Cloud Object Storage
+## 9. Local Storage và kho lưu trữ backup (minh hoạ S3 / Cloudflare R2 cho triển khai thực tế sau này)
 
-| Tiêu chí kỹ thuật | Hệ Thống Lưu Trữ Cục Bộ (Đồ án áp dụng) | Lưu Trữ Đám Mây (S3 / Cloudflare R2) |
+Hiện tại đồ án áp dụng cột **Local Storage**. Cột kho lưu trữ backup chỉ mang tính minh hoạ cho phương án triển khai thực tế sau này khi dùng thêm một server lưu trữ backup tương thích S3 (ví dụ Cloudflare R2/MinIO).
+
+| Tiêu chí kỹ thuật | Hệ Thống Lưu Trữ Cục Bộ (Đồ án áp dụng) | Kho Lưu Trữ Backup minh hoạ (S3 / Cloudflare R2 - triển khai thực tế sau này) |
 | :--- | :--- | :--- |
 | **Độ trễ truy xuất (Latency)** | **< 5ms**: Đọc trực tiếp từ ổ cứng SSD NVMe của máy cục bộ. | **50ms - 200ms**: Phụ thuộc vào tốc độ đường truyền Internet và độ trễ CDN. |
 | **Tính độc lập & Sẵn sàng** | **100% Offline**: Chạy demo mượt mà kể cả khi phòng chấm thi mất mạng Internet. | Phụ thuộc hoàn toàn vào kết nối mạng; nguy cơ gặp lỗi DNS/timeout trong buổi chấm thi. |

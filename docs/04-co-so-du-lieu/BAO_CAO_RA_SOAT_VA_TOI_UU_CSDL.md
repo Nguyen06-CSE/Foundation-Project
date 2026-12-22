@@ -400,7 +400,7 @@ Revision **đã deploy Live** bằng đúng lệnh `backend/.venv/bin/alembic up
 
 ### 5.3. Tuân thủ an toàn bảo mật kết nối
 - Trong phiên làm việc này, mọi kết nối Live đều lấy cấu hình từ môi trường/`.env`; không in credential hay `DATABASE_URL` ra kết quả.
-- Tuy nhiên, kiểm tra docs ở Phase 5 phát hiện tài liệu archived `docs/99-luu-tru/deployment-cu/ENV_VARIABLES.md:70` chứa chuỗi kết nối thật (kèm mật khẩu) của role runtime, và `:77/:89` chứa khóa R2 thật. Vì vậy nhận định cũ “không xuất hiện trong tài liệu nào” là **không còn đúng**; xem §6.3 để xử lý. Không đọc giá trị bí mật hay tự rotate trong phạm vi này.
+- Tuy nhiên, kiểm tra docs ở Phase 5 phát hiện tài liệu archived `docs/99-luu-tru/deployment-cu/ENV_VARIABLES.md:70` chứa chuỗi kết nối thật (kèm mật khẩu) của role runtime, và `:77/:89` chứa khóa R2 thật. Vì vậy nhận định cũ “không xuất hiện trong tài liệu nào” là **không còn đúng**; xem §6.3 để xử lý. Không đọc giá trị bí mật hay tự rotate trong phạm vi này. (Các tài liệu `deployment-cu` chỉ là hồ sơ lịch sử/minh hoạ cho phương án server lưu trữ backup sau này; hiện hệ thống đang dùng local.)
 
 ---
 
@@ -444,9 +444,9 @@ Revision **đã deploy Live** bằng đúng lệnh `backend/.venv/bin/alembic up
 
 ### 6.5. Thứ tự rotate & việc còn lại
 1. **Neon DB**: tạo 2 role ít quyền ở trên trong Neon console → đặt mật khẩu mới → cập nhật secret store (`DATABASE_URL` app, `MIGRATION_DATABASE_URL` nếu tách) → deploy/restart → kiểm tra app query và `alembic current = b3c4d5e6f7a8` → chỉ sau đó reset/revoke mật khẩu `neondb_owner` cũ.
-2. **R2**: tạo API token mới với quyền Object Read & Write đúng bucket → cập nhật `MINIO_ACCESS_KEY`/`MINIO_SECRET_KEY` trong secret store → deploy/restart → kiểm tra upload/download → revoke token cũ.
+2. **R2 (chỉ khi bật phương án server lưu trữ backup minh hoạ cho triển khai thực tế sau này)**: tạo API token mới với quyền Object Read & Write đúng bucket → cập nhật `MINIO_ACCESS_KEY`/`MINIO_SECRET_KEY` trong secret store → deploy/restart → kiểm tra upload/download → revoke token cũ.
 3. **Secret store/frontend**: cập nhật mọi env liên quan (backend, worker, `VITE_API_URL` nếu đổi domain) rồi restart; không ghi giá trị mới vào file track.
-4. **Kiểm tra**: quét lại tracked files (0 credential hit), `alembic current`, smoke API/search, R2 round-trip; không đụng schema/data Live ngoài Alembic đã duyệt.
+4. **Kiểm tra**: quét lại tracked files (0 credential hit), `alembic current`, smoke API/search, round-trip kho lưu trữ backup/R2 nếu bật; không đụng schema/data Live ngoài Alembic đã duyệt.
 5. **Lịch sử git**: chỉ sau khi rotate xong mới rewrite/purge (git-filter-repo/BFG) với phê duyệt maintainer, force-push có kiểm soát và báo collaborator re-clone. Không dọn lịch sử trước khi credential cũ bị vô hiệu.
 - Audit 6 tài khoản `faculty_admin` + 2 tài khoản admin toàn cục; xác minh/đổi mật khẩu seed yếu nếu còn dùng.
 - Sau khi có danh sách role chuẩn từ product, mới cân nhắc migration ADD CHECK trên `users.role`; không thêm trong đợt này.

@@ -1,114 +1,72 @@
 ---
 id: README
-title: Cổng Thông Tin & Kiến Trúc Dự Án Thư Viện Số
+title: Foundation Project
 sidebar_position: 1
 slug: /
 hide_table_of_contents: false
 ---
 
-import {
-  HeroSection,
-  BentoCard,
-  CardGrid,
-  RoleRoadmapTabs,
-  TechBadge,
-  StatusPill,
-} from '@site/src/components/DocsUI';
+import Link from '@docusaurus/Link';
+import { HeroSection, BentoCard, CardGrid, RoleRoadmapTabs, TechBadge, StatusPill } from '@site/src/components/DocsUI';
 
 <HeroSection
-  badgeText="Foundation Project • Localhost-First • 28 Bảng CSDL"
-  title="Cổng Thông Tin & Kiến Trúc"
-  gradientTitle="Thư Viện Số Trực Tuyến"
-  subtitle="Nền tảng quản lý, lưu trữ và chia sẻ học liệu số phân tầng cho môi trường Đại học với kiến trúc FastAPI RESTful, CSDL PostgreSQL GIN Index, Lưu trữ cục bộ Local Filesystem và cơ chế khử trùng lặp SHA-256."
+  badgeText="FOUNDATION PROJECT / TÀI LIỆU KỸ THUẬT"
+  title="Thư viện số"
+  gradientTitle="từ kiến trúc đến vận hành"
+  subtitle="Một cổng tài liệu duy nhất cho đội phát triển, người kiểm thử và hội đồng. Bắt đầu bằng hướng dẫn chạy local, sau đó đi sâu vào kiến trúc, API và dữ liệu."
   stats={[
-    { number: '3', label: 'Kho Lưu Trữ Cốt Lõi' },
-    { number: '10', label: 'Bài Hướng Dẫn Tính Năng' },
-    { number: '28', label: 'Bảng Dữ Liệu PostgreSQL' },
-    { number: '23', label: 'Bản Migration Tuyến Tính' },
+    { number: '03', label: 'Không gian lưu trữ' },
+    { number: '28', label: 'Bảng PostgreSQL' },
+    { number: '128', label: 'API endpoints' },
+    { number: '06', label: 'Use cases chính' },
   ]}
 />
 
----
+<div className="portalNotice">
+  <StatusPill label="Tài liệu đang được duy trì" />
+  <span>Ưu tiên nguồn chính trong repository; các báo cáo cũ nằm trong <Link to="/luu-tru">Khu lưu trữ</Link>.</span>
+</div>
 
-## 📌 1. Giới Thiệu Dự Án: Vấn Đề & Giải Pháp
-
-Trong các trường đại học, tài liệu học thuật thường bị phân tán rời rạc qua mạng xã hội, email hoặc các dịch vụ đám mây cá nhân. Điều này dẫn đến nguy cơ thất lạc dữ liệu sau mỗi học kỳ, gây lãng phí dung lượng lưu trữ do trùng lặp file và thiếu cơ chế thẩm định chất lượng học liệu trước khi chia sẻ.
-
-**Foundation Project** được xây dựng nhằm giải quyết bài toán trên thông qua một nền tảng thư viện số nội bộ, vận hành độc lập trên môi trường cục bộ:
-- **Tập trung hóa học liệu**: Phân chia thành 3 không gian lưu trữ độc lập phục vụ nhu cầu cá nhân, làm việc nhóm và thư viện chung.
-- **Tiết kiệm dung lượng**: Ứng dụng giải thuật băm **SHA-256** để khử trùng lặp tệp tin vật lý (Single Instance Storage).
-- **Tra cứu tốc độ cao**: Tích hợp bộ máy tìm kiếm toàn văn **PostgreSQL Full-Text Search (GIN Index)** hỗ trợ tiếng Việt không dấu.
-- **Quy trình thẩm định chất lượng**: Cơ chế nộp duyệt học liệu 3 trạng thái có sự tham gia của giảng viên và quản trị viên.
-
----
-
-## 🏛️ 2. Hiện Trạng Sản Phẩm: 3 Kho Lưu Trữ Cốt Lõi
-
-Hệ thống được chuẩn hóa chính xác vào **3 không gian lưu trữ độc lập** (loại bỏ mô hình 5 không gian và các ổ đĩa lớp/khoa riêng biệt):
+## Bắt đầu từ công việc bạn cần làm
 
 <CardGrid cols={3}>
-  <BentoCard
-    title="1. Kho Cá Nhân"
-    subtitle="Personal Repository"
-    badge="Riêng tư 100%"
-  >
-    Không gian riêng của từng sinh viên và giảng viên để quản lý giáo trình, slide, bài tập, ghi chú, danh sách đọc và thùng rác phục hồi hai cấp.
-  </BentoCard>
-
-  <BentoCard
-    title="2. Kho Nhóm"
-    subtitle="Workspace Repository"
-    badge="Cộng tác nhóm"
-  >
-    Không gian cộng tác khép kín dành cho nhóm bài tập lớn hoặc nhóm nghiên cứu; hỗ trợ mời thành viên, phân quyền Owner/Admin/Member và quy trình giải thể nhóm an toàn.
-  </BentoCard>
-
-  <BentoCard
-    title="3. Kho Học Liệu Số"
-    subtitle="Community Library"
-    badge="Toàn trường"
-  >
-    Thư viện học liệu số dùng chung, phân loại theo Khoa/Viện và Môn học; quy trình nộp duyệt học liệu chính quy, hệ thống đánh giá sao và gói học liệu (Bundles).
-  </BentoCard>
+  <BentoCard title="Chạy hệ thống local" description="Cài môi trường, khởi động PostgreSQL, backend FastAPI và frontend React trong một luồng ngắn gọn." href="/huong-dan-local/khoi-chay-he-thong" icon="01" badge="5 phút" actionText="Mở quickstart" />
+  <BentoCard title="Đọc kiến trúc" description="Nắm các lớp hệ thống, luồng dữ liệu, lựa chọn lưu trữ và những quyết định được ghi lại bằng ADR." href="/kien-truc/tong-quan-kien-truc" icon="02" badge="C4 + ADR" actionText="Xem kiến trúc" />
+  <BentoCard title="Tra API & dữ liệu" description="Tra cứu contract REST, chuẩn xác thực, schema PostgreSQL và từ điển dữ liệu theo từng miền." href="/api" icon="03" badge="Reference" actionText="Mở tài liệu tham chiếu" />
 </CardGrid>
 
----
+## Những gì hệ thống giải quyết
 
-## 👥 3. Đối Tượng Sử Dụng & Ma Trận Phân Quyền
+Foundation tập trung học liệu phân tán vào ba không gian có ranh giới rõ ràng: kho cá nhân, kho nhóm và kho học liệu dùng chung. Tệp được khử trùng lặp theo SHA-256; tìm kiếm toàn văn dùng PostgreSQL GIN; nội dung cộng đồng đi qua quy trình nộp và duyệt.
 
-- **Sinh viên (Student)**: Quản lý Kho cá nhân, tham gia các Kho nhóm học tập, tra cứu, xem trước và tải tài liệu từ Kho học liệu số; đóng góp tài liệu vào thư viện trường.
-- **Giảng viên (Teacher)**: Sở hữu đầy đủ quyền của người dùng học tập; tham gia thẩm định và phê duyệt các tài liệu nộp vào Khoa/Bộ môn mình phụ trách; tạo gói học liệu chuyên đề (Bundles).
-- **Quản trị viên (Admin)**: Toàn quyền cấu hình hệ thống, quản lý người dùng, quản trị danh mục Khoa & Môn học, phê duyệt học liệu toàn trường và theo dõi nhật ký hoạt động.
+<div className="principlesGrid">
+  <div className="principle"><span className="principleIndex">A</span><div><strong>Local-first</strong><p>Chạy được trên máy cá nhân, không phụ thuộc dịch vụ ngoài cho các luồng cốt lõi.</p></div></div>
+  <div className="principle"><span className="principleIndex">B</span><div><strong>Single instance storage</strong><p>Một nội dung vật lý được lưu một lần và tham chiếu từ nhiều ngữ cảnh.</p></div></div>
+  <div className="principle"><span className="principleIndex">C</span><div><strong>Traceable decisions</strong><p>Thiết kế quan trọng có ADR, minh chứng, kiểm thử và giới hạn được ghi nhận.</p></div></div>
+</div>
 
----
+## Ngăn xếp kỹ thuật
 
-## ⚡ 4. Tổng Quan Ngăn Xếp Công Nghệ (Localhost-First)
+<div className="techStack" aria-label="Ngăn xếp kỹ thuật">
+  <TechBadge label="FastAPI" color="indigo" /><TechBadge label="PostgreSQL 15+" color="sky" /><TechBadge label="SQLAlchemy 2" color="emerald" /><TechBadge label="React + Vite" color="purple" /><TechBadge label="Alembic" color="amber" /><TechBadge label="SHA-256" color="slate" />
+</div>
 
-Phần lõi hệ thống chạy được trên máy tính cá nhân phục vụ báo cáo và bảo vệ đồ án. Tìm kiếm toàn văn không cần dịch vụ ngoài; chức năng semantic/AI cần provider embedding khi được bật:
+## Lộ trình theo vai trò
 
-- **Backend**: Python FastAPI, kiến trúc bất đồng bộ ASGI với `uvicorn` và `uvloop`.
-- **Cơ sở dữ liệu**: PostgreSQL 15+ cục bộ (`localhost:5432`), truy cập qua SQLAlchemy 2.0 AsyncSession và driver `asyncpg`.
-- **Quản lý Schema**: Quản lý lịch sử di chuyển cấu trúc CSDL bằng Alembic (23 revision, head `b7d8e9f0a1b2` đã kiểm tra trên DB tạm).
-- **Lưu trữ tệp tin**: Hệ thống tập tin cục bộ tại thư mục `backend/storage/{owner_id}/`, kiểm soát trùng lặp qua mã băm SHA-256.
-- **Frontend**: React 18 SPA đóng gói bằng Vite, Tailwind CSS, Lucide React icons và Axios client.
-
----
-
-## 🧭 5. Lộ Trình Đọc Tài Liệu Theo Vai Trò (Persona Roadmap)
+Chọn vai trò để nhận các liên kết cần thiết, thay vì đọc toàn bộ repository theo thứ tự tệp.
 
 <RoleRoadmapTabs />
 
----
+## Bản đồ tài liệu
 
-## 🗺️ 6. Bản Đồ Điều Hướng Tài Liệu Toàn Diện
-
-| Phân hệ | Đường dẫn tài liệu | Nội dung trọng tâm |
+| Khu vực | Dùng khi | Nội dung |
 | :--- | :--- | :--- |
-| **01. Tổng Quan** | [**`01-tong-quan/`**](/tong-quan) | Bối cảnh, mục tiêu, ranh giới phạm vi 3 kho, ma trận phân quyền và từ điển thuật ngữ |
-| **02. Hướng Dẫn Local** | [**`02-huong-dan-local/`**](/huong-dan-local) | Cài đặt môi trường, khởi chạy trọn bộ Backend + Frontend + DB trên localhost trong 5 phút |
-| **03. Kiến Trúc** | [**`03-kien-truc/`**](/kien-truc) | Kiến trúc phân tầng, C4 model, FastAPI backend, React frontend, Local storage và 5 ADR |
-| **04. Cơ Sở Dữ Liệu** | [**`04-co-so-du-lieu/`**](/co-so-du-lieu) | 28 bảng dữ liệu, Sơ đồ ERD, Data Dictionary, Schema Map chi tiết, Alembic và chuyên đề PostgreSQL |
-| **05. Tính Năng** | [**`05-tinh-nang/`**](/tinh-nang) | 10 bài từ quản lý ba kho đến tìm kiếm, chia sẻ, thùng rác và hỏi đáp có trích dẫn |
-| **06. Kiểm Thử & Giới Hạn** | [**`06-kiem-thu-va-han-che/`**](/kiem-thu-va-han-che) | Chiến lược QA, kim tự tháp test, ma trận Test Cases và báo cáo giới hạn hệ thống phục vụ hội đồng |
-| **07. Cơ chế cốt lõi** | [**Minh hoạ và bảo vệ**](./07-co-che-cot-loi/README.md) | Sơ đồ, kịch bản 5 phút và năm ảnh minh chứng |
-| **99. Khu Lưu Trữ** | [**`99-luu-tru/`**](/luu-tru) | Chỉ mục hồ sơ kế hoạch, báo cáo, test-case, minh chứng và tài liệu legacy |
+| [Tổng quan](/tong-quan) | Cần hiểu phạm vi | Bối cảnh, mục tiêu, thuật ngữ và ranh giới sản phẩm |
+| [Hướng dẫn local](/huong-dan-local) | Cần chạy dự án | Cài đặt, biến môi trường, khởi động và xử lý sự cố |
+| [Kiến trúc](/kien-truc) | Cần hiểu thiết kế | C4, backend, frontend, storage và ADR |
+| [Cơ sở dữ liệu](/co-so-du-lieu) | Cần làm việc với dữ liệu | ERD, schema map, data dictionary và migration |
+| [Tính năng](/tinh-nang) | Cần hiểu nghiệp vụ | Mười luồng tính năng và quy tắc vận hành |
+| [API](/api) | Cần tích hợp | Catalog endpoint, auth, convention và error handling |
+| [Kiểm thử & giới hạn](/kiem-thu-va-han-che) | Cần xác minh chất lượng | Test strategy, test cases, baseline và các giới hạn đã biết |
+
+<div className="nextStep"><div><span className="nextStepEyebrow">GỢI Ý TIẾP THEO</span><strong>Nếu bạn mới vào dự án, hãy mở Quickstart.</strong></div><Link to="/huong-dan-local/khoi-chay-he-thong">Khởi chạy hệ thống →</Link></div>

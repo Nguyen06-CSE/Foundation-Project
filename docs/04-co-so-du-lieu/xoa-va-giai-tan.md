@@ -44,7 +44,7 @@ Sau khi giải tán, Bình phải tiếp tục mở được P202, độc giả 
 
 ### 1.2. Phạm vi khảo sát
 
-Luồng được lần theo từ thao tác trên giao diện, router FastAPI, service, tác vụ APScheduler, mô hình SQLAlchemy đến khóa ngoại và tệp trên máy chủ hoặc R2. Đồ thị Graphify giúp xác định các điểm gọi chung giữa xóa thủ công và xóa theo lịch. Điều kiện lọc, thứ tự `commit` và hành vi khi lỗi được đối chiếu lại từ mã nguồn, migration và kiểm thử.
+Luồng được lần theo từ thao tác trên giao diện, router FastAPI, service, tác vụ APScheduler, mô hình SQLAlchemy đến khóa ngoại và tệp trên máy chủ cục bộ (hoặc kho lưu trữ backup/R2 trong phương án minh hoạ triển khai thực tế sau này). Đồ thị Graphify giúp xác định các điểm gọi chung giữa xóa thủ công và xóa theo lịch. Điều kiện lọc, thứ tự `commit` và hành vi khi lỗi được đối chiếu lại từ mã nguồn, migration và kiểm thử.
 
 Báo cáo tập trung vào thùng rác cá nhân, thùng rác nhóm, giải tán nhóm, các bản liên quan và thu hồi đường dẫn. Việc xóa tài khoản, chính sách lưu bản sao lưu hạ tầng và xóa tất cả bản sao trên thiết bị người dùng nằm ngoài luồng này.
 
@@ -483,7 +483,7 @@ Nếu phát hiện bất thường, xác minh chủ sở hữu, bản đã lưu,
 
 1. **Cập nhật DB.** Khi đã hoàn thành kiểm kê, chạy `alembic upgrade head` với đúng cấu hình môi trường. Kiểm tra `alembic current` trả revision mong đợi. Dự trù thời gian khóa bảng khi thay ràng buộc.
 2. **Đồng bộ API và giao diện.** Triển khai phiên bản sử dụng hàm mới, giữ `DOCUMENT_CLEANUP_ENABLED=false`. Không để tiến trình cũ tiếp tục thực hiện quy trình gỡ tệp trước commit. Xác minh lại các nhóm sắp đến hạn trước khi mở scheduler.
-3. **Khóa đường truy cập cũ.** Chặn URL công khai trực tiếp ở R2, proxy và các đường tĩnh cũ. Xóa cache CDN liên quan. Kiểm tra bằng phiên đăng nhập có quyền, không có quyền và trình duyệt chưa đăng nhập. Mở thử cả bản cá nhân lẫn bản công khai còn hợp lệ.
+3. **Khóa đường truy cập cũ.** Chặn URL công khai trực tiếp ở kho lưu trữ backup/R2 (nếu triển khai nhánh minh hoạ), proxy và các đường tĩnh cũ. Xóa cache CDN liên quan. Kiểm tra bằng phiên đăng nhập có quyền, không có quyền và trình duyệt chưa đăng nhập. Mở thử cả bản cá nhân lẫn bản công khai còn hợp lệ.
 4. **Xác định phạm vi kho.** Chỉ bật dọn khi một DB duy nhất quản lý toàn bộ vùng tệp tương ứng. Đảm bảo quyền liệt kê, đọc và xóa. Nếu kết nối ứng dụng qua pooler theo giao dịch, đặt `DOCUMENT_CLEANUP_DATABASE_URL` tới kết nối trực tiếp cùng DB chính để khóa cấp phiên được giữ đúng. Không dùng chung vùng quét giữa DB thử và DB thật.
 5. **Chạy đối soát chỉ đọc.** Trong thư mục `backend`, với môi trường ứng dụng đã xác minh, dùng lệnh dưới đây. Đối chiếu các ứng viên với DB, bản sao lưu và quy ước đường dẫn. Giữ tắt dọn vật lý nếu còn ứng viên chưa giải thích được.
 6. **Bật dọn sau khi xác minh.** Đặt `DOCUMENT_CLEANUP_ENABLED=true` và khởi động lại các tiến trình API, scheduler liên quan. Theo dõi ít nhất một lần quét thành công và kiểm tra lại các liên kết dùng chung.

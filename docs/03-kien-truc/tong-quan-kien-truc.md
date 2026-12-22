@@ -36,7 +36,7 @@ Hệ thống được thiết kế theo mô hình kiến trúc phân tầng kinh
 | 4. DATA PERSISTENCE & STORAGE LAYER                                                              |
 |    - SQLAlchemy 2.0 ORM (AsyncSession, Declarative Base, Relationships)                         |
 |    - PostgreSQL 15+ Server (26 Tables, GIN Index FTS, Partial Unique Indexes)                    |
-|    - Local Filesystem Storage (`backend/storage/{owner_id}/{uuid}.{ext}`)                        |
+|    - Local Filesystem Storage (`storage/{owner_id}/{uuid}.{ext}`)                                |
 +--------------------------------------------------------------------------------------------------+
 ```
 
@@ -50,7 +50,7 @@ graph TD
     WebApp -->|RESTful JSON API| BackendAPI["Backend API Container<br/>[FastAPI + Python 3.11]<br/>Cổng 8000"]
     
     BackendAPI -->|Async TCP / asyncpg| Database[("Database Container<br/>[PostgreSQL 15+]<br/>Cổng 5432")]
-    BackendAPI -->|Async File I/O| LocalDisk[("Hệ Thống Tập Tin Cục Bộ<br/>[backend/storage/]")]
+    BackendAPI -->|Async File I/O| LocalDisk[("Hệ Thống Tập Tin Cục Bộ<br/>[storage/]")]
 ```
 
 ---

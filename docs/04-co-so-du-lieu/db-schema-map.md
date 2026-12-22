@@ -32,7 +32,7 @@ sidebar_position: 4
    Chỉ một số bảng có `updated_at`: `workspaces`, `document_ratings`, `document_stats`, và `user_todos` (chỉ tồn tại ở tầng DB, ORM không map).
    **`documents` KHÔNG có `updated_at` trong ORM** (xem mục 8 — cột legacy).
 3. **Xóa mềm:** `documents.is_deleted`, `workspaces.is_deleted`. Hầu hết query nghiệp vụ phải thêm `is_deleted = false`.
-4. **File vật lý không nằm trong DB.** DB chỉ lưu `file_path`, `thumbnail_path`, `markdown_path` (local path hoặc R2 key). Nhiều bản ghi `documents` có thể trỏ tới **cùng một file vật lý** (single-instance storage theo `checksum`).
+4. **File vật lý không nằm trong DB.** DB chỉ lưu `file_path`, `thumbnail_path`, `markdown_path` (hiện tại là local path; key/URL của server lưu trữ backup tương thích S3 — minh hoạ R2 — chỉ dùng nếu bật phương án triển khai thực tế sau này). Nhiều bản ghi `documents` có thể trỏ tới **cùng một file vật lý** (single-instance storage theo `checksum`).
 5. **`ON DELETE`:** chỉ ghi nhận hành vi khi model/migration khai báo rõ. Nếu không ghi, FK mặc định là `NO ACTION/RESTRICT` ở DB.
 6. **JSONB:** `documents.metadata` (ORM attr `metadata_`) và `download_logs.extra_data`. Cấu trúc key xem mục 6.7.
 7. **Ràng buộc CHECK trạng thái và toàn vẹn:** Các CHECK constraint đã được chuẩn hóa qua Alembic bao gồm: `check_document_ratings_stars_range` (`stars BETWEEN 1 AND 5`), `chk_workspace_members_permission` (`permission_level IN ('view', 'full')` — migration `f1a2b3c4d5e6`), `chk_document_shares_status` (`status IN ('pending', 'accepted', 'rejected', 'auto_accepted', 'expired', 'withdrawn')` — migration `b3c4d5e6f7a8`), `chk_download_logs_action` (9 action chuẩn — migration `e0f1a2b3c4d5`), `chk_documents_scope`, và `chk_workspaces_type`. Các cột còn lại kiểm soát ở tầng ứng dụng — xem mục 6.
@@ -281,7 +281,7 @@ erDiagram
 | `is_public` | BOOLEAN | NO | DEFAULT false. `true` = tài liệu kho cộng đồng. |
 | `title` | VARCHAR(255) | NO | |
 | `description` | TEXT | YES | |
-| `file_path` | VARCHAR(1024) | NO | Local path hoặc R2 key. Bundle dùng sentinel `__bundle__`. |
+| `file_path` | VARCHAR(1024) | NO | Local path (hiện hành); key/URL kho lưu trữ backup (minh hoạ R2) nếu triển khai thực tế sau này. Bundle dùng sentinel `__bundle__`. |
 | `thumbnail_path` | TEXT | YES | Ảnh bìa. |
 | `markdown_path` | VARCHAR(1024) | YES | File markdown sinh ra từ tài liệu. |
 | `file_type` | VARCHAR(255) | YES | MIME type; bundle = `application/bundle`. |
@@ -479,13 +479,14 @@ erDiagram
   - `action VARCHAR(30) NOT NULL` — xem catalog 6.6.
   - `workspace_context VARCHAR(20) NOT NULL DEFAULT 'personal'` — `personal` | `group` | `library`.
   - `workspace_id INTEGER NULL` → `workspaces.id` **ON DELETE SET NULL**
+  - `dedup_window TSTZRANGE NULL` lưu khoảng chống trùng. GiST `excl_activity_window` chỉ xét các khoảng khác NULL của cùng tài liệu, người dùng và hành động.
   - `extra_data JSONB NOT NULL DEFAULT '{}'` — ví dụ `{source_document_id, to_user_id, from_user_id, copy_document_id, recipients_count}`.
   - `created_at TIMESTAMPTZ NOT NULL DEFAULT now()`
 - **Index:**
   - `ix_download_logs_document_id_created_at(document_id, created_at DESC)`
   - `ix_download_logs_user_id_created_at(user_id, created_at DESC)`
   - `ix_download_logs_action_created_at(action, created_at DESC)`
-- **Dedup:** action `DOCUMENT_VIEWED` được dedup 30 phút theo `(document_id, user_id, action)`; các action khác không dedup (caller truyền window = 0).
+- Luồng xem học liệu cộng đồng và xem nội dung tệp có đặt 30 phút. Luồng truyền 0 ghi từng lượt. [Phạm vi và các mốc biên](./thong-ke-va-tuong-tac.md).
 - **Ghi chú:** log được ghi bất đồng bộ qua `BackgroundTasks`/service với session riêng; lỗi log không làm hỏng request chính.
 
 #### `document_stats` — Thống kê tổng hợp 1:1
@@ -502,8 +503,8 @@ erDiagram
   - `updated_at TIMESTAMPTZ NOT NULL DEFAULT now()` (onupdate now())
 - **Không có `created_at`** (không dùng TimestampMixin).
 - **Cập nhật:**
-  - Near real-time: mỗi lần `log_activity` tăng count tương ứng và bump `trending_score` (view +1, download +3, save +5, share/contribute +2).
-  - Hàng giờ: job `refresh_document_stats()` tính lại cho các document có activity trong 48h:
+  - Trigger `trg_document_activity` cộng các dòng vừa chèn. Điểm tức thời tăng 1 khi xem, 3 khi tải, 5 khi lưu và 2 với hoạt động khác.
+  - Hằng giờ, scheduler gọi hàm PostgreSQL `refresh_document_stats()` để đếm toàn bộ lịch sử cho tài liệu có hoạt động trong 48 giờ. Chia sẻ gồm cả đóng góp. Số người xem phân biệt được đối soát ở bước này.
     ```
     weighted = views*1 + downloads*2 + saves*3 + shares*2
     recency  = 1.5 nếu last_activity < 24h, ngược lại 1.0
