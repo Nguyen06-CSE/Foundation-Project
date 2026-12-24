@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phòng bảo vệ thử</title>
+  <style>
+    :root { --ink:#24313a; --muted:#687780; --paper:#fbfaf7; --card:#fff; --line:#d9e0df; --teal:#176b68; --teal-soft:#e8f4f2; --amber:#a96b20; --amber-soft:#fff4df; --rose:#9b4343; --rose-soft:#fff0ee; --shadow:0 12px 34px rgba(28,52,55,.08); }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:linear-gradient(145deg,#edf4f2 0,#fbfaf7 40%,#f4efe8 100%); font:16px/1.58 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    button, input { font:inherit; }
+    button { border:1px solid var(--line); border-radius:12px; padding:.64rem .86rem; background:#fff; color:var(--ink); cursor:pointer; transition:.18s ease; }
+    button:hover { border-color:var(--teal); transform:translateY(-1px); }
+    button:focus-visible, input:focus-visible { outline:3px solid #9ed9d3; outline-offset:2px; }
+    .wrap { width:min(1120px,calc(100% - 28px)); margin:0 auto; padding:28px 0 56px; }
+    .hero { padding:24px 0 18px; display:grid; grid-template-columns:1.45fr .8fr; gap:22px; align-items:end; }
+    h1,h2,h3 { margin:0 0 .35rem; line-height:1.2; letter-spacing:-.02em; }
+    h1 { font-size:clamp(1.8rem,4vw,3rem); }
+    h2 { font-size:1.35rem; }
+    h3 { font-size:1.02rem; }
+    .eyebrow { color:var(--teal); font-weight:750; text-transform:uppercase; letter-spacing:.1em; font-size:.76rem; }
+    .lede { color:var(--muted); max-width:760px; margin:.8rem 0 0; }
+    .notice { padding:14px 16px; background:var(--teal-soft); border:1px solid #c8e4df; border-radius:16px; font-size:.93rem; }
+    .panel { background:rgba(255,255,255,.82); border:1px solid rgba(217,224,223,.9); border-radius:22px; box-shadow:var(--shadow); padding:20px; margin:16px 0; }
+    .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; }
+    .tab.active, .primary { color:#fff; background:var(--teal); border-color:var(--teal); }
+    .timer { display:flex; align-items:center; gap:8px; color:var(--muted); font-variant-numeric:tabular-nums; }
+    .timer strong { color:var(--ink); min-width:4.8em; }
+    input[type=number] { width:72px; border:1px solid var(--line); border-radius:10px; padding:.45rem .5rem; }
+    .view { display:none; }
+    .view.active { display:block; }
+    .opening { display:grid; grid-template-columns:1fr .85fr; gap:18px; }
+    blockquote { margin:1rem 0 0; padding:15px 18px; background:#f7f7f3; border-left:4px solid var(--teal); border-radius:0 13px 13px 0; }
+    .small { font-size:.9rem; color:var(--muted); }
+    .questions-layout { display:grid; grid-template-columns:240px 1fr; gap:18px; }
+    .question-list { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; align-content:start; }
+    .qnum { padding:.45rem 0; border-radius:10px; font-weight:700; }
+    .qnum.active { background:var(--teal); color:#fff; border-color:var(--teal); }
+    .qnum.mastered { border-color:#8cc9bd; background:#f0faf7; }
+    .qnum.review { border-color:#e6ae64; background:#fff8e9; }
+    .question-card { border:1px solid var(--line); border-radius:18px; padding:20px; min-height:360px; }
+    .q-meta { display:flex; justify-content:space-between; gap:8px; color:var(--muted); font-size:.88rem; }
+    .question-text { font-size:1.3rem; line-height:1.35; margin:1.15rem 0; }
+    .hint { margin:18px 0; background:var(--amber-soft); border:1px solid #f0d7a9; border-radius:14px; padding:14px; }
+    .hint[hidden] { display:none; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .actions .spacer { flex:1; }
+    .mark-mastered { color:var(--teal); }
+    .mark-review { color:var(--amber); }
+    .demos { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+    .demo { border:1px solid var(--line); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+    .demo.done { border-color:#8cc9bd; background:#f5fbf8; }
+    .demo p { margin:0; color:var(--muted); font-size:.93rem; }
+    .summary-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .summary-box { border:1px solid var(--line); border-radius:16px; padding:16px; min-height:130px; }
+    .summary-box ul { margin:.5rem 0 0; padding-left:1.2rem; }
+    .footer-note { color:var(--muted); font-size:.88rem; margin-top:16px; }
+    @media (max-width:760px) { .hero,.opening,.questions-layout { grid-template-columns:1fr; } .question-list { grid-template-columns:repeat(7,1fr); } .demos,.summary-grid { grid-template-columns:1fr; } .panel { padding:16px; border-radius:17px; } .question-text { font-size:1.13rem; } }
+    @media (max-width:430px) { .question-list { grid-template-columns:repeat(5,1fr); } .wrap { width:min(100% - 18px,1120px); } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div>
+        <div class="eyebrow">Luyện bảo vệ · CTK48B</div>
+        <h1>Phòng bảo vệ thử</h1>
+        <p class="lede">Tập trình bày đề tài “Tìm hiểu cơ sở dữ liệu PostgreSQL và xây dựng thư viện số quản lý tài liệu” dưới góc nhìn hội đồng.</p>
+      </div>
+      <div class="notice"><strong>Nguyên tắc</strong><br>Đây là công cụ luyện tập, không tự chấm điểm. Hãy ưu tiên bằng chứng, phạm vi đo và điều chưa được chứng minh.</div>
+    </header>
+
+    <section class="panel">
+      <div class="toolbar">
+        <nav class="tabs" aria-label="Các phần luyện tập">
+          <button class="tab active" data-view="opening">Mở đầu</button>
+          <button class="tab" data-view="questions">Câu hỏi</button>
+          <button class="tab" data-view="demos">Demo & phản ví dụ</button>
+          <button class="tab" data-view="summary">Tổng hợp</button>
+        </nav>
+        <div class="timer">
+          <label for="minutes">Mốc (phút)</label>
+          <input id="minutes" type="number" min="1" max="60" value="18">
+          <strong id="clock">18:00</strong>
+          <button id="timerBtn">Bắt đầu</button>
+          <button id="resetBtn" title="Xóa trạng thái luyện tập">Đặt lại</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="opening" class="view active panel">
+      <div class="opening">
+        <div>
+          <h2>Mở đầu trong 60–90 giây</h2>
+          <p class="small">Nói theo nhịp: vấn đề → mục tiêu → kiến trúc → minh chứng → giới hạn. Đừng đọc danh sách tính năng.</p>
+          <blockquote>Nhóm xây dựng thư viện số cho tài liệu học tập, tập trung vào quản lý kho cá nhân/kho nhóm, chia sẻ, duyệt học liệu và tìm kiếm. PostgreSQL giữ dữ liệu quan hệ, constraint, transaction, full-text và vector; FastAPI cung cấp API, React/TypeScript là giao diện, Alembic quản lý schema. Đóng góp chính là nối các luồng quyền, vòng đời tài liệu và retrieval vào một mô hình có thể kiểm thử. Trong môi trường cục bộ, nhóm đã kiểm tra các luồng upload/index, search, share, version/delete và một số benchmark; các con số chỉ áp dụng cho dataset, phiên bản PostgreSQL, phần cứng và cấu hình đã ghi. Nhóm chưa kết luận về tải production, chất lượng embedding tiếng Việt hay độ tin cậy OCR trên mọi bản quét.</blockquote>
+        </div>
+        <div>
+          <h2>Nhận xét giảng viên</h2>
+          <p><strong>Điểm mạnh:</strong> nối được PostgreSQL với quyền, transaction, vòng đời tài liệu, FTS/vector và các luồng test; tách A/B/C là hướng đo hợp lý.</p>
+          <p><strong>Điểm cần giữ:</strong> graph và test cho thấy cấu trúc/điểm kiểm, không thay thế runtime evidence. Hai benchmark retrieval là phép đo độc lập; chưa cô lập nguyên nhân chênh lệch.</p>
+          <p><strong>Đánh giá có điều kiện:</strong> cần chứng minh quyền, rollback/concurrency, raw benchmark và phạm vi nguyên mẫu. Lỗi quyền hoặc mất nhất quán dữ liệu nghiêm trọng hơn lỗi giao diện.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="questions" class="view panel">
+      <div class="questions-layout">
+        <aside>
+          <h2>Chọn câu</h2>
+          <p class="small">Màu xanh = đã nắm · vàng = cần ôn. Gợi ý đang ẩn.</p>
+          <div id="questionList" class="question-list" aria-label="Danh sách câu hỏi"></div>
+        </aside>
+        <article class="question-card">
+          <div class="q-meta"><span id="qLabel">Câu 1 / 14</span><span id="qStatus">Chưa đánh dấu</span></div>
+          <div id="qText" class="question-text"></div>
+          <button id="hintBtn" class="primary">Xem gợi ý trả lời</button>
+          <div id="hint" class="hint" hidden></div>
+          <div class="actions">
+            <button id="prevBtn">← Câu trước</button>
+            <button id="nextBtn">Câu tiếp →</button>
+            <span class="spacer"></span>
+            <button id="reviewBtn" class="mark-review">Cần ôn</button>
+            <button id="masterBtn" class="mark-mastered">Đã nắm</button>
+          </div>
+          <p class="footer-note">Câu nối tiếp quan trọng ở câu 3: “Vậy vì sao chọn C khi B cũng chỉ gửi một lệnh và có trung vị 8,227 ms so với 8,277 ms của C?” Cần trả lời bằng lý do nghiệp vụ/giao dịch/bảo trì đã chứng minh, không lấy tốc độ đơn lẻ làm kết luận.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="demos" class="view panel">
+      <h2>Kiểm tra demo hoặc phản ví dụ</h2>
+      <p class="small">Đánh dấu sau khi bạn đã nói được điều kiện đạt và giới hạn. Không cần chạy mã trong trang này.</p>
+      <div class="demos">
+        <article class="demo" data-demo="A"><h3>A · Quyền sau khi rời nhóm</h3><p>Cho người dùng rời workspace rồi gọi lại search/preview/link cũ. Chứng minh scope filter và không lộ snippet/citation.</p><button>Đánh dấu đã tập</button></article>
+        <article class="demo" data-demo="B"><h3>B · Sửa đồng thời và xóa</h3><p><strong>Sửa:</strong> hai session cùng đọc V1; một session ghi V2, session kia ghi cũ. Nêu expected version/HTTP 409.</p><p><strong>Xóa:</strong> ca thiếu quyền/FK phải phân biệt PostgreSQL 42501/23503 và rollback database.</p><button>Đánh dấu đã tập</button></article>
+        <article class="demo" data-demo="C"><h3>C · Hai benchmark độc lập</h3><p><strong>A/B/C:</strong> 500 tài liệu và 50.000 sự kiện, raw 9 runs và EXPLAIN/BUFFERS.</p><p><strong>Retrieval:</strong> 30 tài liệu và 60 câu hỏi; chạy keyword-only/vector-only/hybrid có quyền. Hai benchmark độc lập, không dùng chung dataset. Fallback lexical khi provider tắt.</p><button>Đánh dấu đã tập</button></article>
+      </div>
+    </section>
+
+    <section id="summary" class="view panel">
+      <h2>Tổng hợp cuối phiên</h2>
+      <p class="small">Đây là danh sách tự theo dõi, không phải điểm số tự động.</p>
+      <div class="summary-grid">
+        <div class="summary-box"><h3>Cần đọc lại</h3><ul id="reviewList"><li>Chưa đánh dấu câu nào.</li></ul></div>
+        <div class="summary-box"><h3>Đã nắm</h3><ul id="masterList"><li>Chưa đánh dấu câu nào.</li></ul></div>
+        <div class="summary-box"><h3>Demo đã tập</h3><ul id="demoList"><li>Chưa đánh dấu tình huống nào.</li></ul></div>
+        <div class="summary-box"><h3>Nhắc trước khi bảo vệ</h3><ul><li>Không nói hybrid 100% từ 48/48.</li><li>Không nói PostgreSQL nhanh hơn 26,4× như định luật.</li><li>Không gọi rollback database là rollback tệp.</li><li>Không suy rộng 5 người thử thành tải toàn trường.</li></ul></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const questions = [
+        ["Vì sao hybrid có 48/48 và 45/48 ở hai lần chạy?", "Hai lần có PostgreSQL/version, artifact và môi trường/bộ đệm khác nhau; chỉ báo như hai phép đo độc lập. Chưa đủ để kết luận embedding hoặc RRF là nguyên nhân chênh lệch. Không khẳng định nhân quả nếu chưa có thực nghiệm cô lập."],
+        ["Cache vector truy vấn không làm lộ dữ liệu sau khi rời workspace bằng cách nào?", "embedding_query_cache lưu vector truy vấn theo mã băm và model, không lưu ứng viên hay danh sách tài liệu được phép. Khi tìm và mở trích dẫn, phải kiểm quyền hiện hành theo user/workspace; active, checksum và model phải được kiểm theo ngữ cảnh tìm kiếm. Hãy nêu test user rời nhóm và phản hồi không lộ snippet; nếu chỉ chặn ở UI thì có nguy cơ IDOR."],
+        ["601 câu lệnh giảm còn 1 có chứng minh hàm SQL nhanh hơn không?", "A/B/C tách số round-trip/câu lệnh khỏi cách đặt logic. B gần C cho thấy batch là phần lớn lợi ích; cần cùng dataset, transaction, cache, hardware và raw runs trước khi nói hàm nhanh hơn. Câu nối tiếp: Vì sao chọn C khi B cũng chỉ gửi một lệnh và có trung vị 8,227 ms so với 8,277 ms của C? Chỉ chọn C nếu có lý do nghiệp vụ, transaction, tái sử dụng công thức, kiểm soát đồng thời hoặc bảo trì đã chứng minh; 50 ms không tự biện minh cho lựa chọn."],
+        ["Upload/index xử lý checksum, lease, retry và vector cũ thế nào?", "Không khẳng định upload chắc chắn idempotent. Cần xác minh checksum/idempotency, worker lease/heartbeat/retry và xử lý vector cũ bằng test/artifact cụ thể; không được suy ra chỉ từ graph. Tệp ngoài DB có thể mồ côi nên cần reconciliation/outbox."],
+        ["MVCC/Read Committed khác lịch sử phiên bản ứng dụng ra sao?", "MVCC là snapshot phục vụ concurrent SQL; document_versions là lịch sử tệp do ứng dụng lưu. Read Committed không thấy uncommitted nhưng không tự tạo lịch sử 5 phiên bản."],
+        ["Phân biệt lỗi quyền 42501 với lỗi khóa ngoại 23503 khi xóa.", "42501 là thiếu quyền; 23503 là vi phạm FK. API nên ánh xạ rõ và transaction rollback đúng ca; không gộp hai lỗi thành “xóa thất bại”."],
+        ["GIN, tsvector, ts_rank và unaccent mỗi thành phần làm gì?", "tsvector biểu diễn lexeme/vị trí/trọng số; GIN thu hẹp ứng viên; ranking/snippet là bước khác; unaccent bỏ dấu theo dictionary và có thể tăng recall lẫn nhập nhằng."],
+        ["RRF dùng công thức nào và k=60 được biện minh ra sao?", "RRFscore = Σ 1/(k+r(d)); bài gốc dùng k=60 trong thí nghiệm. Đây là hợp nhất thứ hạng, không phải bằng chứng hệ thống này tốt nếu chưa có baseline/labels."],
+        ["Hit@5 có phải accuracy của câu trả lời không?", "Không. Hit@5 là tài liệu đúng trong năm kết quả đầu. Đánh giá đúng đoạn và đúng câu trả lời phải tách riêng; ngoài ra cần đo đủ bước, citation đúng và từ chối khi thiếu bằng chứng. Câu hỏi nối tiếp: Bảng 44 cho thấy từ khóa và hybrid đều đạt 21/24 trên tập đánh giá riêng. Vì sao còn dùng hybrid? Gợi ý: vector đạt 19/24; chưa kết luận hybrid vượt từ khóa hoặc đúng cùng các câu. Cần so sánh khác biệt theo truy vấn, thứ hạng và độ trễ trước khi quyết định, không tự khẳng định lợi ích chưa đo."],
+        ["Vector cố định đánh giá được gì, không đánh giá được gì?", "Nó kiểm tra đường đi/lọc/quyền và khoảng cách trong pipeline; không đo model embedding, semantic quality hay recall trên dữ liệu mới."],
+        ["Alembic revision được kiểm chứng từ database sạch và database cũ thế nào?", "Chạy upgrade từ rỗng và các revision cũ, kiểm tra schema/data invariant, lưu log và nêu downgrade. Revision phải khớp commit đang demo."],
+        ["Khi bản nhóm/bản cá nhân dùng cùng tệp, điều kiện dọn tệp là gì?", "Chỉ dọn vật lý khi không còn reference hợp lệ; bản nhóm bị xóa không được làm bản cá nhân 404. Chứng minh bằng ma trận 9 ca, checksum/path và test sau dọn."],
+        ["5 người dùng thử có đủ kết luận usability và tải đồng thời không?", "Không. Đây là pilot nhỏ; cần task-based study, mẫu đa dạng, p50/p95, lỗi, satisfaction và load test đồng thời trước khi khái quát."],
+        ["Ba rủi ro lớn nhất khi đưa nguyên mẫu ra dùng thật là gì?", "Ưu tiên quyền/IDOR, nhất quán transaction–file/vector, rồi tải/backup/observability. Mỗi rủi ro cần test hoặc metric giảm rủi ro; không nói “đã an toàn/toàn trường” khi chưa đo."]
+      ];
+      const stateKey = 'phong-bao-ve-thu-v1';
+      let state = JSON.parse(localStorage.getItem(stateKey) || '{"marks":{},"demos":{},"seconds":0}');
+      let current = 0, timer = null, remaining = 18 * 60;
+      const $ = (id) => document.getElementById(id);
+      const save = () => localStorage.setItem(stateKey, JSON.stringify(state));
+      const setView = (id) => { document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id)); document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.view === id)); };
+      document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+      const renderList = () => { $('questionList').innerHTML = questions.map((_,i) => `<button class="qnum ${i===current?'active':''} ${state.marks[i]||''}" data-q="${i}" aria-label="Câu ${i+1}">${i+1}</button>`).join(''); document.querySelectorAll('.qnum').forEach(b => b.addEventListener('click', () => { current=+b.dataset.q; renderQuestion(); })); };
+      const renderQuestion = () => { const [q,h]=questions[current]; $('qLabel').textContent=`Câu ${current+1} / ${questions.length}`; $('qText').textContent=q; $('hint').textContent=h; $('hint').hidden=true; $('hintBtn').textContent='Xem gợi ý trả lời'; $('qStatus').textContent=state.marks[current]==='mastered'?'Đã nắm':state.marks[current]==='review'?'Cần ôn':'Chưa đánh dấu'; renderList(); };
+      $('hintBtn').addEventListener('click', () => { $('hint').hidden=!$('hint').hidden; $('hintBtn').textContent=$('hint').hidden?'Xem gợi ý trả lời':'Ẩn gợi ý'; });
+      $('prevBtn').addEventListener('click', () => { current=(current+questions.length-1)%questions.length; renderQuestion(); });
+      $('nextBtn').addEventListener('click', () => { current=(current+1)%questions.length; renderQuestion(); });
+      const mark = (value) => { state.marks[current]=value; save(); renderQuestion(); renderSummary(); };
+      $('reviewBtn').addEventListener('click',()=>mark('review')); $('masterBtn').addEventListener('click',()=>mark('mastered'));
+      document.querySelectorAll('.demo').forEach(card => card.querySelector('button').addEventListener('click', () => { const k=card.dataset.demo; state.demos[k]=!state.demos[k]; save(); card.classList.toggle('done',!!state.demos[k]); card.querySelector('button').textContent=state.demos[k]?'Đã đánh dấu · Bỏ đánh dấu':'Đánh dấu đã tập'; renderSummary(); }));
+      const renderSummary=()=>{ const rev=Object.keys(state.marks).filter(k=>state.marks[k]==='review').map(k=>`Câu ${+k+1}`); const mas=Object.keys(state.marks).filter(k=>state.marks[k]==='mastered').map(k=>`Câu ${+k+1}`); const ds=Object.keys(state.demos).filter(k=>state.demos[k]).map(k=>`Tình huống ${k}`); const put=(id,arr,empty)=>$(id).innerHTML=arr.length?arr.map(x=>`<li>${x}</li>`).join(''):`<li>${empty}</li>`; put('reviewList',rev,'Chưa đánh dấu câu nào.'); put('masterList',mas,'Chưa đánh dấu câu nào.'); put('demoList',ds,'Chưa đánh dấu tình huống nào.'); };
+      const format=(s)=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+      const updateClock=()=>{ $('clock').textContent=format(remaining); if(remaining===0){clearInterval(timer);timer=null;$('timerBtn').textContent='Bắt đầu';} };
+      $('timerBtn').addEventListener('click',()=>{ if(timer){clearInterval(timer);timer=null;$('timerBtn').textContent='Tiếp tục';return;} if(remaining<=0) remaining=Number($('minutes').value||18)*60; timer=setInterval(()=>{remaining=Math.max(0,remaining-1);updateClock();},1000); $('timerBtn').textContent='Tạm dừng'; });
+      $('minutes').addEventListener('change',()=>{if(!timer){remaining=Math.max(1,Number($('minutes').value||18))*60;updateClock();}});
+      $('resetBtn').addEventListener('click',()=>{if(confirm('Xóa dấu đã nắm, cần ôn và demo?')){state={marks:{},demos:{},seconds:0};save();remaining=Math.max(1,Number($('minutes').value||18))*60;document.querySelectorAll('.demo').forEach(c=>{c.classList.remove('done');c.querySelector('button').textContent='Đánh dấu đã tập';});renderQuestion();renderSummary();updateClock();}});
+      renderQuestion(); renderSummary(); updateClock();
+    })();
+  </script>
+</body>
+</html>

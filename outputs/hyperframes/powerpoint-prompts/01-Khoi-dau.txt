@@ -1,0 +1,36 @@
+PHẦN 1/7 — Tạo file 01-Khoi-dau.pptx, tổng 22 giây.
+
+Bạn là người trực tiếp dựng PowerPoint cho buổi bảo vệ đồ án bằng tiếng Việt. Hãy tạo và trả lại file .pptx thực sự, có thể mở, trình chiếu và chỉnh sửa. Thực hiện bằng công cụ hoặc mã trong môi trường của bạn. Không dừng ở dàn ý, hình minh họa hay mã nguồn. Không dùng macro, video nhúng hay ảnh chụp toàn slide. Phần này thuộc phim trình chiếu 150 giây “Từ một tài liệu đến hệ thống cơ sở dữ liệu”. Chỉ thực hiện phạm vi được giao ở đầu prompt.
+
+QUY ƯỚC CHUNG
+• PowerPoint desktop 16:9, 13⅓ × 7½ inch. Nền #F7FAF9, chữ #13283D, header bảng #086E64 chữ trắng, vùng chọn #C8F5E6, PK vàng đậm, FK xanh lam. Inter và JetBrains Mono nếu có, nếu thiếu dùng Arial và Consolas hoặc Menlo. Tiêu đề 30–34 pt, tên bảng 20–23 pt, chữ chi tiết 16–19 pt khi cận cảnh. Chừa lề 0,45 inch. Ở toàn cảnh ẩn bớt hàng, giữ tên bảng. Không thêm số cảnh, mốc giờ, nhãn mô tả hiệu ứng, watermark hay tiêu đề lặp lại lên hình.
+• Đây là một sơ đồ lớn dần. Vẽ bằng shape, text và đường nối vector chỉnh sửa được. Giữ documents làm tâm, users bên trái, document_tags và tags bên phải, kho nhóm phía trên, cộng đồng bên phải dưới, hoạt động phía dưới trái, tìm kiếm phía dưới. Khi cận cảnh chỉ lấy cụm cần thiết. Không xếp thành dashboard. Tên đầy đủ của bảng và cột phải vừa khung.
+• Mỗi S là một slide trạng thái. Nhân bản slide trước rồi thay đổi các đối tượng cần di chuyển. Đặt tên Selection Pane ổn định như !!pdf, !!titlePiece, !!bodyPiece, !!documents, !!users, !!tags, !!document_tags. Mỗi tên chỉ dùng một lần trên mỗi trang. Không gộp mảnh cần bay vào nhóm nền. Giữ cấu trúc nhóm nhất quán. Dùng Morph giữa các trạng thái liên quan, 0,6–0,9 giây. Dùng Wipe để vẽ từng đoạn dây, Fade để hiện chữ, Motion Path cho hạt sáng nếu công cụ hỗ trợ. Khi thu phóng, biến đổi bảng và đầu dây theo cùng tỉ lệ, tâm và độ dịch. Dây gấp góc bám đúng hàng khóa, ghi 1, 0..1, 0..N ở hai đầu với dấu Crow’s Foot. Không dùng mũi tên giữa khoảng trắng thay cho quan hệ.
+• Cài tự chạy, tính cả thời gian chuyển trang trong ngân sách mỗi slide. Ghi lời nói tương ứng vào Speaker Notes, chia một lần theo nhịp, không lặp nguyên lời trên mọi slide. Không tạo audio. Nếu công cụ không ghi được Morph, hãy tạo các bước trung gian bằng shape và cài Fade tự động thực sự trong PPTX. Nếu vẫn không làm được, giao bản trạng thái chỉnh sửa được và ghi rõ phần hiệu ứng chưa có. Không tuyên bố animation hoạt động chỉ vì slide tĩnh hiển thị đúng.
+• Dữ liệu minh họa nhất quán. An id 15, Bình id 22, tài liệu cá nhân 101, nhãn 7 “Cơ sở dữ liệu”, nhãn 8 “Học kỳ 1”, kho 10, tài liệu nhóm 202, bản công khai 203, lượt lập chỉ mục 502. PDF “Đề cương học phần.pdf”, trang 2 có câu “Hạn nộp báo cáo là ngày 15 tháng 5.” Các mốc trong lời đạo diễn bên dưới tính từ đầu phim. Khi làm riêng phần này, bắt đầu trình chiếu từ giây 0 của phần.
+• Nếu có file phần trước, dùng trang cuối làm mẫu cho trang đầu mới, kế thừa theme và tên đối tượng, không chèn thêm slide trùng. Nếu làm độc lập, dựng theo mô tả dưới đây. Giữ file cũ nguyên vẹn.
+• Trước khi giao, xuất ảnh xem trước từng slide, kiểm tra dấu tiếng Việt, chữ bị cắt, chồng lấn, dây hở và bội số. Kiểm tra hiệu ứng và tự chuyển trong file, chạy Slide Show nếu có thể. Trả .pptx, ảnh tổng hợp và nêu rõ đã kiểm tra đến mức nào. Không tính thời gian chỉ bằng số trang.
+
+CÁC SLIDE CẦN DỰNG
+S01 · 5s. PDF lớn ở tâm, trang 2 có dòng hạn nộp nằm trọn trong giấy. Tách sẵn tiêu đề và đoạn văn thành hai shape trong suốt có chữ, nhìn như in trên giấy.
+S02 · 5s. Giữ trang giấy. An và nhãn môn học xuất hiện hai bên. Cho câu hỏi hiện sát từng đối tượng, không nối bằng dây FK lúc này.
+S03 · 6s. PDF thu thành hình chữ nhật ở tâm. Mở thanh header documents từ mép trên. An và nhãn chuyển thành header users, tags. Vẽ viền theo sau.
+S04 · 6s. Ba bảng đã mở đầy đủ hàng. Đánh sáng users.id và documents.owner_id. Để khoảng trống cho bảng nối ở phần tiếp. Chưa điền giá trị.
+
+LỜI ĐẠO DIỄN VÀ LỜI ĐỌC
+CẢNH 01 | 00:00–00:10 | Một tệp PDF đặt ra những câu hỏi gì?
+
+0–3 giây. Mở ngay bằng file Đề cương học phần.pdf ở giữa. Biểu tượng tệp mở thành trang giấy có tiêu đề, vài dòng văn bản và câu hạn nộp ở trang 2. Tô một vệt bạc hà dưới “15 tháng 5” để người xem nhớ chi tiết này.
+3–8 giây. An xuất hiện bên trái dưới dạng tên tài khoản, nhãn môn học bên phải và biểu tượng tìm kiếm bên dưới. Lần lượt hiện “Ai sở hữu?”, “Phân loại thế nào?”, “Tìm lại bằng cách nào?”. Mỗi nhãn nằm sát đối tượng của nó.
+8–10 giây. Thu trang giấy lại, giữ nguyên An và nhãn làm điểm bắt đầu cho cảnh tiếp theo.
+Lời đọc dự kiến — “An vừa tải lên một đề cương học phần. Hệ thống cần lưu những gì để biết tài liệu thuộc về ai, được phân loại ra sao và có thể tìm lại thế nào?”
+
+CẢNH 02 | 00:10–00:22 | Từ đối tượng thực tế đến bảng dữ liệu
+
+An biến thành bảng users bên trái, trang giấy mở thành documents ở giữa, nhãn thành tags bên phải. Vẽ viền, thanh tên rồi mở từng hàng theo thứ tự. Dùng nhãn nhỏ “Thiết kế dữ liệu”. Chưa điền bản ghi.
+• users gồm id PK, full_name, email.
+• documents gồm id PK, owner_id FK, title, content, file_path. Trường description sẽ mở thêm ở cảnh 09.
+• tags gồm id PK, name, color.
+Giữ hàng id tại vị trí ổn định. Bật sáng lần lượt users.id và documents.owner_id để chuẩn bị nối dây.
+Lời đọc dự kiến — “Người dùng, tài liệu và nhãn là ba thực thể đầu tiên. Mỗi thực thể có một mã định danh để những phần khác của hệ thống có thể tham chiếu đến.”
+

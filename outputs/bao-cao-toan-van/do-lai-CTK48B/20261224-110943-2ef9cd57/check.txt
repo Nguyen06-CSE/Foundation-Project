@@ -1,0 +1,34 @@
+('tiền thứ tự', '0') 17 Limit/Sort/Gather/Seq Scan
+('tiền thứ tự', '1') 17 Limit/Sort/Bitmap Heap Scan/Bitmap Index Scan
+('tien thu tu', '0') 17 Limit/Sort/Gather/Seq Scan
+('tien thu tu', '1') 17 Limit/Sort/Bitmap Heap Scan/Bitmap Index Scan
+('dữ liệu', '0') 4061 Limit/Gather Merge/Sort/Seq Scan
+('dữ liệu', '1') 4061 Limit/Sort/Bitmap Heap Scan/Bitmap Index Scan
+('sinh vật học', '0') 0 Limit/Sort/Gather/Seq Scan
+('sinh vật học', '1') 0 Limit/Sort/Bitmap Heap Scan/Bitmap Index Scan
+('tiền thứ tự', '0') 21 12.077 12.579 42.401
+('tiền thứ tự', '1') 21 1.793 2.025 2.162
+('tien thu tu', '0') 21 10.881 11.488 13.462
+('tien thu tu', '1') 21 1.884 2.012 2.203
+('dữ liệu', '0') 21 16.569 19.22 22.441
+('dữ liệu', '1') 21 16.556 18.065 19.858
+('sinh vật học', '0') 21 11.841 12.675 20.552
+('sinh vật học', '1') 21 1.885 2.117 2.528
+('10', 'B') 21 4.043125 5.086 22.84075
+('10', 'C') 21 4.275167 4.82675 5.5395
+('10', 'A') 21 8.344 12.175458 24.799542
+('100', 'B') 21 9.517167 10.339459 12.7665
+('100', 'C') 21 9.48225 10.359334 11.617875
+('100', 'A') 21 82.149875 109.619917 154.581375
+('400', 'B') 21 28.853958 30.0875 35.906416
+('400', 'C') 21 28.548333 30.07 32.132125
+('400', 'A') 21 372.032166 420.454583 696.023708
+('10',) 9 4.043 4.378 4.967
+('100',) 9 9.45 9.835 12.536
+('400',) 9 27.216 28.551 33.062
+ keyword [('calibration', 22), ('evaluation', 21)] 0 0 0
+ vector [('calibration', 24), ('evaluation', 19)] 0 0 6
+ hybrid [('calibration', 24), ('evaluation', 20)] 60 0 0
+verified/ keyword [('calibration', 22), ('evaluation', 21)] 0 0 0
+verified/ vector [('calibration', 24), ('evaluation', 19)] 0 0 6
+verified/ hybrid [('calibration', 24), ('evaluation', 21)] 0 0 0

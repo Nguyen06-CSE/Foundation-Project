@@ -1,0 +1,25 @@
+{
+  "sha256": "1b3380bf8e42a20c436eb02984032352eed804095cd2d241524ed37cee6fd08c",
+  "file": "docs/99-luu-tru/test-case/file-upload/rag-question-regression.md",
+  "q": "Phép duyệt Preorder được thực hiện theo các bước nào?",
+  "answers": {
+    "chunks": {
+      "answer": "Phép duyệt Preorder được thực hiện theo các bước sau:",
+      "state": "answered",
+      "steps": [
+        false,
+        false,
+        false
+      ]
+    },
+    "whole_section": {
+      "answer": "Phép duyệt Preorder được thực hiện theo các bước sau: 1. Thăm nút gốc. 2. Duyệt cây con trái theo Preorder. 3. Duyệt cây con phải theo Preorder. Phép duyệt Inorder được thực hiện theo thứ tự duyệt cây con trái, thăm nút gốc, rồi duyệt cây con phải.",
+      "state": "answered",
+      "steps": [
+        true,
+        true,
+        true
+      ]
+    }
+  }
+}

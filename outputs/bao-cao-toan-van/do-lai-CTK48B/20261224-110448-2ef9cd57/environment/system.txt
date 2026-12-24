@@ -1,0 +1,10 @@
+Thời gian bắt đầu: 2026-12-24 11:04:48 +07 (+0700)
+Git: 2ef9cd57
+OS: macOS (Darwin)
+Python: .venv Python 3.11.17
+PostgreSQL: KHÔNG KẾT NỐI ĐƯỢC; pg_isready /tmp:5432 no response
+Docker: Docker API permission denied tại unix:///Users/caotiendattx/.docker/run/docker.sock
+Cụm tạm: chưa tạo được; runner hybrid bị chặn khi bind 127.0.0.1 (PermissionError)
+Không ghi DATABASE_URL hoặc bí mật vào hồ sơ.
+
+Giới hạn môi trường: không có PostgreSQL đang chạy và sandbox không cho bind/kết nối loopback; Docker socket bị từ chối. Không thể thực hiện migration sạch, SQL schema inspection, benchmark GIN/stats, lifecycle DB, HTTP server hoặc UI thật.

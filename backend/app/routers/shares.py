@@ -897,9 +897,22 @@ async def accept_share(
     )
     db.add(notif)
 
+    # Load both documents' tags before synchronous response validation.
+    await db.flush()
+    loaded = await db.scalar(
+        select(DocumentShare)
+        .where(DocumentShare.id == share.id)
+        .options(
+            selectinload(DocumentShare.document).selectinload(Document.tags),
+            selectinload(DocumentShare.source_document).selectinload(Document.tags),
+            selectinload(DocumentShare.from_user),
+            selectinload(DocumentShare.to_user),
+        )
+        .execution_options(populate_existing=True)
+    )
+    response = DocumentShareOut.model_validate(loaded)
     await db.commit()
-    await db.refresh(share)
-    return share
+    return response
 
 
 @router.post("/{share_id}/reject", response_model=DocumentShareOut)

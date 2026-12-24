@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="34" tests="64" time="2.582" timestamp="2026-12-24T11:04:58.315228+07:00" hostname="nguyen-2.local"><testcase classname="backend.tests.test_migration_clean_chain" name="test_bridge_inserted_between_init_and_f844" time="0.013" /><testcase classname="backend.tests.test_migration_clean_chain" name="test_clean_chain_upgrade_from_empty_database" time="0.000"><skipped type="pytest.skip" message="Cần CLEAN_CHAIN_DATABASE_URL trỏ tới PostgreSQL disposable, đang bỏ qua.">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_migration_clean_chain.py:35: Cần CLEAN_CHAIN_DATABASE_URL trỏ tới PostgreSQL disposable, đang bỏ qua.</skipped></testcase><testcase classname="backend.tests.test_batch2_integrity_constraints" name="test_batch2_booleans_and_timestamps" time="0.007"><failure message="PermissionError: [Errno 1] Operation not permitted">db_session = &lt;sqlalchemy.ext.asyncio.session.AsyncSession object at 0x10c1d8d50&gt;
+
+    @pytest.mark.asyncio
+    async def test_batch2_booleans_and_timestamps(db_session):
+        """Kiểm tra các cột boolean NOT NULL và timestamp TIMESTAMPTZ."""
+&gt;       b_cols = await db_session.execute(text("""
+            SELECT table_name, column_name, is_nullable, column_default
+            FROM information_schema.columns
+            WHERE (table_name = 'documents' AND column_name IN ('is_deleted', 'is_important'))
+               OR (table_name = 'notifications' AND column_name = 'is_read')
+            ORDER BY table_name, column_name;
+        """))
+
+backend/tests/test_batch2_integrity_constraints.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/sqlalchemy/ext/asyncio/session.py:461: in execute
+    result = await greenlet_spawn(
+.venv/lib/python3.11/site-packages/sqlalchemy/util/_concurrency_py3k.py:201: in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/orm/session.py:2351: in execute
+    return self._execute_internal(
+.venv/lib/python3.11/site-packages/sqlalchemy/orm/session.py:2226: in _execute_internal
+    conn = self._connection_for_bind(bind)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/orm/session.py:2095: in _connection_for_bind
+    return trans._connection_for_bind(engine, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;string&gt;:2: in _connection_for_bind
+    ???
+.venv/lib/python3.11/site-packages/sqlalchemy/orm/state_changes.py:139: in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/orm/session.py:1189: in _connection_for_bind
+    conn = bind.connect()
+           ^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/engine/base.py:3276: in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/engine/base.py:146: in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/engine/base.py:3300: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/pool/base.py:449: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/pool/base.py:1263: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/pool/base.py:712: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/pool/impl.py:308: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/pool/base.py:390: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/pool/base.py:674: in __init__
+    self.__connect()
+.venv/lib/python3.11/site-packages/sqlalchemy/pool/base.py:900: in __connect
+    with util.safe_reraise():
+.venv/lib/python3.11/site-packages/sqlalchemy/util/langhelpers.py:146: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+.venv/lib/python3.11/site-packages/sqlalchemy/pool/base.py:896: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/engine/create.py:643: in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/engine/default.py:620: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:932: in connect
+    await_only(creator_fn(*arg, **kw)),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/util/_concurrency_py3k.py:132: in await_only
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/util/_concurrency_py3k.py:196: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/asyncpg/connection.py:2329: in connect
+    return await connect_utils._connect(
+.venv/lib/python3.11/site-packages/asyncpg/connect_utils.py:1017: in _connect
+    raise last_error or exceptions.TargetServerAttributeNotMatched(
+.venv/lib/python3.11/site-packages/asyncpg/connect_utils.py:991: in _connect
+    conn = await _connect_addr(
+.venv/lib/python3.11/site-packages/asyncpg/connect_utils.py:828: in _connect_addr
+    return await __connect_addr(params, True, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/asyncpg/connect_utils.py:873: in __connect_addr
+    tr, pr = await connector
+             ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/asyncpg/connect_utils.py:744: in _create_ssl_connection
+    tr, pr = await loop.create_connection(
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py:1091: in create_connection
+    raise exceptions[0]
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py:1070: in create_connection
+    sock = await self._connect_sock(
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py:974: in _connect_sock
+    await self.sock_connect(sock, address)
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/selector_events.py:638: in sock_connect
+    return await fut
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;_UnixSelectorEventLoop running=False closed=False debug=False&gt;
+fut = None, sock = &lt;socket.socket [closed] fd=-1, family=30, type=1, proto=6&gt;
+address = ('::1', 5432, 0, 0)
+
+    def _sock_connect(self, fut, sock, address):
+        fd = sock.fileno()
+        try:
+&gt;           sock.connect(address)
+E           PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/selector_events.py:646: PermissionError</failure></testcase><testcase classname="backend.tests.test_batch2_integrity_constraints" name="test_batch2_check_constraints_and_fks" time="0.002"><failure message="PermissionError: [Errno 1] Operation not permitted">db_session = &lt;sqlalchemy.ext.asyncio.session.AsyncSession object at 0x10d137c90&gt;
+
+    @pytest.mark.asyncio
+    async def test_batch2_check_constraints_and_fks(db_session):
+        """Kiểm tra các ràng buộc CHECK và chính sách FK delete."""
+        # Kiểm tra CHECK constraints tồn tại
+&gt;       chks = await db_session.execute(text("""
+            SELECT conname FROM pg_constraint
+            WHERE contype = 'c' AND conname IN (
+                'chk_documents_scope',
+                'chk_workspaces_type',
+                'chk_document_shares_status',
+                'chk_download_logs_action'
+            );
+        """))
+
+backend/tests/test_batch2_integrity_constraints.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.11/site-packages/sqlalchemy/ext/asyncio/session.py:461: in execute
+    result = await greenlet_spawn(
+.venv/lib/python3.11/site-packages/sqlalchemy/util/_concurrency_py3k.py:201: in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/orm/session.py:2351: in execute
+    return self._execute_internal(
+.venv/lib/python3.11/site-packages/sqlalchemy/orm/session.py:2226: in _execute_internal
+    conn = self._connection_for_bind(bind)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/orm/session.py:2095: in _connection_for_bind
+    return trans._connection_for_bind(engine, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;string&gt;:2: in _connection_for_bind
+    ???
+.venv/lib/python3.11/site-packages/sqlalchemy/orm/state_changes.py:139: in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/orm/session.py:1189: in _connection_for_bind
+    conn = bind.connect()
+           ^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/engine/base.py:3276: in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/engine/base.py:146: in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/engine/base.py:3300: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/pool/base.py:449: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/pool/base.py:1263: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/pool/base.py:712: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/pool/impl.py:308: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/pool/base.py:390: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/pool/base.py:674: in __init__
+    self.__connect()
+.venv/lib/python3.11/site-packages/sqlalchemy/pool/base.py:900: in __connect
+    with util.safe_reraise():
+.venv/lib/python3.11/site-packages/sqlalchemy/util/langhelpers.py:146: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+.venv/lib/python3.11/site-packages/sqlalchemy/pool/base.py:896: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/engine/create.py:643: in connect
+    return dialect.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/engine/default.py:620: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py:932: in connect
+    await_only(creator_fn(*arg, **kw)),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/util/_concurrency_py3k.py:132: in await_only
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/sqlalchemy/util/_concurrency_py3k.py:196: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/asyncpg/connection.py:2329: in connect
+    return await connect_utils._connect(
+.venv/lib/python3.11/site-packages/asyncpg/connect_utils.py:1017: in _connect
+    raise last_error or exceptions.TargetServerAttributeNotMatched(
+.venv/lib/python3.11/site-packages/asyncpg/connect_utils.py:991: in _connect
+    conn = await _connect_addr(
+.venv/lib/python3.11/site-packages/asyncpg/connect_utils.py:828: in _connect_addr
+    return await __connect_addr(params, True, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/asyncpg/connect_utils.py:873: in __connect_addr
+    tr, pr = await connector
+             ^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/asyncpg/connect_utils.py:744: in _create_ssl_connection
+    tr, pr = await loop.create_connection(
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py:1091: in create_connection
+    raise exceptions[0]
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py:1070: in create_connection
+    sock = await self._connect_sock(
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/base_events.py:974: in _connect_sock
+    await self.sock_connect(sock, address)
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/selector_events.py:638: in sock_connect
+    return await fut
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;_UnixSelectorEventLoop running=False closed=False debug=False&gt;
+fut = None, sock = &lt;socket.socket [closed] fd=-1, family=30, type=1, proto=6&gt;
+address = ('::1', 5432, 0, 0)
+
+    def _sock_connect(self, fut, sock, address):
+        fd = sock.fileno()
+        try:
+&gt;           sock.connect(address)
+E           PermissionError: [Errno 1] Operation not permitted
+
+/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/selector_events.py:646: PermissionError</failure></testcase><testcase classname="backend.tests.test_document_storage" name="test_local_file_copy_preserves_existing_storage_file" time="0.003" /><testcase classname="backend.tests.test_document_storage" name="test_local_file_copy_removes_only_downloaded_temp_file" time="0.001" /><testcase classname="backend.tests.test_document_storage" name="test_document_file_endpoint_uses_absolute_storage_path" time="0.001" /><testcase classname="backend.tests.test_storage_dedup" name="test_only_managed_document_keys_can_be_collected[__bundle__]" time="0.000" /><testcase classname="backend.tests.test_storage_dedup" name="test_only_managed_document_keys_can_be_collected[storage/temp/foo.md]" time="0.000" /><testcase classname="backend.tests.test_storage_dedup" name="test_only_managed_document_keys_can_be_collected[storage/avatars/1.jpg]" time="0.000" /><testcase classname="backend.tests.test_storage_dedup" name="test_only_managed_document_keys_can_be_collected[storage/6/../thumbnails/1.jpg]" time="0.000" /><testcase classname="backend.tests.test_storage_dedup" name="test_only_managed_document_keys_can_be_collected[storage/6/manual.pdf]" time="0.000" /><testcase classname="backend.tests.test_storage_dedup" name="test_only_managed_document_keys_can_be_collected[https://other.test/storage/thumbnails/1.jpg]" time="0.000" /><testcase classname="backend.tests.test_storage_dedup" name="test_personal_documents_filter_isolation" time="0.007" /><testcase classname="backend.tests.test_storage_dedup" name="test_local_storage_save_and_url" time="0.002" /><testcase classname="backend.tests.test_shares" name="test_role_ranking" time="0.000" /><testcase classname="backend.tests.test_shares" name="test_is_auto_accept_routing" time="0.000" /><testcase classname="backend.tests.test_shares" name="test_share_create_schema_validation" time="0.000" /><testcase classname="backend.tests.test_shares" name="test_share_preview_output_schema" time="0.000" /><testcase classname="backend.tests.test_shares" name="test_share_activity_actions_and_metadata_schema" time="0.000" /><testcase classname="backend.tests.test_shares" name="test_share_partial_unique_index_metadata" time="0.000" /><testcase classname="backend.tests.test_shares" name="test_share_create_and_status_schemas" time="0.000" /><testcase classname="backend.tests.test_document_lifecycle_pg" name="test_dissolution_matrix" time="0.000"><skipped type="pytest.skip" message="needs disposable PostgreSQL">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_document_lifecycle_pg.py:48: needs disposable PostgreSQL</skipped></testcase><testcase classname="backend.tests.test_document_lifecycle_pg" name="test_bundle_keeps_separate_trash_and_deadline" time="0.000"><skipped type="pytest.skip" message="needs disposable PostgreSQL">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_document_lifecycle_pg.py:82: needs disposable PostgreSQL</skipped></testcase><testcase classname="backend.tests.test_document_lifecycle_pg" name="test_repeated_request_cancel_permissions_and_stale_work" time="0.000"><skipped type="pytest.skip" message="needs disposable PostgreSQL">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_document_lifecycle_pg.py:99: needs disposable PostgreSQL</skipped></testcase><testcase classname="backend.tests.test_document_lifecycle_pg" name="test_restore_deadline_and_wrong_scope" time="0.000"><skipped type="pytest.skip" message="needs disposable PostgreSQL">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_document_lifecycle_pg.py:118: needs disposable PostgreSQL</skipped></testcase><testcase classname="backend.tests.test_document_lifecycle_http" name="test_personal_purge_rollback_and_commit" time="0.000"><skipped type="pytest.skip" message="opt in on a disposable database">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_document_lifecycle_http.py:25: opt in on a disposable database</skipped></testcase><testcase classname="backend.tests.test_document_lifecycle_http" name="test_http_permissions_cancel_save_purge_and_links" time="0.000"><skipped type="pytest.skip" message="opt in on a disposable database">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_document_lifecycle_http.py:63: opt in on a disposable database</skipped></testcase><testcase classname="backend.tests.test_document_lifecycle_http" name="test_reconcile_retry_versions_and_concurrent_writer" time="0.000"><skipped type="pytest.skip" message="opt in on a disposable database">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_document_lifecycle_http.py:141: opt in on a disposable database</skipped></testcase><testcase classname="backend.tests.test_document_lifecycle_http" name="test_personal_versions_upload_conflict_restore_and_purge" time="0.000"><skipped type="pytest.skip" message="opt in on a disposable database">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_document_lifecycle_http.py:183: opt in on a disposable database</skipped></testcase><testcase classname="backend.tests.test_document_lifecycle_http" name="test_two_writers_from_same_version" time="0.000"><skipped type="pytest.skip" message="opt in on a disposable database">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_document_lifecycle_http.py:253: opt in on a disposable database</skipped></testcase><testcase classname="backend.tests.test_postgresql_pa3" name="test_foreign_keys" time="0.000"><skipped type="pytest.skip" message="opt in with PA3_TEST=1">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_pa3.py:120: opt in with PA3_TEST=1</skipped></testcase><testcase classname="backend.tests.test_postgresql_pa3" name="test_function_privileges" time="0.000"><skipped type="pytest.skip" message="opt in with PA3_TEST=1">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_pa3.py:139: opt in with PA3_TEST=1</skipped></testcase><testcase classname="backend.tests.test_postgresql_pa3" name="test_invoker_cannot_act_with_client_privileges" time="0.000"><skipped type="pytest.skip" message="opt in with PA3_TEST=1">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_pa3.py:161: opt in with PA3_TEST=1</skipped></testcase><testcase classname="backend.tests.test_postgresql_pa3" name="test_no_direct_write[DELETE FROM documents WHERE id=%s]" time="0.000"><skipped type="pytest.skip" message="opt in with PA3_TEST=1">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_pa3.py:173: opt in with PA3_TEST=1</skipped></testcase><testcase classname="backend.tests.test_postgresql_pa3" name="test_no_direct_write[UPDATE documents SET is_deleted=true WHERE id=%s]" time="0.000"><skipped type="pytest.skip" message="opt in with PA3_TEST=1">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_pa3.py:173: opt in with PA3_TEST=1</skipped></testcase><testcase classname="backend.tests.test_postgresql_pa3" name="test_no_direct_write[UPDATE document_versions SET version_no=99 WHERE document_id=%s]" time="0.000"><skipped type="pytest.skip" message="opt in with PA3_TEST=1">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_pa3.py:173: opt in with PA3_TEST=1</skipped></testcase><testcase classname="backend.tests.test_postgresql_pa3" name="test_no_direct_write[DELETE FROM document_versions WHERE document_id=%s]" time="0.000"><skipped type="pytest.skip" message="opt in with PA3_TEST=1">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_pa3.py:173: opt in with PA3_TEST=1</skipped></testcase><testcase classname="backend.tests.test_postgresql_pa3" name="test_no_direct_write[INSERT INTO document_versions(document_id,version_no,file_path) VALUES (%s,7,'/fake')]" time="0.000"><skipped type="pytest.skip" message="opt in with PA3_TEST=1">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_pa3.py:173: opt in with PA3_TEST=1</skipped></testcase><testcase classname="backend.tests.test_postgresql_pa3" name="test_commit" time="0.000"><skipped type="pytest.skip" message="opt in with PA3_TEST=1">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_pa3.py:187: opt in with PA3_TEST=1</skipped></testcase><testcase classname="backend.tests.test_postgresql_pa3" name="test_rollback_on_favorite" time="0.000"><skipped type="pytest.skip" message="opt in with PA3_TEST=1">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_pa3.py:206: opt in with PA3_TEST=1</skipped></testcase><testcase classname="backend.tests.test_postgresql_pa3" name="test_version_fk_without_function" time="0.000"><skipped type="pytest.skip" message="opt in with PA3_TEST=1">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_pa3.py:219: opt in with PA3_TEST=1</skipped></testcase><testcase classname="backend.tests.test_postgresql_pa3" name="test_scope[pa3_binh-None]" time="0.000"><skipped type="pytest.skip" message="opt in with PA3_TEST=1">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_pa3.py:227: opt in with PA3_TEST=1</skipped></testcase><testcase classname="backend.tests.test_postgresql_pa3" name="test_scope[pa3_an-is_deleted=false, deleted_at=NULL]" time="0.000"><skipped type="pytest.skip" message="opt in with PA3_TEST=1">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_pa3.py:227: opt in with PA3_TEST=1</skipped></testcase><testcase classname="backend.tests.test_postgresql_pa3" name="test_scope[pa3_an-is_public=true]" time="0.000"><skipped type="pytest.skip" message="opt in with PA3_TEST=1">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_pa3.py:227: opt in with PA3_TEST=1</skipped></testcase><testcase classname="backend.tests.test_postgresql_pa3" name="test_scope[pa3_an-is_orphaned=true]" time="0.000"><skipped type="pytest.skip" message="opt in with PA3_TEST=1">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_pa3.py:227: opt in with PA3_TEST=1</skipped></testcase><testcase classname="backend.tests.test_postgresql_pa3" name="test_scope[pa3_an-is_bundle=true]" time="0.000"><skipped type="pytest.skip" message="opt in with PA3_TEST=1">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_pa3.py:227: opt in with PA3_TEST=1</skipped></testcase><testcase classname="backend.tests.test_postgresql_pa3" name="test_scope[pa3_an-workspace_id=1]" time="0.000"><skipped type="pytest.skip" message="opt in with PA3_TEST=1">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_pa3.py:227: opt in with PA3_TEST=1</skipped></testcase><testcase classname="backend.tests.test_postgresql_pa3" name="test_bundle_relationship_blocks_both_ends" time="0.000"><skipped type="pytest.skip" message="opt in with PA3_TEST=1">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_pa3.py:245: opt in with PA3_TEST=1</skipped></testcase><testcase classname="backend.tests.test_postgresql_pa3" name="test_live_purge_role_and_atomic_batch" time="0.000"><skipped type="pytest.skip" message="opt in with PA3_TEST=1">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_pa3.py:259: opt in with PA3_TEST=1</skipped></testcase><testcase classname="backend.tests.test_postgresql_activity" name="test_batch_and_refresh" time="0.000"><skipped type="pytest.skip" message="needs STATS_TEST_DATABASE_URL">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_activity.py:43: needs STATS_TEST_DATABASE_URL</skipped></testcase><testcase classname="backend.tests.test_postgresql_activity" name="test_guarded_and_unrestricted_views" time="0.000"><skipped type="pytest.skip" message="needs STATS_TEST_DATABASE_URL">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_activity.py:72: needs STATS_TEST_DATABASE_URL</skipped></testcase><testcase classname="backend.tests.test_postgresql_activity" name="test_overlap_boundary_and_concurrent_refresh" time="0.000"><skipped type="pytest.skip" message="needs STATS_TEST_DATABASE_URL">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_activity.py:89: needs STATS_TEST_DATABASE_URL</skipped></testcase><testcase classname="backend.tests.test_postgresql_activity" name="test_community_and_visibility" time="0.000"><skipped type="pytest.skip" message="needs STATS_TEST_DATABASE_URL">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_activity.py:125: needs STATS_TEST_DATABASE_URL</skipped></testcase><testcase classname="backend.tests.test_postgresql_activity" name="test_personal_stats_and_semantic_search_share_visibility" time="0.000"><skipped type="pytest.skip" message="needs STATS_TEST_DATABASE_URL">/Users/caotiendattx/Developer/Foundation-Project/backend/tests/test_postgresql_activity.py:163: needs STATS_TEST_DATABASE_URL</skipped></testcase><testcase classname="backend.tests.test_schema_sync_shares_and_community_stats" name="test_migration_chain_sole_head_and_revision_order" time="0.004" /><testcase classname="backend.tests.test_schema_sync_shares_and_community_stats" name="test_offline_upgrade_sql_contains_sync_requirements" time="1.097" /><testcase classname="backend.tests.test_schema_sync_shares_and_community_stats" name="test_offline_downgrade_sql_contains_safe_rollback" time="0.564" /><testcase classname="backend.tests.test_schema_sync_shares_and_community_stats" name="test_orm_models_alignment" time="0.001" /><testcase classname="backend.tests.test_schema_sync_shares_and_community_stats" name="test_share_status_types_and_defaults" time="0.000" /><testcase classname="backend.tests.test_schema_sync_shares_and_community_stats" name="test_refresh_community_subject_stats_acquires_lock_and_executes" time="0.005" /><testcase classname="backend.tests.test_schema_sync_shares_and_community_stats" name="test_refresh_community_subject_stats_skips_when_lock_held" time="0.003" /><testcase classname="backend.tests.test_schema_sync_shares_and_community_stats" name="test_refresh_community_subject_stats_releases_lock_on_error" time="0.003" /><testcase classname="backend.tests.test_schema_sync_shares_and_community_stats" name="test_scheduler_job_registration" time="0.001" /></testsuite></testsuites>

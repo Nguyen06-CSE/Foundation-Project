@@ -1,0 +1,31 @@
+PHẦN 5/7 — Tạo file 05-Toan-canh-ERD.pptx, tổng 15 giây.
+
+Bạn là người trực tiếp dựng PowerPoint cho buổi bảo vệ đồ án bằng tiếng Việt. Hãy tạo và trả lại file .pptx thực sự, có thể mở, trình chiếu và chỉnh sửa. Thực hiện bằng công cụ hoặc mã trong môi trường của bạn. Không dừng ở dàn ý, hình minh họa hay mã nguồn. Không dùng macro, video nhúng hay ảnh chụp toàn slide. Phần này thuộc phim trình chiếu 150 giây “Từ một tài liệu đến hệ thống cơ sở dữ liệu”. Chỉ thực hiện phạm vi được giao ở đầu prompt.
+
+QUY ƯỚC CHUNG
+• PowerPoint desktop 16:9, 13⅓ × 7½ inch. Nền #F7FAF9, chữ #13283D, header bảng #086E64 chữ trắng, vùng chọn #C8F5E6, PK vàng đậm, FK xanh lam. Inter và JetBrains Mono nếu có, nếu thiếu dùng Arial và Consolas hoặc Menlo. Tiêu đề 30–34 pt, tên bảng 20–23 pt, chữ chi tiết 16–19 pt khi cận cảnh. Chừa lề 0,45 inch. Ở toàn cảnh ẩn bớt hàng, giữ tên bảng. Không thêm số cảnh, mốc giờ, nhãn mô tả hiệu ứng, watermark hay tiêu đề lặp lại lên hình.
+• Đây là một sơ đồ lớn dần. Vẽ bằng shape, text và đường nối vector chỉnh sửa được. Giữ documents làm tâm, users bên trái, document_tags và tags bên phải, kho nhóm phía trên, cộng đồng bên phải dưới, hoạt động phía dưới trái, tìm kiếm phía dưới. Khi cận cảnh chỉ lấy cụm cần thiết. Không xếp thành dashboard. Tên đầy đủ của bảng và cột phải vừa khung.
+• Mỗi S là một slide trạng thái. Nhân bản slide trước rồi thay đổi các đối tượng cần di chuyển. Đặt tên Selection Pane ổn định như !!pdf, !!titlePiece, !!bodyPiece, !!documents, !!users, !!tags, !!document_tags. Mỗi tên chỉ dùng một lần trên mỗi trang. Không gộp mảnh cần bay vào nhóm nền. Giữ cấu trúc nhóm nhất quán. Dùng Morph giữa các trạng thái liên quan, 0,6–0,9 giây. Dùng Wipe để vẽ từng đoạn dây, Fade để hiện chữ, Motion Path cho hạt sáng nếu công cụ hỗ trợ. Khi thu phóng, biến đổi bảng và đầu dây theo cùng tỉ lệ, tâm và độ dịch. Dây gấp góc bám đúng hàng khóa, ghi 1, 0..1, 0..N ở hai đầu với dấu Crow’s Foot. Không dùng mũi tên giữa khoảng trắng thay cho quan hệ.
+• Cài tự chạy, tính cả thời gian chuyển trang trong ngân sách mỗi slide. Ghi lời nói tương ứng vào Speaker Notes, chia một lần theo nhịp, không lặp nguyên lời trên mọi slide. Không tạo audio. Nếu công cụ không ghi được Morph, hãy tạo các bước trung gian bằng shape và cài Fade tự động thực sự trong PPTX. Nếu vẫn không làm được, giao bản trạng thái chỉnh sửa được và ghi rõ phần hiệu ứng chưa có. Không tuyên bố animation hoạt động chỉ vì slide tĩnh hiển thị đúng.
+• Dữ liệu minh họa nhất quán. An id 15, Bình id 22, tài liệu cá nhân 101, nhãn 7 “Cơ sở dữ liệu”, nhãn 8 “Học kỳ 1”, kho 10, tài liệu nhóm 202, bản công khai 203, lượt lập chỉ mục 502. PDF “Đề cương học phần.pdf”, trang 2 có câu “Hạn nộp báo cáo là ngày 15 tháng 5.” Các mốc trong lời đạo diễn bên dưới tính từ đầu phim. Khi làm riêng phần này, bắt đầu trình chiếu từ giây 0 của phần.
+• Nếu có file phần trước, dùng trang cuối làm mẫu cho trang đầu mới, kế thừa theme và tên đối tượng, không chèn thêm slide trùng. Nếu làm độc lập, dựng theo mô tả dưới đây. Giữ file cũ nguyên vẹn.
+• Trước khi giao, xuất ảnh xem trước từng slide, kiểm tra dấu tiếng Việt, chữ bị cắt, chồng lấn, dây hở và bội số. Kiểm tra hiệu ứng và tự chuyển trong file, chạy Slide Show nếu có thể. Trả .pptx, ảnh tổng hợp và nêu rõ đã kiểm tra đến mức nào. Không tính thời gian chỉ bằng số trang.
+
+CÁC SLIDE CẦN DỰNG
+S20 · 6s. Một tài liệu, ba dòng download_logs và tối đa một document_stats. Ba lần xuất hiện dòng đi cùng bộ đếm 1, 2, 3. Khóa document_stats.document_id vừa PK vừa FK.
+S21 · 5s. Lùi từ cụm này ra, giữ nguyên hướng các nhánh. Hồi hiện từng bảng từ các phần trước. Dùng đầu dây neo vào đúng trường khi mở rộng.
+S22 · 4s. Toàn cảnh thật với 15 bảng nêu trong lời đạo diễn bên dưới. Mỗi bảng là một nhóm riêng với tên và trường khóa. Nối folders.owner_id tới users.id và folders.workspace_id tới workspaces.id. Không vẽ FK trực tiếp giữa folders và documents. workspace_invitations.workspace_id tham chiếu workspaces.id. Các FK người gửi và nhận tới users.id. Chỉ giữ các dây chính khi quá dày. Không dùng một hộp liệt kê tên bảng. Dẫn mắt về document_shares. Lưu trang này để tái sử dụng ở S36.
+
+LỜI ĐẠO DIỄN VÀ LỜI ĐỌC
+CẢNH 07 | 01:20–01:35 | Toàn cảnh cơ sở dữ liệu
+
+80–86 giây. Cận cảnh documents.id (1) tới download_logs.document_id (0..N) và documents.id (1) tới document_stats.document_id (0..1). Cho ba sự kiện tải xuống xuất hiện lần lượt, trong khi một hàng thống kê duy nhất cập nhật bộ đếm minh họa 1 → 2 → 3. Nhấn mạnh document_stats.document_id vừa là PK vừa là FK.
+86–92 giây. Lùi camera hai nhịp. Giữ documents ở trung tâm, lần lượt mở thêm các cụm với hành lang đi dây riêng.
+• Người dùng và phân loại — users, folders, documents, document_tags, tags.
+• Kho nhóm — workspaces, workspace_members, workspace_invitations.
+• Cộng đồng và chia sẻ — community_submissions, subjects, document_shares.
+• Hoạt động — download_logs, document_stats.
+• Tìm kiếm ngữ nghĩa — document_index_runs, document_chunks.
+92–95 giây. Ở toàn cảnh chỉ cần đọc tên cụm và các bảng chính. Ẩn bớt hàng chi tiết theo mức zoom. Đây là sơ đồ các quan hệ tiêu biểu. Không bịa thêm dây để lấp chỗ trống. Một xung sáng dẫn camera tới document_shares.
+Lời đọc dự kiến — “Một tài liệu có thể phát sinh nhiều lượt tải, nhưng chỉ cần một bản thống kê tổng hợp. Nhờ vậy, hệ thống vừa giữ được lịch sử, vừa có sẵn số liệu để hiển thị.”
+

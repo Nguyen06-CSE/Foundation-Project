@@ -1,0 +1,13 @@
+i,accept,withdraw,state,copies,same_path,physical
+0,400,200,withdrawn,0,True,True
+1,500,400,accepted,1,True,True
+2,500,400,accepted,1,True,True
+3,500,400,accepted,1,True,True
+4,500,400,accepted,1,True,True
+5,500,400,accepted,1,True,True
+6,500,400,accepted,1,True,True
+7,500,400,accepted,1,True,True
+8,500,400,accepted,1,True,True
+9,500,400,accepted,1,True,True
+10,500,400,accepted,1,True,True
+11,500,400,accepted,1,True,True

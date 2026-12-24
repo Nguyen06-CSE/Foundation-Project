@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bản đồ kiểm chứng DACS — PostgreSQL và thư viện số</title>
+  <style>
+    :root{--ink:#17212b;--muted:#5f6b76;--line:#d8e0e7;--paper:#fff;--bg:#f4f7f9;--accent:#0b6477;--good:#176b45;--warn:#9b5a00;--bad:#9d2c2c;--code:#eef3f5}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.58 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    main{max-width:1180px;margin:auto;background:var(--paper);min-height:100vh;padding:36px 54px 80px}h1{font-size:2.15rem;line-height:1.15;margin:.2rem 0 .6rem;letter-spacing:-.03em}h2{font-size:1.52rem;line-height:1.2;margin:2.1rem 0 .8rem;border-bottom:2px solid var(--line);padding-bottom:.35rem}h3{font-size:1.12rem;margin:1.35rem 0 .35rem;color:#0e4d5b}h4{font-size:1rem;margin:1rem 0 .25rem}p{margin:.45rem 0 .8rem}ul,ol{padding-left:1.35rem}li{margin:.25rem 0}.lead{font-size:1.08rem;max-width:900px}.meta{color:var(--muted);font-size:.92rem}.tag{display:inline-block;padding:.12rem .48rem;border:1px solid var(--line);border-radius:999px;font-size:.77rem;margin:.1rem .2rem .1rem 0;color:#38505b;background:#f7fafb}.tag.good{color:var(--good);border-color:#b9dccb;background:#f0faf5}.tag.warn{color:var(--warn);border-color:#e9c98e;background:#fff9ee}.tag.bad{color:var(--bad);border-color:#efb9b9;background:#fff4f4}.callout{border-left:4px solid var(--accent);background:#eef8fa;padding:12px 16px;margin:1rem 0}.warning{border-left-color:var(--warn);background:#fff9ee}.danger{border-left-color:var(--bad);background:#fff4f4}.ok{border-left-color:var(--good);background:#f0faf5}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}.card{border:1px solid var(--line);border-radius:10px;padding:15px 17px;background:#fff}.card h3{margin-top:0}.card p:last-child{margin-bottom:0}.toc{display:flex;flex-wrap:wrap;gap:8px;margin:1rem 0 1.4rem}.toc a,.button{display:inline-block;border:1px solid #b9cbd2;border-radius:7px;color:#0b5363;text-decoration:none;padding:.35rem .62rem;background:#f7fbfc;font-size:.9rem}.toc a:hover,.button:hover{background:#e8f4f6}.controls{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);border-block:1px solid var(--line);padding:10px 0;margin:0 0 1.25rem;backdrop-filter:blur(6px)}#q{width:min(100%,520px);padding:.62rem .7rem;border:1px solid #b9c7cf;border-radius:7px;font-size:1rem}.filterbar{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.filterbar button{border:1px solid #b9c7cf;border-radius:999px;background:#fff;padding:.25rem .6rem;cursor:pointer}.filterbar button.active{background:#0b6477;color:white;border-color:#0b6477}.topic{scroll-margin-top:110px}.topic[hidden]{display:none!important}.locate{font-size:.89rem;color:#44545e;margin:.2rem 0 .65rem}.locate code,code{background:var(--code);border-radius:4px;padding:.08rem .28rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em}.evidence{border:1px solid var(--line);border-radius:8px;padding:10px 13px;margin:.65rem 0;background:#fbfcfd}.evidence strong{color:#0e4d5b}.quote{margin:.7rem 0;padding:.55rem .9rem;border-left:3px solid #8aaeb9;background:#f6fafb;font-style:italic}.small{font-size:.9rem;color:var(--muted)}table{width:100%;border-collapse:collapse;margin:.7rem 0 1rem;font-size:.93rem}th,td{border:1px solid var(--line);padding:8px 9px;vertical-align:top;text-align:left}th{background:#edf4f6;color:#204b56}tr:nth-child(even){background:#fbfcfd}.nowrap{white-space:nowrap}.ref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px}.ref{padding:9px 11px;border:1px solid var(--line);border-radius:7px;background:#fff}.ref a{color:#075d71}.footer{margin-top:3rem;padding-top:1rem;border-top:2px solid var(--line);color:var(--muted);font-size:.9rem}a{color:#075d71}details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:.55rem 0}summary{cursor:pointer;font-weight:650;color:#0e4d5b}kbd{border:1px solid #aab7bf;border-bottom-width:2px;border-radius:4px;padding:.05rem .28rem;background:#fff;font-size:.85em}
+    @media(max-width:700px){main{padding:24px 17px 60px}h1{font-size:1.7rem}table{display:block;overflow:auto;white-space:normal}.controls{position:static}}
+    @media print{body{background:#fff;font-size:10.5pt}main{padding:0;max-width:none}.controls,.toc,.no-print{display:none!important}h2{break-before:page}h2:first-of-type{break-before:auto}.card,.evidence,details{break-inside:avoid}a{color:#000;text-decoration:none}a[href^="http"]::after{content:" (" attr(href) ")";font-size:8pt;overflow-wrap:anywhere}.topic[hidden]{display:block!important}}
+  </style>
+</head>
+<body>
+<main>
+  <noscript><div class="callout warning">JavaScript đang tắt: toàn bộ nội dung và liên kết vẫn đọc được; chỉ tìm/lọc nhanh không hoạt động.</div></noscript>
+  <header id="top">
+    <div class="meta">BẢN TRA CỨU KIẾN THỨC CHUYÊN SÂU · dùng offline · cập nhật 23/12/2026</div>
+    <h1>TÌM HIỂU CƠ SỞ DỮ LIỆU POSTGRESQL VÀ XÂY DỰNG THƯ VIỆN SỐ QUẢN LÝ TÀI LIỆU</h1>
+    <p class="lead">Bản đồ ôn bảo vệ để trả lời theo ba lớp: nguyên lý được tài liệu chính thức xác nhận, triển khai được Graphify định vị, và kết quả thực nghiệm phải tự chạy lại. Không dùng bản đồ này để biến một phép thử cục bộ thành cam kết production.</p>
+    <p class="meta">Bản trích DOCX: 873 đoạn, 60 bảng, 3 section. Mã định vị trong tài liệu: <b>P</b> = paragraph của bản trích, <b>T</b> = table của bản trích; đây không phải số trang in. Khi tìm trong Word, dùng <kbd>Ctrl+F</kbd> với <b>số mục/tên bảng</b> (ví dụ “4.20. Kết quả trên tập câu hỏi dành riêng cho đánh giá”, “Bảng 44. Kết quả tìm đúng trong năm vị trí đầu ngày 28 tháng 11”), rồi dùng P/T để đối chiếu bản trích.</p>
+  </header>
+
+  <nav class="toc" aria-label="Mục lục">
+    <a href="#doc-phamvi">Phạm vi & cách đọc</a><a href="#chuong1">1 · Tổng quan</a><a href="#chuong2">2 · Cơ sở lý thuyết</a><a href="#chuong3">3 · Phân tích yêu cầu</a><a href="#chuong4">4 · Xây dựng hệ thống</a><a href="#bench">Số đo</a><a href="#phuluc">6 phụ lục</a><a href="#refs">TLTK [1]–[29]</a><a href="#graph">Graphify</a><a href="#hoi-dong">Hội đồng</a>
+  </nav>
+
+  <section class="controls no-print" aria-label="Tìm kiếm và lọc">
+    <label for="q"><b>Tìm trong bản đồ:</b></label>
+    <input id="q" type="search" placeholder="Ví dụ: RRF, rollback, RLS, 601, pgvector…" autocomplete="off">
+    <div class="filterbar">
+      <button class="active" data-filter="all">Tất cả</button><button data-filter="theory">Lý thuyết</button><button data-filter="implementation">Triển khai</button><button data-filter="measurement">Đo lường</button><button data-filter="verify">Cần tự xác nhận</button><button data-filter="graph">Có neo Graphify</button>
+    </div>
+    <div id="result-count" class="small" aria-live="polite"></div>
+  </section>
+
+  <section id="doc-phamvi" class="topic" data-tags="all verify" data-chapter="scope">
+    <h2>Phạm vi, độ phủ và cách dùng</h2>
+    <div class="grid">
+      <div class="card"><h3>Phạm vi kết luận</h3><p>Nguyên mẫu thư viện số cho lớp học, nhóm học tập hoặc đơn vị nhỏ. Các ca đã nêu kiểm tra upload/index, search, share, version/delete, stats và benchmark cục bộ.</p><p><span class="tag good">Nên nói</span> “trong phạm vi bộ thử, commit, môi trường và dữ liệu đã ghi”.</p><p><span class="tag bad">Không nói</span> “chính xác 100%”, “đã bảo mật toàn bộ”, “chịu tải toàn trường”, hoặc “embedding tiếng Việt đã được đánh giá đầy đủ”.</p></div>
+      <div class="card"><h3>Độ phủ Graphify</h3><p>Graph build tại commit <code>f1425f13c298d16766bb3fc9ab3204858489ec6a</code>: 5.196 nodes, 12.420 links, 0 hyperedges; 91% EXTRACTED, 9% INFERRED. Không có endpoint thiếu hoặc self-loop trong JSON đã kiểm tra.</p><p>Graph cho biết cấu trúc file/class/method/test và quan hệ gọi/import/reference; không chứng minh runtime, benchmark, dữ liệu thật, OCR, tải đồng thời hay production.</p></div>
+      <div class="card"><h3>Cách đọc</h3><ol><li>Tìm trong Word bằng tên chương, số mục hoặc tên bảng; dùng P/T chỉ để đối chiếu lại bản trích, không dùng P/T như số trang.</li><li>Đọc neo Graphify để tìm đúng file/hàm/test.</li><li>Đọc tài liệu chính thức để xác nhận nguyên lý.</li><li>Chạy artifact/test đúng commit nếu cần khẳng định kết quả.</li></ol></div>
+    </div>
+    <div class="callout warning"><b>Quy tắc phiên bản:</b> báo cáo có các phép đo trên PostgreSQL 18.6, 18.7 và 16.16. Không trộn thời gian hoặc kết quả giữa các môi trường. Tài liệu tham khảo [1]–[29] trong DOCX hiện tại phải dùng đúng mapping ở cuối trang này, không dùng số cũ từ bản nháp.</div>
+  </section>
+
+  <section id="chuong1" class="topic" data-tags="theory verify" data-chapter="1">
+    <h2>Chương 1. TỔNG QUAN</h2>
+    <p class="locate">Từ khóa Word: <b>CHƯƠNG 1. TỔNG QUAN</b>, “mục tiêu”, “phạm vi”, “khảo sát hệ thống tham khảo”, “phương pháp”. Mốc bản trích P267–P305 và phần mở đầu P56–P75 chỉ để đối chiếu.</p>
+    <div class="grid">
+      <article class="card"><h3>Vấn đề và mục tiêu</h3><p>Hệ thống gom tài liệu cá nhân, nhóm và học liệu công khai; phục vụ lưu trữ, phân loại, tìm kiếm, xem, tải xuống, chia sẻ và duyệt.</p><p><b>Tự xác nhận:</b> mục tiêu phải khớp tính năng đã làm; “đánh dấu tài liệu quan trọng” nếu chưa có thì để ở kế hoạch, không trình bày như kết quả.</p><p><b>Dấu hiệu đạt:</b> mỗi mục tiêu có một endpoint/UI/test hoặc được ghi rõ là chưa triển khai.</p></article>
+      <article class="card"><h3>Stack và phạm vi</h3><p>Đề cương ban đầu nói HTML/CSS/FastAPI; triển khai cuối nói React/TypeScript, SQLAlchemy, asyncpg và Alembic. Đây là tiến hóa hợp lệ nhưng phải nói rõ “đề cương ban đầu” và “triển khai cuối”.</p><p><b>Đọc:</b> P70–P75 và Graphify node frontend package/React/Vite; khi trình bày UI, theo <code>frontend/AGENTS.md</code>: DESIGN_SYSTEM, COMPONENTS, SCREENS, ảnh tham chiếu.</p></article>
+      <article class="card"><h3>Khảo sát hệ thống khác</h3><p>GitLab, Google Drive, Moodle, Notion, OpenAI và Studocu chỉ là bối cảnh tham khảo. Một nguồn ngoài có thể xác nhận cách hệ thống đó được mô tả, không chứng minh schema hoặc khả năng scale của đồ án.</p><p><b>Tự xác nhận:</b> tách ba cột: phát biểu nguồn, quyết định áp dụng, điều không được suy ra.</p></article>
+    </div>
+  </section>
+
+  <section id="chuong2" class="topic" data-tags="theory verify graph" data-chapter="2">
+    <h2>Chương 2. CƠ SỞ LÝ THUYẾT</h2>
+    <p class="locate">Từ khóa Word: <b>CHƯƠNG 2. CƠ SỞ LÝ THUYẾT</b>, “mô hình quan hệ”, “ACID”, “MVCC”, “GIN”, “pgvector”, “RRF”, “WAL”. Mốc bản trích P306–P403 chỉ để đối chiếu. Các tiêu đề card dưới đây cũng là từ khóa tìm nhanh.</p>
+    <div class="grid">
+      <article class="card topic" data-tags="theory verify"><h3>Quan hệ, khóa và constraint</h3><p><b>Mốc:</b> P307–P315, T3–T5. Phân biệt primary key, foreign key, UNIQUE, CHECK, NOT NULL và quan hệ nhiều–nhiều qua bảng nối.</p><p><b>Ôn:</b> constraint là cơ chế từ chối trạng thái sai; chuẩn hóa/3NF không được suy ra chỉ từ việc có nhiều bảng.</p><p><b>Tự xác nhận:</b> mở DDL, nêu khóa và <code>ON DELETE/ON UPDATE</code> của bảng chính, thử một ghi vi phạm. <b>Đạt:</b> chỉ rõ lỗi và bảng/constraint gây lỗi.</p><p><a href="https://www.postgresql.org/docs/16/ddl-constraints.html">PostgreSQL Constraints</a></p></article>
+      <article class="card topic" data-tags="theory verify"><h3>ACID, MVCC, Read Committed và khóa dòng</h3><p><b>Mốc:</b> P316–P328, T6–T8. MVCC là snapshot/version nội bộ của PostgreSQL; <code>document_versions</code> là lịch sử tệp do ứng dụng lưu, không phải cùng một thứ.</p><p><b>Tự xác nhận:</b> hai session đọc V1, một session ghi V2, session kia gửi expected V1. Cần nói row lock giải quyết phần nào và vì sao vẫn cần kiểm tra expected version.</p><p><b>Đạt:</b> không gọi mọi transaction là một snapshot duy nhất; mô tả rõ transaction boundary, lock wait, commit/rollback.</p><p><a href="https://www.postgresql.org/docs/16/mvcc-intro.html">MVCC</a> · <a href="https://www.postgresql.org/docs/16/transaction-iso.html">Transaction isolation</a> · <a href="https://www.postgresql.org/docs/16/explicit-locking.html">Explicit locking</a></p></article>
+      <article class="card topic" data-tags="theory verify"><h3>WAL, backup và tệp ngoài database</h3><p><b>Mốc:</b> P329–P333, P347–P352. WAL giúp phục hồi database sau crash; nó không tự rollback hoặc phục hồi PDF ngoài database.</p><p><b>Tự xác nhận:</b> tách trạng thái DB commit, tệp đã xóa/chưa xóa và job cleanup; xem cấu hình WAL/fsync/backup nếu muốn nói về bền vững.</p><p><b>Đạt:</b> nói “rollback thay đổi database; tệp cần cleanup/reconciliation”, không nói “rollback tệp”.</p><p><a href="https://www.postgresql.org/docs/16/wal-intro.html">WAL</a> · <a href="https://www.postgresql.org/docs/16/backup.html">Backup and restore</a></p></article>
+      <article class="card topic" data-tags="theory measurement verify"><h3>B-tree, GIN, pg_trgm và EXPLAIN</h3><p><b>Mốc:</b> P334–P359, T9–T10; P726–P733/T49. B-tree phục vụ điều kiện thứ tự/định danh; GIN là inverted index cho giá trị nhiều thành phần, phù hợp tsvector và trigram.</p><p><b>Không suy ra:</b> GIN không tự xếp hạng và không tự hiểu ngữ nghĩa; ranking đến từ <code>ts_rank</code>/logic ứng dụng. Chỉ mục không nhanh hơn mọi dữ liệu.</p><p><b>Tự xác nhận:</b> chạy <code>EXPLAIN (ANALYZE, BUFFERS)</code> trước/sau, ghi cardinality, cache, hardware, thời gian build index và raw runs.</p><p><a href="https://www.postgresql.org/docs/16/gin.html">GIN</a> · <a href="https://www.postgresql.org/docs/16/textsearch-indexes.html">Text-search indexes</a> · <a href="https://www.postgresql.org/docs/16/sql-explain.html">EXPLAIN</a> · <a href="https://www.postgresql.org/docs/16/pgtrgm.html">pg_trgm</a></p></article>
+      <article class="card topic" data-tags="theory verify"><h3>Full-text, unaccent và trigger</h3><p><b>Mốc:</b> P360–P370, P391–P397, T13/T16. <code>to_tsvector</code>, <code>tsquery</code>, ranking và GIN xử lý từ/lexeme; <code>unaccent</code> loại dấu theo dictionary rules, không phải hiểu ngữ nghĩa.</p><p><b>Trigger transition table:</b> câu “đọc tập dòng vừa thêm” chỉ đúng với statement-level trigger có <code>REFERENCING NEW TABLE</code>. Trigger theo dòng và theo câu lệnh có chi phí/ý nghĩa khác nhau.</p><p><b>Tự xác nhận:</b> test “là/lá”, cụm từ, trọng số title/content và multi-row insert; ghi rõ version PostgreSQL.</p><p><a href="https://www.postgresql.org/docs/16/textsearch.html">Full-text search</a> · <a href="https://www.postgresql.org/docs/16/unaccent.html">unaccent</a> · <a href="https://www.postgresql.org/docs/18/sql-createtrigger.html">CREATE TRIGGER</a></p></article>
+      <article class="card topic" data-tags="theory implementation verify"><h3>pgvector, cosine và RRF</h3><p><b>Mốc:</b> P371–P390, T11–T12. Vector lưu biểu diễn đoạn; <code>&lt;=&gt;</code> là cosine distance theo operator đã chọn. Hybrid trộn thứ hạng keyword/vector bằng RRF, không cộng trực tiếp hai thang điểm khác nhau.</p><p><b>Tự xác nhận:</b> model/provider, dimension, chunk size/overlap, normalization, metric, threshold, top-k, quyền trước/sau retrieval, cache theo query/model.</p><p><b>RRF:</b> công thức cần nêu <code>Σ 1/(k+r)</code>, k=60 trong ví dụ; bảng tính 1/61, 1/62 chỉ chứng minh số học, không chứng minh hybrid luôn tốt hơn.</p><p><a href="https://github.com/pgvector/pgvector">pgvector README</a> · <a href="https://doi.org/10.1145/1571941.1572114">RRF paper DOI</a></p></article>
+      <article class="card topic" data-tags="theory verify"><h3>Hàm, quyền và SECURITY DEFINER</h3><p><b>Mốc:</b> P391–P397. <code>SECURITY INVOKER</code> chạy theo quyền caller; <code>SECURITY DEFINER</code> chạy theo owner nhưng không tự quyết định người dùng được xóa đối tượng nào.</p><p><b>Tự xác nhận:</b> owner, grants, EXECUTE, <code>search_path</code>, schema qualification và danh tính truyền vào hàm. Phân biệt HTTP/SQL 42501 (thiếu quyền) với 23503 (FK).</p><p><a href="https://www.postgresql.org/docs/16/perm-functions.html">Function security</a> · <a href="https://www.postgresql.org/docs/16/sql-createfunction.html">CREATE FUNCTION</a> · <a href="https://www.postgresql.org/docs/16/errcodes-appendix.html">Error codes</a></p></article>
+    </div>
+  </section>
+
+  <section id="chuong3" class="topic" data-tags="implementation verify graph" data-chapter="3">
+    <h2>Chương 3. PHÂN TÍCH YÊU CẦU</h2>
+    <p class="locate">Từ khóa Word: <b>CHƯƠNG 3. PHÂN TÍCH YÊU CẦU</b>, “3.1. Người dùng và quyền truy cập”, “3.3. Các trường hợp sử dụng”, “mô hình dữ liệu”. Mốc bản trích P404–P534 chỉ để đối chiếu. Mỗi yêu cầu cần nối được với actor, phạm vi, bảng/model, endpoint, constraint hoặc test.</p>
+    <div class="grid">
+      <article class="card topic" data-tags="implementation verify"><h3>Vai trò và use case</h3><p><b>Mốc:</b> P405–P445, T17–T22. Khách, sinh viên/giảng viên, quản trị khoa/trường/hệ thống có phạm vi khác nhau; UC-01–UC-07 là nghiệp vụ chính, UC-08 phiên bản và UC-09 giải tán được tách để kiểm tra concurrency/lifecycle.</p><p><b>Tự xác nhận:</b> lập ma trận role × resource × action × workspace; thử IDOR bằng cách đổi <code>document_id</code> và link cũ sau khi mất quyền.</p><p><b>Đạt:</b> quyền được kiểm ở backend/DB trước content, snippet, citation và file; không chỉ chặn bằng UI.</p></article>
+      <article class="card topic" data-tags="implementation graph"><h3>ERD và kiến trúc boundary</h3><p><b>Mốc:</b> P447–P465, T26–T32. Luồng cần trình bày là React → FastAPI → SQLAlchemy/asyncpg → PostgreSQL, cùng kho tệp và worker; không gọi FastAPI là “ứng dụng khách của PostgreSQL”.</p><p><b>Graphify neo:</b> `backend/app/services/document_service.py:create_document_from_upload()` L43; routers documents/groups; model Document; file service.</p><p><b>Đạt:</b> mỗi sơ đồ nối được với bảng/model, endpoint và test; nêu transaction boundary và nơi có thể tạo orphan file/vector.</p></article>
+      <article class="card topic" data-tags="implementation verify graph"><h3>Checksum, index run, RLS fixture</h3><p><b>Mốc:</b> P466–P507, T32–T34. Checksum/model/active dùng để tránh chunk cũ; RLS chỉ là fixture thử nghiệm nếu bản nghiệm thu không bật RLS.</p><p><b>Tự xác nhận:</b> race tạo hai index run, worker retry/lease hết hạn, partial unique index, tài khoản bị thu hồi, database fixture có RLS hay không.</p><p><b>Cách nói:</b> “đã kiểm tra scope ở luồng ứng dụng và có fixture RLS” khác với “production đang bật RLS”.</p></article>
+      <article class="card topic" data-tags="theory implementation verify"><h3>Range/exclusion và materialized stats</h3><p><b>Mốc:</b> P508–P534, T35–T37. Range thời gian cần nói cận, thường <code>[)</code>; <code>btree_gist</code> chỉ cung cấp operator class, không tự tạo exclusion constraint.</p><p><b>Tự xác nhận:</b> timezone, NULL, hai giao dịch chồng khoảng, lỗi lock; materialized view stale bao lâu, không có rating thì điểm gì.</p><p><a href="https://www.postgresql.org/docs/18/rangetypes.html">Range types</a> · <a href="https://www.postgresql.org/docs/18/btree-gist.html">btree_gist</a></p></article>
+    </div>
+  </section>
+
+  <section id="chuong4" class="topic" data-tags="implementation measurement verify graph" data-chapter="4">
+    <h2>Chương 4. XÂY DỰNG HỆ THỐNG</h2>
+    <p class="locate">Từ khóa Word: <b>CHƯƠNG 4. XÂY DỰNG HỆ THỐNG</b>, “4.10. Tra cứu theo tên và nội dung”, “4.19. Kết quả tìm kiếm trên bộ câu hỏi tổng hợp”, “4.20. Kết quả trên tập câu hỏi dành riêng cho đánh giá”, “4.23. So sánh ba cách cập nhật thống kê”. Mốc bản trích P535–P781 chỉ để đối chiếu; ảnh giao diện và dữ liệu mẫu không tự thay thế log/test.</p>
+    <div class="grid">
+      <article class="card topic" data-tags="implementation graph"><h3>Upload → checksum → worker → vector</h3><p><b>Graphify:</b> `create_document_from_upload()` <code>backend/app/services/document_service.py:L43</code> gọi từ router documents/groups, liên hệ <code>save_upload_file()</code>, <code>checksum_for_file()</code>, Document. Worker có <code>claim_run()</code> L139, <code>heartbeat()</code> L178, <code>embed_pending_batches()</code> L328, <code>_store_vectors()</code> L297 và LeaseLost L36.</p><p><b>Test neo:</b> <code>backend/tests/test_document_indexing.py:test_step_lease_lost_stops_writes():L593</code> và <code>failing_heartbeat():L747</code> đã có node trong graph.</p><p><b>Tự xác nhận:</b> file rỗng/batch rollback, lease lost, retry idempotence, checksum/model mismatch và trạng thái pending/failed. <b>Đạt:</b> không ghi tiếp khi lease mất và không dùng vector của run cũ.</p></article>
+      <article class="card topic" data-tags="implementation graph"><h3>Search, permission và citation</h3><p><b>Graphify:</b> `SearchService` <code>backend/app/services/search_service.py:L120</code>; <code>.quick_search()</code> L140; <code>.full_text_search()</code> L245; `_get_accessible_workspace_ids()` L122; `_scope_filter()` L49; `evidence_search.py:search()` L96. Tests permission ở <code>backend/tests/test_search.py:L23,L143,L352,L408,L498</code>.</p><p><b>Kiến thức:</b> cache vector không cache quyền; sau khi user rời workspace phải query lại trong scope hiện tại. FTS snippet thiếu OCR có thể fallback description nhưng không được bịa nội dung.</p></article>
+      <article class="card topic" data-tags="implementation graph verify"><h3>Share, accept, community</h3><p><b>Graphify:</b> `create_share()` <code>backend/app/routers/shares.py:L451</code> gọi `_validate_sources()` L250, `_resolve_target_users()` L85, `_copy_doc_to_user()` L116, `_record_share_log()` L36; `accept_share()` L829; `DocumentShare`, Notification và share schemas.</p><p><b>Community:</b> `submit_documents_bulk_to_library()` <code>backend/app/routers/library.py:L894</code> liên hệ CommunitySubmission, Notification, BackgroundTasks.</p><p><b>Tự xác nhận:</b> bản nguồn bị chặn nhưng bản nhận hợp lệ; nhiều người nhận có trạng thái/lời nhắn riêng; duyệt đúng khoa/môn.</p></article>
+      <article class="card topic" data-tags="implementation graph verify"><h3>Version, delete, dissolution</h3><p><b>Graphify:</b> DocumentVersion <code>backend/app/models/document_version.py:L10</code>; `add_document_version()` <code>backend/app/services/document_service.py:L155</code>; router document_versions; rollback test <code>backend/tests/test_phase6a_contracts.py:.rollback():L123</code>; safe-downgrade test <code>backend/tests/test_schema_sync_shares_and_community_stats.py:test_offline_downgrade_sql_contains_safe_rollback():L100</code>.</p><p><b>Báo cáo nhắc:</b> migration <code>f6a7b8c9d0e1</code>, test hai writer và dissolution matrix; trong graph hiện tại không có node trực tiếp đủ để gắn các tên đó như chứng cứ, nên phải đọc/chạy theo path báo cáo và không gọi là Graphify-confirmed.</p><p><b>Tự xác nhận:</b> hai người cùng V1 → một V2, người kia HTTP 409; 5 dòng lịch sử là fixture, không phải MVCC; FK 23503 rollback giữ lịch sử; 9 ca dissolution phân biệt bản nhóm/bản cá nhân/bản công khai và tệp dùng chung.</p><p><b>Không suy ra:</b> có node/test không đồng nghĩa ca đã chạy lại đúng commit.</p></article>
+      <article class="card topic" data-tags="implementation measurement graph verify"><h3>Activity, trigger, stats</h3><p><b>Từ khóa Word:</b> “4.14. Cập nhật thống kê từ nhật ký tương tác”, “4.15. Tính lại số người xem và điểm xu hướng”, “4.16. Đọc kết quả tổng hợp từ máy chủ ứng dụng”; P662–P688 chỉ đối chiếu. Statement-level trigger với transition table nhóm event, cập nhật stats trong cùng transaction; scheduler gọi refresh. Graph có `refresh_community_subject_stats()` scheduler L266, dashboard service và tests lock/release/skip.</p><p><b>Tự xác nhận:</b> activity log và counter, concurrent view, advisory lock, xmin, cửa sổ 48 giờ, materialized view. Phân biệt document stats với community subject stats.</p></article>
+    </div>
+  </section>
+
+  <section id="bench" class="topic" data-tags="measurement verify" data-chapter="4">
+    <h2>Bản đồ số đo và điều kiện tái lập</h2>
+    <table>
+      <thead><tr><th>Đợt</th><th>Điều kiện</th><th>Kết quả phải nói đúng</th><th>Không được suy ra</th></tr></thead>
+      <tbody>
+        <tr><td>API danh sách<br><span class="small">Từ khóa Word: “4.18. Dung lượng và thời gian tải danh sách”, “Bảng 42. Kết quả trước và sau khi rút gọn dữ liệu danh sách”; P693–P706/T45 chỉ đối chiếu.</span></td><td>5 lần/case, cùng user/dataset/filter, 20 mục trang đầu. Personal 29.214→24.944 byte, 839,11→706,58 ms; group 29.212→24.916 byte, 825,60→664,56 ms.</td><td>Payload giảm khoảng 14,6–14,7%; latency giảm 15,8–19,5% trong mẫu.</td><td>Không dự báo thời gian tải file gốc, tải cao hay lợi ích cache nếu chưa đo browser request.</td></tr>
+        <tr><td>Retrieval 27/11<br><span class="small">Từ khóa Word: “4.19. Kết quả tìm kiếm trên bộ câu hỏi tổng hợp”, “Bảng 43. Kết quả truy xuất ngày 27 tháng 11 năm 2026”; P707–P713/T46 chỉ đối chiếu.</span></td><td>30 docs/60 questions; 48 answerable, 6 permission, 6 no-evidence; PostgreSQL 18.7; 28 chunks vectorized; query vectors precomputed; remote DB connection.</td><td>Hybrid Hit@5 48/48, MRR@5 0,958, p50 129,25 ms, p95 176,94 ms; 6/6 forbidden không lộ.</td><td>Không gọi là chatbot accuracy/end-to-end latency; vector/answer generation chưa được đo đầy đủ. Vector/hybrid vẫn trả ứng viên ở 6/6 câu thiếu căn cứ.</td></tr>
+        <tr><td>Retrieval 28/11<br><span class="small">Mục 4.20, Bảng 44, P714–P721, P872</span></td><td>Cùng bộ 30 docs/60 questions nhưng artifact/môi trường PostgreSQL 16.16 khác; hybrid gồm 24/24 calibration + 21/24 evaluation.</td><td>Hybrid 45/48 trong lần này; Bảng 44 ghi tổng: keyword 43/48, vector 43/48, hybrid 45/48; riêng 24 câu đánh giá: keyword 21/24, vector 19/24, hybrid 21/24. Báo cáo nói 0/6 no-evidence và 6/6 forbidden không lộ ở lần này.</td><td>Trên 24 câu đánh giá riêng, hybrid và keyword cùng 21/24; chưa đủ chứng minh hybrid hơn keyword, cũng chưa biết hai phương pháp trúng cùng câu nào. Không gộp với 48/48 hay quy nguyên nhân cho RRF/embedding khi không kiểm soát biến. Tìm đúng tài liệu không đồng nghĩa trả lời đủ ý.</td></tr>
+        <tr><td>GIN<br><span class="small">Từ khóa Word: “4.22. Đánh giá chỉ mục GIN khi tìm kiếm”, “Bảng 46. Trung vị thời gian truy vấn trước và sau khi tạo chỉ mục GIN”; P726–P733/T49 chỉ đối chiếu.</span></td><td>20.000 dòng giả lập, 200 dòng khớp, PostgreSQL 18.6, 3 warm-up + 21 runs. Title “trinh”: 2,882→0,092 ms; content “thuat”+“toan”: 1,494→0,067 ms.</td><td>Quan sát có điều kiện: GIN giảm thời gian truy vấn trong hai điều kiện.</td><td>Không khẳng định mọi từ khóa/dataset; cần raw log, EXPLAIN BUFFERS, cache, hardware, index build/write cost.</td></tr>
+        <tr><td>A/B/C stats<br><span class="small">Từ khóa Word: “4.23. So sánh ba cách cập nhật thống kê”, “Bảng 47. Trung vị thời gian xử lý thống kê theo số tài liệu hoạt động”, “Bảng 57. Thời gian xử lý thống kê với 100 tài liệu qua 9 lần chạy của ba phương pháp”; P734–P750/T50–T51 chỉ đối chiếu.</span></td><td>500 docs, 50 users, 50.000 synthetic events; PostgreSQL 18.6 local; 1 warm-up, 9 runs; SQLAlchemy 2.0.31 + asyncpg 0.29.0, Unix socket; timing gồm commit. A loop, B batch SQL, C SQL function batch.</td><td>100 docs: A 218,611 ms/601 lệnh; B 8,227 ms/1; C 8,277 ms/1. 218,611/8,277≈26,41. B gần C cho thấy batch là lợi ích chính.</td><td>Không nói hàm C tự nhanh hơn B; không trộn với integrated benchmark 18.7, 9,966 ms (P747–P749, loại commit).</td></tr>
+        <tr><td>Rollback/version<br><span class="small">Từ khóa Word: “4.26. Kiểm thử phiên bản và hoàn tác giao dịch”, “Bảng 50. Bản ghi trước, trong và sau giao dịch xóa bị chặn”, “Bảng 51. Các nhánh đối chứng khi xóa vĩnh viễn”; P756–P766/T53–T54 chỉ đối chiếu.</span></td><td>Fixture có 5 history rows và một reference row cố ý chặn xóa; quan sát state trong transaction, FK 23503, rollback rồi đọc lại.</td><td>Chứng minh tính nguyên tử của ca thử và mapping 23503/HTTP 409 nếu test xác nhận.</td><td>Không gọi là rollback tệp hay bằng chứng cho mọi ca xóa; 42501 là quyền, 23503 là FK.</td></tr>
+        <tr><td>Dissolution<br><span class="small">Từ khóa Word: “4.27. Kiểm thử giải tán nhóm và dọn tệp”, “Bảng 52. Kết quả phân loại chín tài liệu khi giải tán nhóm”, “Bảng 53. Đối chiếu các đợt kiểm thử theo mốc lược đồ”; P767–P780/T55–T57 chỉ đối chiếu.</span></td><td>9 fixture IDs âm; 4 chuyển, 5 xóa; có bản riêng/công khai/thùng rác/người rời nhóm.</td><td>Ma trận nhánh được kiểm tra trong fixture.</td><td>Không suy ra scheduler production, retry, clock hoặc R2 thực đã được chứng minh.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout ok"><b>Trích đúng để nói:</b> “Trong lần đo này, tìm kiếm kết hợp đưa tài liệu đúng vào năm vị trí đầu ở 48/48 câu…” (P712). “Trung vị là giá trị thứ năm sau khi sắp xếp chín lần chạy…” (P870).</div>
+    <div class="callout warning"><b>Artifact — không tự dựng đường dẫn:</b> bản trích P872 nhắc đúng hai đường dẫn <code>backend/tests/evaluation/reports/hybrid_benchmark.json</code> và <code>docs/99-luu-tru/bao-cao/report-codex/phase-06A-artifacts/hybrid_benchmark.json</code>. P870 nhắc <code>docs/04-co-so-du-lieu/benchmark-thong-ke.csv</code>; với <code>benchmark-tich-hop.csv</code> báo cáo chỉ ghi tên file, không ghi thư mục đầy đủ. Các path này là <b>đường dẫn báo cáo nhắc</b>; lần kiểm tra này chưa mở artifact nội bộ để xác nhận nội dung, nên không gắn link giả.</div>
+  </section>
+
+  <section id="ket-luan" class="topic" data-tags="verify" data-chapter="conclusion">
+    <h2>Kết luận và hướng phát triển</h2>
+    <p class="locate">Từ khóa Word: <b>KẾT LUẬN</b> và <b>HƯỚNG PHÁT TRIỂN</b>. Mốc bản trích P782–P799 chỉ để đối chiếu.</p>
+    <div class="grid">
+      <div class="card"><h3>Kết luận được phép</h3><p>Đồ án đã xây dựng và kiểm chứng một nguyên mẫu trong các ca/môi trường đã nêu: quản lý kho, quyền, search, share, version/delete, stats và một số benchmark.</p><p>601→1 và 218,611→8,277 là quan sát A/C có điều kiện; hybrid 48/48 và 45/48 là hai phép thử độc lập.</p></div>
+      <div class="card"><h3>Chưa đủ căn cứ</h3><p>Chưa chứng minh tải production/toàn trường, embedding tiếng Việt, OCR mọi bản quét, câu trả lời nhiều bước, RLS production, R2/CDN, browser version flow hoặc backup/restore đầy đủ.</p></div>
+      <div class="card"><h3>Hướng phát triển</h3><p>User study có task/p50/p95; load test đồng thời; raw benchmark + EXPLAIN; đánh giá riêng retrieval/answer/citation; OCR bản quét; model tại chỗ; backup/restore; transactional outbox cho cleanup file.</p></div>
+    </div>
+  </section>
+
+  <section id="phuluc" class="topic" data-tags="implementation measurement verify" data-chapter="appendix">
+    <h2>Sáu phụ lục — cách tra cứu và dấu hiệu đạt</h2>
+    <div class="grid">
+      <article class="card"><h3>Phụ lục 1 · Phân công</h3><p><b>Từ khóa Word:</b> “PHỤ LỤC 1. PHÂN CÔNG CÔNG VIỆC”, “Bảng 55. Phân công công việc của nhóm CTK48B”. Mốc P830–P834/T58 chỉ đối chiếu. Đọc phân công theo phân hệ, nhưng xác nhận bằng commit/hồ sơ; sửa lỗi cắt “Chia sẻ cơ bản, , kho học liệu…”.</p><p><b>Đạt:</b> thành viên nêu được boundary phối hợp share → copy → notification → log; không nhận công việc chỉ dựa vào bảng.</p></article>
+      <article class="card"><h3>Phụ lục 2 · Kịch bản trình diễn</h3><p><b>Từ khóa Word:</b> “PHỤ LỤC 2. KỊCH BẢN TRÌNH DIỄN”. Mốc P835–P851 chỉ đối chiếu. Demo upload, search, publish, Q&A, version/delete và dissolution.</p><p><b>Đạt:</b> đánh dấu dữ liệu chuẩn bị sẵn; luôn có ca thành công và ca phản ví dụ: thiếu căn cứ, mất quyền, V1 conflict, FK rollback.</p></article>
+      <article class="card"><h3>Phụ lục 3 · Bảng database</h3><p><b>Từ khóa Word:</b> “PHỤ LỤC 3. CÁC BẢNG TRONG CƠ SỞ DỮ LIỆU”, “Lược đồ có 28 bảng nghiệp vụ”, “Bảng 56. Phân nhóm 27 bảng trong phạm vi báo cáo”. Mốc P852–P855/T59 chỉ đối chiếu. Phụ lục mô tả 27 bảng, rồi nói bảng quản lý phiên bản Alembic và view vật hóa <code>community_subject_stats</code> được tính riêng.</p><p><b>Điểm chưa được giải thích đủ:</b> 27 bảng + bảng Alembic = 28 bảng; materialized view là đối tượng riêng, không nên gọi là “bảng” nếu không định nghĩa quy ước đếm. Cần chốt rõ 28 là bảng nào, view có nằm trong tổng hay không.</p><p><b>Tự xác nhận:</b> lập bảng mapping table/model/migration/view và nói quy ước đếm trước khi trình bày, không để hội đồng tự đoán.</p></article>
+      <article class="card"><h3>Phụ lục 4 · Đối chiếu log/counter</h3><p><b>Từ khóa Word:</b> “PHỤ LỤC 4. ĐỐI CHIẾU NHẬT KÝ VÀ BỘ ĐẾM”. Mốc P856–P862 chỉ đối chiếu. Đối chiếu view_count, unique_viewers, log_views, log_people; cửa sổ 48 giờ chỉ chọn tài liệu cần tính lại, không giới hạn toàn bộ lịch sử.</p><p><b>Đạt:</b> phân biệt trễ scheduler với sai counter/trigger.</p></article>
+      <article class="card"><h3>Phụ lục 5 · Lịch sử version</h3><p><b>Từ khóa Word:</b> “PHỤ LỤC 5. KIỂM TRA LỊCH SỬ PHIÊN BẢN”. Mốc P863–P868 chỉ đối chiếu. Query phát hiện hơn 5 rows, duplicate/no-positive version và mismatch file_path/checksum.</p><p><b>Giới hạn:</b> query không chứng minh constraint liên tục và không chứng minh tệp vật lý còn nguyên; cần đối chiếu thêm.</p></article>
+      <article class="card"><h3>Phụ lục 6 · Bằng chứng phép đo</h3><p><b>Từ khóa Word:</b> “PHỤ LỤC 6. BẢNG MINH CHỨNG PHÉP ĐO”, “Bảng 57. Thời gian xử lý thống kê với 100 tài liệu qua 9 lần chạy của ba phương pháp”. Mốc P869–P873/T60 chỉ đối chiếu. Raw 9 runs A/B/C; median là giá trị thứ năm sau sort; benchmark-tich-hop 9,966 ms độc lập.</p><p><b>Đạt:</b> kèm raw CSV/JSON, command, commit, hardware, cache, seed, query plan và version DB.</p></article>
+    </div>
+  </section>
+
+  <section id="refs" class="topic" data-tags="theory verify" data-chapter="refs">
+    <h2>Tài liệu tham khảo [1]–[29] — mapping đúng theo DOCX hiện tại</h2>
+    <p class="callout warning">Cảnh báo: một bản nháp nguồn cũ đã dùng số khác. Trong DOCX hiện tại: Moodle là [3], GitLab [1], Google Drive [2], Notion [16], OpenAI [17], pgvector [18], Studocu [29]. Các [4]–[15] là nguồn nội bộ; [19]–[28] là tài liệu PostgreSQL.</p>
+    <div class="evidence"><strong>QA citation:</strong> không dùng các mapping cũ kiểu “Moodle [29]”, “pgvector [7]”, “GitLab [16]”, “Google Drive [14]”, “OpenAI [18]”. DOCX hiện tại ghi Moodle [3], pgvector [18], GitLab [1], Google Drive [2], OpenAI [17]. DOCX có URL cho [4]–[15] và [16]–[29], nhưng nhiều URL là repository/domain gốc chứ chưa trỏ tới artifact cụ thể; gọi là “chưa định vị đủ”, không gọi là “mất URL”.</div>
+    <div class="ref-grid">
+      <div class="ref"><b>[1]</b> GitLab — <a href="https://docs.gitlab.com/development/architecture/">GitLab architecture overview</a> (mục storage/data).</div>
+      <div class="ref"><b>[2]</b> Google Drive — <a href="https://support.google.com/drive/answer/2375114">tìm tệp</a> và <a href="https://support.google.com/drive/answer/2494822">chia sẻ/quyền</a>.</div>
+      <div class="ref"><b>[3]</b> Moodle — <a href="https://docs.moodle.org/503/en/course/resources">Course resources</a> và <a href="https://docs.moodle.org/503/en/course_overview">Course overview</a>.</div>
+      <div class="ref"><b>[4]–[15]</b> Nguồn nội bộ CTK48B: ảnh/minh chứng; slide GIN; hybrid benchmark; test PostgreSQL/Q&A; preview; đề cương; mã nguồn/kỹ thuật; backend–PostgreSQL; version; xóa/giải tán. DOCX hiện chủ yếu trỏ repository root; nên bổ sung file + commit/hash.</div>
+      <div class="ref"><b>[16]</b> Notion — <a href="https://www.notion.so/blog/sharding-postgres-at-notion">Herding elephants</a>. Case study production, không ngoại suy tải đồ án.</div>
+      <div class="ref"><b>[17]</b> OpenAI — <a href="https://openai.com/index/scaling-postgresql/">Scaling PostgreSQL…</a>. Case study tham khảo, không phải bằng chứng hiệu năng đồ án.</div>
+      <div class="ref"><b>[18]</b> pgvector — <a href="https://github.com/pgvector/pgvector">README chính thức</a>.</div>
+      <div class="ref"><b>[19]</b> PostgreSQL 16 — <a href="https://www.postgresql.org/docs/16/ddl-architecture.html">Architecture</a> và <a href="https://www.postgresql.org/docs/16/ddl-constraints.html">constraints</a>.</div>
+      <div class="ref"><b>[20]</b> PostgreSQL 16 — <a href="https://www.postgresql.org/docs/16/mvcc.html">Concurrency/MVCC</a> và <a href="https://www.postgresql.org/docs/16/tutorial-transactions.html">transactions</a>.</div>
+      <div class="ref"><b>[21]</b> PostgreSQL 18 — <a href="https://www.postgresql.org/docs/18/sql-createtrigger.html">CREATE TRIGGER</a>, INSERT, materialized views.</div>
+      <div class="ref"><b>[22]</b> PostgreSQL 16 — <a href="https://www.postgresql.org/docs/16/indexes.html">Indexes</a> và <a href="https://www.postgresql.org/docs/16/sql-explain.html">EXPLAIN</a>.</div>
+      <div class="ref"><b>[23]</b> PostgreSQL 16 — <a href="https://www.postgresql.org/docs/16/textsearch.html">Full-text search</a> và <a href="https://www.postgresql.org/docs/16/textsearch-indexes.html">preferred index types</a>.</div>
+      <div class="ref"><b>[24]</b> PostgreSQL 18 — <a href="https://www.postgresql.org/docs/18/pgtrgm.html">pg_trgm</a>.</div>
+      <div class="ref"><b>[25]</b> PostgreSQL 18 — <a href="https://www.postgresql.org/docs/18/sql-createfunction.html">CREATE FUNCTION</a>, <a href="https://www.postgresql.org/docs/18/ddl-constraints.html">constraints</a>, <a href="https://www.postgresql.org/docs/18/explicit-locking.html">explicit locking</a>.</div>
+      <div class="ref"><b>[26]</b> PostgreSQL 18 — <a href="https://www.postgresql.org/docs/18/rangetypes.html">range types</a> và <a href="https://www.postgresql.org/docs/18/btree-gist.html">btree_gist</a>.</div>
+      <div class="ref"><b>[27]</b> PostgreSQL 16 — <a href="https://www.postgresql.org/docs/16/unaccent.html">unaccent</a>.</div>
+      <div class="ref"><b>[28]</b> PostgreSQL 16 — <a href="https://www.postgresql.org/docs/16/wal.html">WAL</a> và <a href="https://www.postgresql.org/docs/16/backup.html">backup/restore</a>.</div>
+      <div class="ref"><b>[29]</b> Studocu — <a href="https://www.studocu.com/">How do I find documents on Studocu?</a>. Không phải Moodle.</div>
+    </div>
+  </section>
+
+  <section id="graph" class="topic" data-tags="graph implementation verify" data-chapter="graph">
+    <h2>Ba neo Graphify ưu tiên và lệnh tra cứu</h2>
+    <div class="grid">
+      <div class="card"><h3>1 · Upload/index</h3><p><code>backend/app/services/document_service.py:create_document_from_upload()</code> L43; <code>backend/app/services/index_worker.py:claim_run()</code> L139, <code>embed_pending_batches()</code> L328, <code>_store_vectors()</code> L297.</p></div>
+      <div class="card"><h3>2 · Search/permission</h3><p><code>backend/app/services/search_service.py:SearchService</code> L120, <code>.full_text_search()</code> L245; <code>evidence_search.py:search()</code> L96; tests <code>backend/tests/test_search.py</code> L23/L352/L408.</p></div>
+      <div class="card"><h3>3 · Share/community/lifecycle</h3><p><code>backend/app/routers/shares.py:create_share()</code> L451, <code>accept_share()</code> L829; <code>backend/app/routers/library.py:submit_documents_bulk_to_library()</code> L894; <code>backend/app/models/document_version.py:DocumentVersion</code> L10.</p></div>
+    </div>
+    <div class="evidence"><strong>Truy vấn lặp lại:</strong> Graphify CLI hiện không có trong PATH; dùng JSON đã build, không rebuild.</div>
+    <pre><code>jq '{nodes:(.nodes|length), links:(.links|length), hyperedges:(.hyperedges|length), built_at_commit}' graphify-out/graph.json
+jq -r '.nodes[] | select((.label+" "+.id)|test("SearchService|index_worker|create_share|DocumentVersion|upload";"i")) | [.label,.source_file,.source_location,.community_name] | @tsv' graphify-out/graph.json</code></pre>
+    <p class="small">Graph không chứng minh benchmark đã chạy; khi cần kết luận định lượng, mở artifact/test đúng commit rồi tự chạy.</p>
+  </section>
+
+  <section id="hoi-dong" class="topic" data-tags="verify" data-chapter="defense">
+    <h2>Góc nhìn hội đồng — câu hỏi phải chuẩn bị</h2>
+    <div class="grid">
+      <div class="card"><h3>Quyền và dữ liệu</h3><ol><li>Cache vector sau khi rời workspace không lộ dữ liệu bằng cách nào?</li><li>RLS có bật ở bản nghiệm thu không? Nếu không, boundary thực tế là đâu?</li><li>Phân biệt 42501 và 23503; HTTP 409 map từ đâu?</li><li>Nếu COMMIT xong nhưng cleanup file lỗi, trạng thái nào lệch?</li></ol></div>
+      <div class="card"><h3>Tìm kiếm và đo lường</h3><ol><li>48/48 và 45/48 khác nhau vì biến nào; có được gộp không?</li><li>Hit@5 đo tài liệu hay câu trả lời? Ground truth do ai tạo?</li><li>601→1 đo lệnh ứng dụng hay toàn DB? Vì sao B gần C?</li><li>GIN có xếp hạng không? RRF dùng k nào?</li></ol></div>
+      <div class="card"><h3>Concurrency và lifecycle</h3><ol><li>Khóa dòng có đủ chống ghi đè từ V1 không?</li><li>MVCC khác <code>document_versions</code> thế nào?</li><li>9 ca dissolution bao phủ nhánh nào còn thiếu?</li><li>Worker mất lease sau commit một phần xử lý retry/idempotence ra sao?</li></ol></div>
+    </div>
+    <div class="callout"><b>Câu trả lời an toàn:</b> “Đây là kết quả trong phạm vi bộ thử và môi trường đã ghi. Graphify xác nhận cấu trúc triển khai và điểm kiểm thử; để khẳng định số đo, tôi cần chỉ ra raw artifact, lệnh chạy, version, cache, hardware và test tương ứng.”</div>
+  </section>
+
+  <section id="checklist" class="topic" data-tags="verify" data-chapter="checklist">
+    <h2>Sổ tay ngắn trước ngày bảo vệ</h2>
+    <ol>
+      <li>Chạy <code>git rev-parse HEAD</code>; so với commit Graphify. Nếu khác, đánh dấu graph stale.</li>
+      <li>Chuẩn bị một demo quyền sau khi rời workspace, một demo V1/V2 HTTP 409, một demo FK rollback và một demo fallback lexical.</li>
+      <li>In riêng bảng điều kiện benchmark: dataset, DB version, model/vector, cache, số lần chạy, timing boundary.</li>
+      <li>Mang raw CSV/JSON, EXPLAIN BUFFERS, command, seed, hardware và commit; không chỉ mang screenshot.</li>
+      <li>Nhớ ba câu phân biệt: GIN không tự rank; MVCC không phải version history; rollback DB không rollback file ngoài DB.</li>
+      <li>Sửa citation mapping theo DOCX hiện tại: Moodle [3], pgvector [18], Studocu [29]; không dùng mapping cũ.</li>
+    </ol>
+  </section>
+
+  <footer class="footer">Nguồn tổng hợp nội bộ: bản trích `/private/tmp/luna-defense-103024/source/extracted.md`, `body_map.md`; bản rà soát `review.md`; đối chiếu Graphify `graph.md`; hướng dẫn nguồn `sources.md`. Tài liệu này không gửi dữ liệu ra ngoài và không thay thế việc chạy test/benchmark.</footer>
+</main>
+<script>
+(() => {
+  const input=document.querySelector('#q');
+  const buttons=[...document.querySelectorAll('[data-filter]')];
+  const topics=[...document.querySelectorAll('.topic')];
+  const count=document.querySelector('#result-count');
+  let filter='all';
+  function apply(){
+    const q=(input.value||'').trim().toLowerCase(); let n=0;
+    topics.forEach(el=>{
+      const tags=(el.dataset.tags||'').split(/\s+/); const text=el.textContent.toLowerCase();
+      const okFilter=filter==='all'||tags.includes(filter); const okText=!q||text.includes(q);
+      const show=okFilter&&okText; el.hidden=!show; if(show)n++;
+    });
+    count.textContent=q||filter!=='all'?`${n} mục phù hợp`:'Bộ lọc sẵn sàng · tắt JavaScript vẫn đọc được toàn bộ nội dung';
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;buttons.forEach(x=>x.classList.toggle('active',x===b));apply()}));
+  input.addEventListener('input',apply); apply();
+})();
+</script>
+</body>
+</html>

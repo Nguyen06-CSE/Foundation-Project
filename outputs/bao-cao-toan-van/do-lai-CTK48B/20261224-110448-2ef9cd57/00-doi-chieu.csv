@@ -1,0 +1,8 @@
+ma_nhan_dinh,vi_tri_cu,nhan_dinh_goc,nguon_du_kien,phep_thu,trang_thai,ket_qua_moi,tep_minh_chung,gioi_han
+R01,Ra-soat-Buoc-0 §2.1,Thống kê A/B/C cần đo lại,benchmark_document_stats.py,DB tạm,BỊ CHẶN,Không có PostgreSQL,stats/,Không thay số cũ
+R02,Ra-soat-Buoc-0 §2.2,Hit@5 cần chạy lại,run_hybrid_benchmark.py,offline k=5,BỊ CHẶN,Không bind loopback,retrieval/stderr.log,Không thay số cũ
+R03,Ra-soat-Buoc-0 §1.1,Kiểm tra ràng buộc,test_batch2_integrity_constraints.py,pytest + JUnit,KHÔNG ĐẠT,2 test lỗi kết nối DB,tests/pytest-junit.xml,Chưa chứng minh constraint sai
+R04,Ra-soat-Buoc-0 §1.1,Test lifecycle/storage/shares,test targets,pytest,ĐẠT/BỎ QUA,28 đạt; 34 bỏ qua; 2 fail,tests/pytest-junit.xml,Theo điều kiện fixture
+R05,Ra-soat-Buoc-0 §1.2,GIN cần đối chứng,migration + search_service.py,EXPLAIN A/B,BỊ CHẶN,Chưa có DB mới,gin/,Không dùng slide cũ
+R06,Ra-soat-Buoc-0 §1.1,Kho học liệu cần API thật,library.py + UC02,HTTP lifecycle,BỊ CHẶN,Chưa có DB/app,library/,Không suy ra đạt từ code
+R07,Ra-soat-Buoc-0 §1.2,OCR/RAG cần chạy corpus,README + runner,hybrid/OCR,BỊ CHẶN,Runner bị chặn,retrieval/,Không dùng cache cũ
