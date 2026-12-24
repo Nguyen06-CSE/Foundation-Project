@@ -1,5 +1,6 @@
 // src/pages/group/components/GroupDocumentCard.tsx
 
+import { memo } from "react";
 import { DocumentCard } from "@/components/shared/documents/DocumentCard";
 import type { DocumentAction, DocumentMenuItem } from "@/components/shared/documents/DocumentContextMenu";
 import { formatRelativeDate } from "@/utils/formatDate";
@@ -14,7 +15,7 @@ interface GroupDocumentCardProps {
   extraItems?: DocumentMenuItem[];
 }
 
-export function GroupDocumentCard({
+export const GroupDocumentCard = memo(function GroupDocumentCard({
   document,
   groupId,
   onDocumentAction,
@@ -40,6 +41,8 @@ export function GroupDocumentCard({
     markdown_path: document.markdown_path || document.markdownPath || null,
     file_path: document.file_path || null,
     tags: document.tags || [],
+    index_status: document.index_status ?? null,
+    processing: document.processing ?? null,
     owner: document.owner
       ? { name: document.owner.name, avatar: document.owner.avatar }
       : undefined,
@@ -55,4 +58,4 @@ export function GroupDocumentCard({
       extraItems={extraItems}
     />
   );
-}
+});

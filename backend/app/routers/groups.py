@@ -9,6 +9,8 @@ from sqlalchemy import and_, delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload
 
+from app.services.storage_cleanup import lock_write
+from app.services.document_archive import document_archive
 from app.core.database import get_db
 from app.core.dependencies import get_current_user
 from app.models.document import Document
@@ -23,6 +25,7 @@ from app.models.workspace import Workspace
 from app.models.workspace_invitation import WorkspaceInvitation
 from app.models.workspace_member import WorkspaceMember
 from app.routers.documents import _process_document_background
+from app.services.document_query_service import DocumentQueryService
 from app.schemas.document import BatchUploadOut, DocumentOut, DocumentUpdate, PaginatedDocuments
 from app.schemas.folder import AddTagsToFolder, FolderCreate, FolderOut, FolderUpdate
 from app.schemas.group import (
@@ -42,20 +45,23 @@ from app.schemas.group import (
     WorkspaceOut,
 )
 from app.schemas.tag import TagCreate, TagOut, TagUpdate
-from app.services.document_service import create_document_from_upload, log_activity as _log_activity
+from app.services.document_service import (
+    create_document_from_upload,
+    log_activity as _log_activity,
+)
 from app.constants.activity_actions import ActivityAction
+from app.services.document_lifecycle import TrashSelection, apply_trash, check_group_open, list_items, transition
 from app.services.file_service import (
     checksum_for_file,
-    download_r2_to_temp_file,
-    safe_remove as _safe_remove,
     save_upload_file,
     upload_bytes_to_r2,
+    local_file_copy,
+    local_storage_path,
 )
 from app.services.folder_service import get_folders_with_stats
 from app.services.file_processor import create_thumbnail
 from app.services.group_service import require_write_permission
 from app.services.group_service import (
-    mark_group_document_deleted,
     require_full_permission,
     require_member,
     require_owner,
@@ -195,34 +201,41 @@ async def dissolve_group(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    workspace = await require_owner(db, group_id, current_user.id)
-    members = (
-        await db.execute(select(WorkspaceMember).where(WorkspaceMember.workspace_id == group_id))
-    ).scalars().all()
-    workspace.is_dissolving = True
-    workspace.dissolve_at = datetime.utcnow() + timedelta(hours=24)
-    for member in members:
-        db.add(
-            Notification(
-                user_id=member.user_id,
-                type="group_dissolving",
-                workspace_id=group_id,
-                document_id=None,
-                message=f"Nhóm {workspace.name} sẽ bị giải tán sau 24h. Hãy lưu tài liệu bạn cần.",
-            )
-        )
-    await db.commit()
-    return {"message": "Nhóm sẽ bị giải tán sau 24 giờ"}
+    return await transition(db, group_id, current_user.id, "request")
+
+
+@router.post("/groups/{group_id}/cancel-dissolution")
+async def cancel_dissolution(group_id: int, db: AsyncSession = Depends(get_db),
+                             current_user: User = Depends(get_current_user)):
+    return await transition(db, group_id, current_user.id, "cancel")
 
 
 import hashlib
 import os
 import uuid
 
+@router.get("/groups/{group_id}/uploaders")
+async def list_uploaders(group_id: int, db: AsyncSession = Depends(get_db),
+                         current_user: User = Depends(get_current_user)):
+    await require_member(db, group_id, current_user.id)
+    rows = await db.execute(select(User.id.label("user_id"), User.username, User.full_name)
+                            .join(Document, User.id == Document.owner_id)
+                            .where(Document.workspace_id == group_id, Document.is_deleted.is_(False),
+                                   Document.bundle_parent_id.is_(None)).distinct().order_by(User.username))
+    return rows.mappings().all()
+
+
 @router.get("/groups/{group_id}/documents/", response_model=PaginatedDocuments)
 async def list_group_documents(
     group_id: int,
+    owner_id: Optional[int] = Query(None),
     folder_id: Optional[int] = Query(None),
+    q: Optional[str] = Query(None),
+    tag_id: Optional[int] = Query(None),
+    category: Optional[str] = Query(None),
+    file_type: Optional[str] = Query(None),
+    uploaded_within: Optional[str] = Query(None),
+    accessed_within: Optional[str] = Query(None),
     sort: str = Query("trending", pattern="^(trending|newest|views|title)$"),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
@@ -230,100 +243,35 @@ async def list_group_documents(
     current_user: User = Depends(get_current_user),
 ):
     await require_member(db, group_id, current_user.id)
-    offset = (page - 1) * page_size
-    query = (
-        select(Document, DocumentStats)
-        .outerjoin(DocumentStats, DocumentStats.document_id == Document.id)
-        .options(selectinload(Document.tags), selectinload(Document.owner))
-        .where(
-            Document.workspace_id == group_id,
-            Document.is_deleted == False,
-            Document.bundle_parent_id.is_(None),
-        )
-    )
     if folder_id is not None:
         folder = await db.get(Folder, folder_id)
         if not folder or folder.workspace_id != group_id:
             raise HTTPException(404, "Không tìm thấy thư mục")
-        query = query.join(document_tags, document_tags.c.document_id == Document.id).join(
-            FolderTag,
-            and_(
-                FolderTag.folder_id == folder_id,
-                FolderTag.tag_id == document_tags.c.tag_id,
-            ),
-        )
-    count_result = await db.execute(select(func.count()).select_from(query.subquery()))
-    total = count_result.scalar() or 0
 
-    if sort == "newest":
-        query = query.order_by(Document.created_at.desc())
-    elif sort == "views":
-        query = query.order_by(
-            func.coalesce(DocumentStats.view_count, 0).desc(),
-            Document.created_at.desc(),
-        )
-    elif sort == "title":
-        query = query.order_by(Document.title.asc(), Document.created_at.desc())
-    else:  # "trending"
-        query = query.order_by(
-            func.coalesce(DocumentStats.trending_score, 0.0).desc(),
-            Document.created_at.desc(),
-        )
-
-    result = await db.execute(query.offset(offset).limit(page_size))
-    rows = result.all()
-
-    items = [doc for doc, _ in rows]
-    bundle_ids = [d.id for d in items if d.is_bundle]
-    counts_map = {}
-    if bundle_ids:
-        counts_res = await db.execute(
-            select(Document.bundle_parent_id, func.count(Document.id))
-            .where(Document.bundle_parent_id.in_(bundle_ids), Document.is_deleted == False)
-            .group_by(Document.bundle_parent_id)
-        )
-        counts_map = dict(counts_res.all())
-
-    doc_ids = [d.id for d in items]
-    personal_views_map = {}
-    if doc_ids:
-        from app.models.download_log import DownloadLog
-        p_res = await db.execute(
-            select(DownloadLog.document_id, func.count(DownloadLog.id))
-            .where(
-                DownloadLog.document_id.in_(doc_ids),
-                DownloadLog.user_id == current_user.id,
-                DownloadLog.action.in_([ActivityAction.VIEWED, "view"]),
-            )
-            .group_by(DownloadLog.document_id)
-        )
-        personal_views_map = dict(p_res.all())
-
-    items_out = []
-    for doc, stats in rows:
-        doc_out = DocumentOut.model_validate(doc)
-        if doc.is_bundle:
-            doc_out.bundle_children_count = counts_map.get(doc.id, 0)
-        doc_out.trending_score = float(stats.trending_score) if stats else 0.0
-        doc_out.view_count = int(stats.view_count) if stats else 0
-        doc_out.download_count = int(stats.download_count) if stats else 0
-        doc_out.share_count = int(stats.share_count) if stats else 0
-        doc_out.personal_view_count = int(personal_views_map.get(doc.id, 0))
-        items_out.append(doc_out)
-
-    return {
-        "items": items_out,
-        "total": total,
-        "page": page,
-        "page_size": page_size,
-        "total_pages": (total + page_size - 1) // page_size if page_size else 1,
-    }
+    return await DocumentQueryService.query_documents(
+        db,
+        current_user.id,
+        scope="group",
+        owner_id=owner_id,
+        workspace_id=group_id,
+        folder_id=folder_id,
+        q=q,
+        tag_id=tag_id,
+        category=category,
+        file_type=file_type,
+        uploaded_within=uploaded_within,
+        accessed_within=accessed_within,
+        sort=sort,
+        page=page,
+        page_size=page_size,
+    )
 
 @router.get("/groups/{group_id}/documents/{document_id}", response_model=DocumentOut)
 async def get_group_document(
     group_id: int,
     document_id: int,
     background_tasks: BackgroundTasks,
+    from_search: bool = Query(False),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -378,7 +326,7 @@ async def get_group_document(
 
     background_tasks.add_task(
         _log_activity, db, document_id, current_user.id,
-        ActivityAction.VIEWED, "group", group_id, None, 30,
+        ActivityAction.VIEWED, "group", group_id, {"source": "search"} if from_search else None, 0,
     )
     return doc_out
 
@@ -431,7 +379,6 @@ async def upload_group_batch_documents(
         except ValueError:
             raise HTTPException(status_code=400, detail="tag_ids không hợp lệ")
 
-    saved_file_paths = []
     try:
         tags_list = []
         if tag_ids_list:
@@ -463,6 +410,9 @@ async def upload_group_batch_documents(
 
         for file in files:
             content = await file.read()
+            if not content:
+                skipped.append({"filename": file.filename, "reason": "empty_file"})
+                continue
             checksum = hashlib.sha256(content).hexdigest()
 
             # Kiểm tra trùng trong workspace (active + trash)
@@ -479,6 +429,7 @@ async def upload_group_batch_documents(
                     Document.checksum == checksum,
                     Document.workspace_id == group_id,
                     Document.is_deleted == True,
+                    func.trash_deadline(Document.deleted_at) > func.clock_timestamp(),
                 )
             )).scalar_one_or_none()
 
@@ -504,7 +455,7 @@ async def upload_group_batch_documents(
                 Document.file_path != "__bundle__",
                 Document.file_path.is_not(None)
             )
-            existing_storage = (await db.execute(query_storage)).scalars().first()
+            existing_storage = (await db.execute(query_storage.limit(1).with_for_update(read=True, of=Document))).scalars().first()
 
             if existing_storage:
                 file_path = existing_storage.file_path
@@ -514,8 +465,7 @@ async def upload_group_batch_documents(
             else:
                 total_size += len(content)
                 await file.seek(0)
-                file_path = await save_upload_file(file, current_user.id)
-                saved_file_paths.append(file_path)
+                file_path = await save_upload_file(file, current_user.id, db=db)
                 thumbnail_path = None
                 markdown_path = None
                 from app.services.file_processor import get_file_group
@@ -577,8 +527,7 @@ async def upload_group_batch_documents(
         }
     except Exception as e:
         await db.rollback()
-        for p in saved_file_paths:
-            _safe_remove(p)
+        # A lost commit response is ambiguous. Reconciliation handles abandoned uploads.
         if isinstance(e, HTTPException):
             raise e
         raise HTTPException(status_code=500, detail=f"Lỗi khi tải lên gói tài liệu nhóm: {str(e)}")
@@ -598,6 +547,8 @@ async def upload_group_document(
 ):
     await require_full_permission(db, group_id, current_user.id)
     
+    if thumbnail_path:
+        raise HTTPException(400, "Hãy dùng chức năng đặt ảnh bìa")
     content = None
     from app.services.file_processor import get_file_group
     if get_file_group(file.content_type or "", file.filename or "") == "text":
@@ -630,6 +581,8 @@ async def upload_group_document(
                 "document_id": int(parts[1]),
                 "title": parts[2] if len(parts) > 2 else "tài liệu này"
             })
+        elif msg == "empty_file":
+            raise HTTPException(400, {"code": "EMPTY_FILE", "message": "Tệp tải lên rỗng"})
         raise
     await db.commit()
     await db.refresh(document)
@@ -699,8 +652,8 @@ async def update_group_document(
         document.description = payload.description
     if hasattr(payload, 'category_id') and payload.category_id is not None:
         document.category_id = payload.category_id
-    if hasattr(payload, 'thumbnail_path') and payload.thumbnail_path is not None:
-        document.thumbnail_path = payload.thumbnail_path
+    if payload.thumbnail_path is not None:
+        raise HTTPException(400, 'Hãy dùng chức năng đặt ảnh bìa')
         
     await db.commit()
     await db.refresh(document)
@@ -740,28 +693,20 @@ async def update_group_document_thumbnail(
         
     import asyncio
     loop = asyncio.get_event_loop()
-    effective_path = document.file_path
-    temp_file = None
-    if not os.path.exists(effective_path):
-        temp_file = download_r2_to_temp_file(document.file_path, suffix=".pdf")
-        if temp_file and temp_file.exists():
-            effective_path = str(temp_file)
-
-    try:
+    with local_file_copy(document.file_path, suffix=".pdf") as resolved_path:
+        if not resolved_path:
+            raise HTTPException(status_code=404, detail="Tệp tin không tồn tại trên hệ thống lưu trữ")
+        artifact = uuid.uuid4().hex
+        await lock_write(db, f"storage/thumbnails/{artifact}.jpg")
         thumbnail_path = await loop.run_in_executor(
-            None, create_thumbnail, effective_path, document.file_type, document.id, page_number
+            None, create_thumbnail, str(resolved_path), document.file_type, artifact, page_number
         )
-    finally:
-        if temp_file and temp_file.exists():
-            try:
-                temp_file.unlink()
-            except Exception:
-                pass
 
     if thumbnail_path:
-        if os.path.exists(thumbnail_path):
+        thumbnail_local = local_storage_path(thumbnail_path)
+        if thumbnail_local and thumbnail_local.exists():
             try:
-                with open(thumbnail_path, "rb") as f:
+                with thumbnail_local.open("rb") as f:
                     upload_bytes_to_r2(thumbnail_path, f.read(), "image/jpeg")
             except Exception as up_err:
                 import logging
@@ -802,6 +747,66 @@ async def save_group_document_to_personal(
     return saved_doc
 
 
+@router.post("/groups/{group_id}/documents/bulk-delete")
+async def bulk_delete_group_documents(
+    group_id: int,
+    payload: dict,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    await require_full_permission(db, group_id, current_user.id)
+    raw_ids = payload.get("document_ids") or payload.get("ids") or []
+    doc_ids = [int(x) for x in dict.fromkeys(raw_ids) if str(x).isdigit()][:50]
+    if not doc_ids:
+        raise HTTPException(400, "Danh sách tài liệu trống")
+
+    succeeded = await apply_trash(db, background_tasks, current_user.id, group_id, doc_ids, "trash")
+    failed = []
+    for doc_id in succeeded:
+        background_tasks.add_task(
+            _log_activity, db, doc_id, current_user.id,
+            ActivityAction.DELETED, "group", group_id, None, 0,
+        )
+    return {
+        "deleted_count": len(succeeded),
+        "skipped_ids": [f["id"] for f in failed],
+        "succeeded": succeeded,
+        "failed": failed,
+    }
+
+
+@router.post("/groups/{group_id}/documents/bulk-download")
+async def bulk_download_group_documents(
+    group_id: int,
+    payload: dict,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    await require_member(db, group_id, current_user.id)
+    await check_group_open(db, group_id)
+    raw_ids = payload.get("document_ids") or payload.get("ids") or []
+    doc_ids = [int(x) for x in dict.fromkeys(raw_ids) if str(x).isdigit()][:50]
+    if not doc_ids:
+        raise HTTPException(400, "Danh sách tài liệu trống")
+
+    res = await db.execute(
+        select(Document).where(
+            Document.id.in_(doc_ids),
+            Document.workspace_id == group_id,
+            Document.is_deleted == False,
+        )
+    )
+    docs = res.scalars().all()
+    if len(docs) != len(doc_ids):
+        raise HTTPException(404, "Có tài liệu không còn khả dụng")
+    for doc in docs:
+        background_tasks.add_task(_log_activity, db, doc.id, current_user.id,
+                                  ActivityAction.DOWNLOADED, "group", group_id, None, 0)
+    return await document_archive(db, docs, "tai_lieu")
+
+
 @router.delete("/groups/{group_id}/documents/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_group_document(
     group_id: int,
@@ -814,7 +819,7 @@ async def delete_group_document(
     document = await db.get(Document, document_id)
     if not document or document.workspace_id != group_id or document.is_deleted:
         raise HTTPException(404, "Không tìm thấy tài liệu")
-    await mark_group_document_deleted(db, document)
+    await apply_trash(db, background_tasks, current_user.id, group_id, [document_id], "trash")
     background_tasks.add_task(
         _log_activity, db, document_id, current_user.id,
         ActivityAction.DELETED, "group", group_id, None, 0,
@@ -928,7 +933,7 @@ async def leave_group(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    workspace = await db.get(Workspace, group_id)
+    workspace = await check_group_open(db, group_id)
     if not workspace or workspace.owner_id == current_user.id:
         raise HTTPException(400, "Chủ nhóm không thể rời nhóm")
     member = (
@@ -1200,7 +1205,9 @@ async def list_my_invitations(
     result = await db.execute(
         select(WorkspaceInvitation)
         .options(selectinload(WorkspaceInvitation.workspace), selectinload(WorkspaceInvitation.inviter))
-        .where(WorkspaceInvitation.invited_user_id == current_user.id)
+        .join(Workspace, Workspace.id == WorkspaceInvitation.workspace_id)
+        .where(WorkspaceInvitation.invited_user_id == current_user.id, Workspace.is_dissolving.is_(False),
+               Workspace.is_deleted.is_(False))
         .order_by(WorkspaceInvitation.created_at.desc())
     )
     return [_invitation_out(invitation) for invitation in result.scalars().all()]
@@ -1215,7 +1222,7 @@ async def accept_invitation(
     invitation = await db.get(WorkspaceInvitation, invitation_id)
     if not invitation or invitation.invited_user_id != current_user.id or invitation.status != "pending":
         raise HTTPException(404, "Không tìm thấy lời mời")
-    workspace = await db.get(Workspace, invitation.workspace_id)
+    workspace = await check_group_open(db, invitation.workspace_id)
     invitation.status = "accepted"
     invitation.responded_at = datetime.utcnow()
     db.add(
@@ -1246,6 +1253,7 @@ async def reject_invitation(
     invitation = await db.get(WorkspaceInvitation, invitation_id)
     if not invitation or invitation.invited_user_id != current_user.id or invitation.status != "pending":
         raise HTTPException(404, "Không tìm thấy lời mời")
+    await check_group_open(db, invitation.workspace_id)
     invitation.status = "rejected"
     invitation.responded_at = datetime.utcnow()
     await db.commit()
@@ -1326,34 +1334,51 @@ async def list_group_trash(
     current_user: User = Depends(get_current_user),
 ):
     await require_owner(db, group_id, current_user.id)
-    result = await db.execute(
-        select(Document)
-        .options(selectinload(Document.tags))
-        .where(Document.workspace_id == group_id, Document.is_deleted == True)
-        .order_by(Document.deleted_at.desc())
-    )
-    return result.scalars().all()
+    return await list_items(db, current_user.id, group_id)
 
 
-@router.post("/groups/{group_id}/trash/{document_id}/restore", status_code=status.HTTP_204_NO_CONTENT)
-async def restore_group_document(
-    group_id: int,
-    document_id: int,
-    background_tasks: BackgroundTasks,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
+@router.post("/groups/{group_id}/trash/{document_id}/restore", status_code=204)
+async def restore_group_document(group_id: int, document_id: int, background_tasks: BackgroundTasks,
+                                 db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     await require_owner(db, group_id, current_user.id)
-    document = await db.get(Document, document_id)
-    if not document or document.workspace_id != group_id or not document.is_deleted:
-        raise HTTPException(404, "Không tìm thấy tài liệu trong thùng rác")
-    document.is_deleted = False
-    document.deleted_at = None
-    await db.commit()
-    background_tasks.add_task(
-        _log_activity, db, document_id, current_user.id,
-        ActivityAction.RESTORED, "group", group_id, None, 0,
-    )
+    await apply_trash(db, background_tasks, current_user.id, group_id, [document_id], "restore")
+    background_tasks.add_task(_log_activity, db, document_id, current_user.id,
+                              ActivityAction.RESTORED, "group", group_id, None, 0)
+
+
+@router.delete("/groups/{group_id}/trash/empty")
+async def empty_group_trash(group_id: int, background_tasks: BackgroundTasks, db: AsyncSession = Depends(get_db),
+                            current_user: User = Depends(get_current_user)):
+    await require_owner(db, group_id, current_user.id)
+    removed = await apply_trash(db, background_tasks, current_user.id, group_id, None, "purge")
+    return {"deleted_count": len(removed)}
+
+
+@router.post("/groups/{group_id}/trash/restore")
+async def restore_selected(group_id: int, payload: TrashSelection, background_tasks: BackgroundTasks,
+                           db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    await require_owner(db, group_id, current_user.id)
+    ids = await apply_trash(db, background_tasks, current_user.id, group_id, payload.document_ids, "restore")
+    for doc_id in ids:
+        background_tasks.add_task(_log_activity, db, doc_id, current_user.id,
+                                  ActivityAction.RESTORED, "group", group_id, None, 0)
+    return {"restored_count": len(ids)}
+
+
+@router.post("/groups/{group_id}/trash/purge")
+async def purge_selected(group_id: int, payload: TrashSelection, background_tasks: BackgroundTasks,
+                         db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    await require_owner(db, group_id, current_user.id)
+    removed = await apply_trash(db, background_tasks, current_user.id, group_id, payload.document_ids, "purge")
+    return {"deleted_count": len(removed)}
+
+
+@router.delete("/groups/{group_id}/trash/{document_id}/purge", status_code=204)
+async def permanently_delete_group_document(group_id: int, document_id: int, background_tasks: BackgroundTasks,
+                                             db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    await require_owner(db, group_id, current_user.id)
+    await apply_trash(db, background_tasks, current_user.id, group_id, [document_id], "purge")
+
 
 # ==========================================
 # 1. API XÓA THƯ MỤC (Bọc cả 2 route)

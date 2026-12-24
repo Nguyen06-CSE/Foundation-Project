@@ -3,6 +3,7 @@
 import { type FileTypeMap } from './FileIcon'
 import { formatSize } from '@/utils/formatSize'
 import { formatRelativeDate } from '@/utils/formatDate'
+import type { ProcessingInfo } from '@/types/ai'
 
 export interface DocumentListItem {
   id: string | number
@@ -15,6 +16,7 @@ export interface DocumentListItem {
   markdown_path?: string | null
   description?: string
   content?: string | null
+  preview_text?: string | null
   pages?: number | null
   owner?: {
     full_name?: string
@@ -31,7 +33,11 @@ export interface DocumentListItem {
   view_count?: number
   personal_view_count?: number
   trending_score?: number
+  index_status?: string | null
+  processing?: ProcessingInfo | null
 }
+
+import type { DocumentMenuItem } from "./DocumentContextMenu"
 
 export interface BaseDocumentViewProps {
   documents: DocumentListItem[]
@@ -41,7 +47,9 @@ export interface BaseDocumentViewProps {
   showOwner?: boolean
   workspaceType?: 'personal' | 'group'
   permission?: 'owner' | 'full' | 'view'
-  extraItems?: any[]
+  extraItems?: DocumentMenuItem[] | ((id: string) => DocumentMenuItem[])
+  selectedIds?: (string | number)[]
+  onToggleSelect?: (docId: string | number) => void
 }
 
 export const getFileExtension = (type?: string) => {

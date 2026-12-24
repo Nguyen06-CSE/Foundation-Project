@@ -1,23 +1,29 @@
 // src/pages/personal/components/PersonalDocumentsSection.tsx
 
 import { useState, useEffect, useCallback } from "react";
-import { FileX, LayoutGrid } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { useQueryClient } from "@tanstack/react-query";
+import VersionModal from "./VersionModal";
+import { History, FileX, LayoutGrid, CheckSquare, Loader2 } from "lucide-react";
 import { DocumentCard } from "@/components/shared/documents/DocumentCard";
-import { BundleDocumentCard } from "@/components/shared/documents/DocumentCard/BundleDocumentCard";
 import { BundleExpandedFrame } from "./BundleExpandedFrame";
 import { type DocumentAction } from "@/components/shared/documents/DocumentContextMenu";
 import {
   DocumentListView,
   DocumentDetailView,
   type DocumentListItem,
+  InfiniteScrollSentinel,
 } from "@/components/shared/documents";
-import { ViewToggle, type ViewMode } from "@/components/shared/feedback/ViewToggle";
+import { DocumentBulkActionBar } from "@/components/shared/documents/DocumentBulkActionBar";
+import { ShareDocumentModal } from "@/components/shared/documents/ShareDocumentModal";
+import { ContributeModal } from "@/components/shared/modals/ContributeModal";
+import { ViewToggle } from "@/components/shared/feedback/ViewToggle";
+import { usePersistedViewMode } from "@/hooks/usePersistedViewMode";
 import EmptyState from "@/components/shared/feedback/EmptyState";
 import { cn } from "@/utils/cn";
 import { documentService } from "@/services/documentService";
 import { formatSize } from "@/utils/formatSize";
 import { getFileExtension } from "@/utils/file";
+import type { ProcessingInfo } from "@/types/ai";
 
 export interface DocCardType {
   id: string;
@@ -36,14 +42,19 @@ export interface DocCardType {
   bundle_parent_id?: number | null;
   bundle_children_count?: number | null;
   // Bổ sung cho Detail view
-  content?: string | null;
+  preview_text?: string | null;
   pages?: number | null;
   view_count?: number;
   personal_view_count?: number;
   trending_score?: number;
+  share_count?: number;
+  index_status?: string | null;
+  processing?: ProcessingInfo | null;
+  metadata?: Record<string, any> | null;
 }
 
 interface PersonalDocumentsSectionProps {
+  enableVersions?: boolean;
   docsLoading: boolean;
   isFetching: boolean;
   filteredDocCards: DocCardType[];
@@ -54,11 +65,17 @@ interface PersonalDocumentsSectionProps {
   page: number;
   setPage: React.Dispatch<React.SetStateAction<number>>;
   onDocumentAction: (action: DocumentAction | string, documentId: string) => void;
-  onOpenUploadModal: () => void;
+  onOpenUploadModal?: () => void;
   CardSkeleton: React.ComponentType<{ variant: "folder" | "document" }>;
   isFilterActive: boolean;
   searchQuery?: string;
   selectedTagId?: number | null;
+  showOwner?: boolean;
+  sectionTitle?: string;
+  hasNextPage?: boolean;
+  isFetchingNextPage?: boolean;
+  fetchNextPage?: () => void;
+  isError?: boolean;
 }
 
 /**
@@ -102,11 +119,13 @@ function toListItem(doc: DocCardType): DocumentListItem {
     is_bundle: doc.is_bundle,
     bundle_parent_id: doc.bundle_parent_id,
     bundle_children_count: doc.bundle_children_count,
-    content: doc.content ?? null,
+    preview_text: doc.preview_text ?? null,
     pages: doc.pages ?? null,
     view_count: doc.view_count,
     personal_view_count: doc.personal_view_count,
     trending_score: doc.trending_score,
+    index_status: doc.index_status ?? null,
+    processing: doc.processing ?? null,
   };
 }
 
@@ -114,17 +133,99 @@ export function PersonalDocumentsSection({
   docsLoading,
   isFetching,
   filteredDocCards,
-  docData,
-  page,
-  setPage,
+  docData: _docData,
+  page: _page,
+  setPage: _setPage,
+  enableVersions,
   onDocumentAction,
   onOpenUploadModal,
   CardSkeleton,
   isFilterActive,
   searchQuery = "",
   selectedTagId = null,
+  showOwner = false,
+  sectionTitle = "Tài liệu",
+  hasNextPage,
+  isFetchingNextPage = false,
+  fetchNextPage = () => {},
+  isError = false,
 }: PersonalDocumentsSectionProps) {
-  const [viewMode, setViewMode] = useState<ViewMode>("detail");
+  const queryClient = useQueryClient();
+  const [versionDoc, setVersionDoc] = useState<DocCardType | null>(null);
+  function versionItems(id: string) {
+    if (!enableVersions) return [];
+    const doc = filteredDocCards.find(item => String(item.id) === id);
+    if (!doc || doc.is_bundle || doc.bundle_parent_id) return [];
+    return [{
+      action: "versions",
+      icon: <History className="h-4 w-4" />,
+      label: "Tải bản mới và xem lịch sử",
+      onClick: () => setVersionDoc(doc),
+    }];
+  }
+  // Dùng chung preference với Tài liệu đã nhận và Kho học liệu theo môn.
+  const [viewMode, setViewMode] = usePersistedViewMode("detail");
+
+  // Multi-select state
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [isBulkProcessing, setIsBulkProcessing] = useState(false);
+  const [bulkContributeDocs, setBulkContributeDocs] = useState<{ id: number; title: string }[] | null>(null);
+  const [bulkShareIds, setBulkShareIds] = useState<number[] | null>(null);
+
+  const toggleSelectDoc = useCallback((docId: string | number) => {
+    const idStr = String(docId);
+    setSelectedIds((prev) =>
+      prev.includes(idStr) ? prev.filter((id) => id !== idStr) : [...prev, idStr]
+    );
+  }, []);
+
+  const handleSelectAll = useCallback(() => {
+    setSelectedIds(filteredDocCards.map((d) => String(d.id)));
+  }, [filteredDocCards]);
+
+  const handleClearSelection = useCallback(() => {
+    setSelectedIds([]);
+  }, []);
+
+  const handleBulkDownload = async () => {
+    if (selectedIds.length === 0) return;
+    setIsBulkProcessing(true);
+    try {
+      await documentService.bulkDownloadZip(selectedIds.map(Number));
+    } catch {
+      alert("Không thể tải xuống các tài liệu đã chọn.");
+    } finally {
+      setIsBulkProcessing(false);
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedIds.length === 0) return;
+    if (!window.confirm(`Chuyển ${selectedIds.length} tài liệu đã chọn vào thùng rác?`)) return;
+    setIsBulkProcessing(true);
+    try {
+      await documentService.bulkDelete(selectedIds.map(Number));
+      setSelectedIds([]);
+      queryClient.invalidateQueries({ queryKey: ["documents"] });
+      queryClient.invalidateQueries({ queryKey: ["folders"] });
+      queryClient.invalidateQueries({ queryKey: ["trash"] });
+    } catch {
+      alert("Có lỗi khi xóa hàng loạt tài liệu.");
+    } finally {
+      setIsBulkProcessing(false);
+    }
+  };
+
+  const handleBulkContribute = () => {
+    const docsToContribute = filteredDocCards
+      .filter((d) => selectedIds.includes(String(d.id)) && !d.is_bundle)
+      .map((d) => ({ id: Number(d.id), title: d.name }));
+    if (docsToContribute.length === 0) {
+      alert("Vui lòng chọn ít nhất 1 tệp tài liệu đơn lẻ (không phải gói bundle) để đóng góp.");
+      return;
+    }
+    setBulkContributeDocs(docsToContribute);
+  };
 
   // Local state cho Bundle Expanded Grid
   const [isExpandedMode, setIsExpandedMode] = useState(true);
@@ -160,8 +261,10 @@ export function PersonalDocumentsSection({
         is_bundle: false,
         bundle_parent_id: Number(bundleId),
         bundle_children_count: null,
-        content: c.content ?? null,
+        preview_text: c.preview_text ?? null,
         pages: c.pages ?? null,
+        index_status: c.index_status ?? null,
+        processing: c.processing ?? null,
       }));
       setBundleChildrenMap((prev) => new Map(prev).set(bundleId, mapped));
     } finally {
@@ -206,7 +309,25 @@ export function PersonalDocumentsSection({
     <section className="pb-70">
       {/* Header: title + toggle bundle button (nếu có bundle) + view toggle */}
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-sm font-semibold text-gray-700">Tài liệu</h2>
+        <div className="flex items-center gap-3">
+          <h2 className="text-sm font-semibold text-gray-700">{sectionTitle}</h2>
+          {filteredDocCards.length > 0 && (
+            <button
+              type="button"
+              onClick={
+                selectedIds.length === filteredDocCards.length
+                  ? handleClearSelection
+                  : handleSelectAll
+              }
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600 hover:text-primary-600 border border-gray-200 rounded-lg px-2.5 py-1 hover:bg-gray-50 transition-colors cursor-pointer"
+            >
+              <CheckSquare className="h-3.5 w-3.5" />
+              {selectedIds.length > 0
+                ? `Đã chọn ${selectedIds.length}/${filteredDocCards.length}`
+                : "Chọn nhiều"}
+            </button>
+          )}
+        </div>
         <div className="flex items-center gap-2">
           {viewMode === "grid" && hasBundle && (
             <button
@@ -217,6 +338,12 @@ export function PersonalDocumentsSection({
               <LayoutGrid className="h-3.5 w-3.5" />
               {isExpandedMode ? "Thu gọn bundle" : "Xem nội dung bundle"}
             </button>
+          )}
+          {isFetching && (
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-primary-500" />
+              Đang cập nhật...
+            </span>
           )}
           <ViewToggle viewMode={viewMode} onViewModeChange={setViewMode} />
         </div>
@@ -230,7 +357,7 @@ export function PersonalDocumentsSection({
             isFetching && "opacity-60 pointer-events-none"
           )}
         >
-          {docsLoading ? (
+          {docsLoading && filteredDocCards.length === 0 ? (
             Array.from({ length: 10 }).map((_, index) => (
               <CardSkeleton key={index} variant="document" />
             ))
@@ -241,17 +368,22 @@ export function PersonalDocumentsSection({
                   <DocumentCard
                     key={doc.id}
                     document={doc}
+                    extraItems={versionItems(String(doc.id))}
                     onAction={onDocumentAction}
+                    isSelected={selectedIds.includes(String(doc.id))}
+                    onToggleSelect={toggleSelectDoc}
                   />
                 );
               }
 
               if (!isExpandedMode) {
                 return (
-                  <BundleDocumentCard
+                  <DocumentCard
                     key={doc.id}
                     document={doc}
                     onAction={onDocumentAction}
+                    isSelected={selectedIds.includes(String(doc.id))}
+                    onToggleSelect={toggleSelectDoc}
                   />
                 );
               }
@@ -281,7 +413,7 @@ export function PersonalDocumentsSection({
                 icon={<FileX className="h-6 w-6" />}
                 title="Không tìm thấy tài liệu"
                 description="Không có tài liệu nào phù hợp với bộ lọc hiện tại."
-                actionLabel="Tải lên ngay"
+                actionLabel={onOpenUploadModal ? "Tải lên ngay" : undefined}
                 onAction={onOpenUploadModal}
               />
             </div>
@@ -293,8 +425,12 @@ export function PersonalDocumentsSection({
       {viewMode === "list" && (
         <div className={cn(isFetching && "opacity-60 pointer-events-none")}>
           <DocumentListView
+            extraItems={versionItems}
             documents={listItems}
             isLoading={docsLoading}
+            showOwner={showOwner || listItems.some((d) => Boolean(d.owner))}
+            selectedIds={selectedIds}
+            onToggleSelect={toggleSelectDoc}
             onAction={(action, docId) =>
               onDocumentAction(action, String(docId))
             }
@@ -311,8 +447,10 @@ export function PersonalDocumentsSection({
                 tags: c.tags,
                 workspace_type: "personal",
                 is_bundle: false,
-                content: c.content ?? null,
+                preview_text: c.preview_text ?? null,
                 pages: c.pages ?? null,
+                index_status: c.index_status ?? null,
+                processing: c.processing ?? null,
               }));
             }}
           />
@@ -323,8 +461,12 @@ export function PersonalDocumentsSection({
       {viewMode === "detail" && (
         <div className={cn(isFetching && "opacity-60 pointer-events-none")}>
           <DocumentDetailView
+            extraItems={versionItems}
             documents={listItems}
             isLoading={docsLoading}
+            showOwner={showOwner || listItems.some((d) => Boolean(d.owner))}
+            selectedIds={selectedIds}
+            onToggleSelect={toggleSelectDoc}
             onAction={(action, docId) =>
               onDocumentAction(action, String(docId))
             }
@@ -332,32 +474,51 @@ export function PersonalDocumentsSection({
         </div>
       )}
 
-      {/* Pagination */}
-      {docData && docData.total_pages > 1 && (
-        <div className="mt-6 flex items-center justify-between border-t border-gray-200 pt-4 text-sm text-gray-600">
-          <span>
-            Trang {page} / {docData.total_pages} (Tổng {docData.total} tài liệu)
-          </span>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page === 1}
-              onClick={() => setPage((p) => p - 1)}
-            >
-              ← Trước
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page === docData.total_pages}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Tiếp →
-            </Button>
-          </div>
-        </div>
+      {versionDoc && <VersionModal doc={versionDoc} onClose={() => setVersionDoc(null)} />}
+      <DocumentBulkActionBar
+        selectedCount={selectedIds.length}
+        totalCount={filteredDocCards.length}
+        onSelectAll={handleSelectAll}
+        onClearSelection={handleClearSelection}
+        onBulkDownload={handleBulkDownload}
+        onBulkShare={() => setBulkShareIds(selectedIds.map(Number))}
+        onBulkContribute={handleBulkContribute}
+        onBulkDelete={handleBulkDelete}
+        isProcessing={isBulkProcessing}
+      />
+
+      {bulkShareIds && (
+        <ShareDocumentModal
+          documentIds={bulkShareIds}
+          onClose={() => setBulkShareIds(null)}
+          onSuccess={() => {
+            setBulkShareIds(null);
+            setSelectedIds([]);
+            queryClient.invalidateQueries({ queryKey: ["documents"] });
+          }}
+        />
       )}
+
+      {bulkContributeDocs && (
+        <ContributeModal
+          documents={bulkContributeDocs}
+          onClose={() => setBulkContributeDocs(null)}
+          onSuccess={() => {
+            setBulkContributeDocs(null);
+            setSelectedIds([]);
+            queryClient.invalidateQueries({ queryKey: ["documents"] });
+          }}
+        />
+      )}
+
+      {/* Infinite Scroll Sentinel */}
+      <InfiniteScrollSentinel
+        hasNextPage={!isFetching && hasNextPage}
+        isFetchingNextPage={isFetchingNextPage}
+        fetchNextPage={fetchNextPage}
+        isError={isError}
+        totalItems={_docData?.total ?? filteredDocCards.length}
+      />
     </section>
   );
 }

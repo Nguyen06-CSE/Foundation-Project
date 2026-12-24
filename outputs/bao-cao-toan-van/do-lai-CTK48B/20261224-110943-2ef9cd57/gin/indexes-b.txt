@@ -1,0 +1,1 @@
+[('CREATE INDEX ix_documents_search_vector ON public.documents USING gin (search_vector)',), ('CREATE INDEX idx_documents_title_trgm ON public.documents USING gin (title gin_trgm_ops)',)]

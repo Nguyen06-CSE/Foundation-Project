@@ -56,17 +56,37 @@ def test_list_documents_trending_sort_order(client, fake_session, monkeypatch):
     class MockResult:
         def __init__(self, rows):
             self.rows = rows
+        def __iter__(self):
+            return iter(self.rows)
         def all(self):
             return self.rows
         def scalar(self):
             return len(self.rows)
+        def mappings(self):
+            return self
+        def first(self):
+            return self.rows[0] if self.rows else None
+
+    def run_row(document_id, status):
+        return {
+            "document_id": document_id, "run_id": document_id, "status": status,
+            "last_error": None, "next_attempt": None, "heartbeat_at": None, "progress_at": None,
+            "can_write": True, "heartbeat_stale": False, "server_time": now,
+        }
 
     async def mock_execute(query, params=None):
         query_str = str(query).lower()
         if "download_logs" in query_str:
             return MockResult([(2, 10)])
-        if "select count(" in query_str:
+        if "select count(" in query_str and "document_chunks" not in query_str:
             return MockResult([2])
+        if "document_chunks" in query_str and "count(" in query_str:
+            return MockResult([
+                {"run_id": 1, "total": 0, "stored": 0},
+                {"run_id": 2, "total": 0, "stored": 0},
+            ])
+        if "document_index_runs" in query_str:
+            return MockResult([run_row(1, "ready"), run_row(2, "processing")])
         # Query chính: doc2 (trending cao) đứng trước doc1
         return MockResult([(doc2, stats2), (doc1, None)])
 

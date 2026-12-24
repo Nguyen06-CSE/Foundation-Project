@@ -1,3 +1,4 @@
+import { DocumentImage } from "@/components/shared/documents/DocumentImage";
 // src/components/shared/documents/DocumentDetailView.tsx
 
 import { useState } from 'react'
@@ -6,7 +7,6 @@ import { User, Heart, Download, Sparkles, Files, Calendar, HardDrive } from 'luc
 import { FileIcon } from './FileIcon'
 import { DocumentContextMenu, type DocumentAction } from './DocumentContextMenu'
 import { GroupDocumentContextMenu } from '@/pages/group/components/shared/GroupDocumentContextMenu'
-import { extractSummary } from '@/utils/textUtils'
 import { cn } from '@/utils/cn'
 import { getThumbnailUrl } from '@/utils/getThumbnailUrl'
 import { getActivityHeat } from '@/utils/activityHeat'
@@ -31,26 +31,33 @@ export function DocumentDetailView({
   workspaceType = 'personal',
   permission = 'view',
   extraItems,
+  selectedIds = [],
+  onToggleSelect,
 }: DocumentDetailViewProps) {
   const navigate = useNavigate()
   const [imageErrors, setImageErrors] = useState<Record<string | number, boolean>>({})
 
-  const handleRowClick = (doc: DocumentListItem) => {
+  const getDocumentPath = (doc: DocumentListItem) => {
     // ƯU TIÊN 1: Gọi navigationPath (Group, Class, Faculty sẽ truyền cái này)
-    if (navigationPath) {
-      navigate(navigationPath(doc.id))
-      return; 
-    } 
-    
+    if (navigationPath) return navigationPath(doc.id)
+
     // NẾU KHÔNG TRUYỀN (Mặc định cho Kho Cá Nhân)
-    if (doc.is_bundle) {
-      navigate(`/personal/bundle/${doc.id}`)
-    } else {
-      navigate(`/personal/documents/${doc.id}`)
-    }
+    return doc.is_bundle
+      ? `/personal/bundle/${doc.id}`
+      : `/personal/documents/${doc.id}`
   }
 
-  if (isLoading) {
+  const handleRowClick = (doc: DocumentListItem) => {
+    navigate(getDocumentPath(doc))
+  }
+
+  const handleSummaryClick = (doc: DocumentListItem) => {
+    const path = getDocumentPath(doc)
+    const separator = path.includes('?') ? '&' : '?'
+    navigate(`${path}${separator}tab=description&summary=1`)
+  }
+
+  if (isLoading && documents.length === 0) {
     return (
       <div className="flex flex-col gap-4">
         {Array.from({ length: 4 }).map((_, i) => (
@@ -111,18 +118,39 @@ export function DocumentDetailView({
         
         // Lấy số trang từ doc.pages hoặc doc.page_count
         const pageCount = doc.pages ?? (doc as any).page_count ?? null;
+        const isSelected = selectedIds.some((id) => String(id) === String(doc.id));
 
         return (
           <div
             key={doc.id}
+            id={`doc-${doc.id}`}
+            data-document-context-target
             onClick={() => handleRowClick(doc)}
             className={cn(
               "group relative flex flex-col sm:flex-row items-start gap-5 p-4 sm:p-5 rounded-xl border transition-all cursor-pointer shadow-sm hover:shadow-md",
-              heat.level > 0 
+              isSelected
+                ? "ring-2 ring-primary-500 border-primary-300 bg-primary-50/20"
+                : heat.level > 0 
                 ? `${heat.cardBg} border-gray-200 hover:border-blue-200` 
                 : "bg-white border-gray-200 hover:border-gray-300"
             )}
           >
+            {onToggleSelect && (
+              <div
+                className="shrink-0 flex items-center pt-1"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onToggleSelect(doc.id);
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={isSelected}
+                  onChange={() => {}}
+                  className="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 cursor-pointer"
+                />
+              </div>
+            )}
             {/* Hình thu nhỏ lớn hơn */}
             <div
               className={cn(
@@ -131,7 +159,7 @@ export function DocumentDetailView({
               )}
             >
               {thumbnailUrl ? (
-                <img
+                <DocumentImage
                   src={thumbnailUrl}
                   alt={doc.title}
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -185,7 +213,7 @@ export function DocumentDetailView({
                       <DocumentContextMenu
                         markdownPath={doc.markdown_path}
                         onAction={(action: DocumentAction) => onAction?.(action, doc.id)}
-                        extraItems={extraItems}
+                        extraItems={typeof extraItems === "function" ? extraItems(String(doc.id)) : extraItems}
                       />
                     )}
                   </div>
@@ -227,10 +255,10 @@ export function DocumentDetailView({
                   )}
                 </div>
 
-                {/* Trích xuất Nội dung (Tăng lên 4-5 dòng) */}
+                {/* Xem trước nội dung (khoảng 4 dòng) */}
                 <div className="mt-3 bg-gray-50/50 rounded-lg p-3 border border-gray-100/50">
                   <p className="text-sm text-gray-600 line-clamp-4 leading-relaxed font-normal">
-                    {extractSummary(doc.content, 600) || <span className="italic text-gray-400">Tài liệu không có trích xuất văn bản (OCR/Text).</span>}
+                    {doc.preview_text || <span className="italic text-gray-400">Chưa có nội dung xem trước.</span>}
                   </p>
                 </div>
               </div>
@@ -241,9 +269,7 @@ export function DocumentDetailView({
                 {/* Nút hành động nhanh (Bên trái) */}
                 <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                   <button
-                    onClick={() => {
-                      alert('Tính năng AI Tóm tắt đang được phát triển!')
-                    }}
+                    onClick={() => handleSummaryClick(doc)}
                     className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-1.5 rounded-md transition-colors border border-blue-100/50"
                   >
                     <Sparkles className="h-3.5 w-3.5 text-blue-600" />
@@ -299,7 +325,7 @@ export function DocumentDetailView({
                   {showOwner && (
                     <>
                       <div className="h-3.5 w-px bg-gray-200 hidden sm:block"></div>
-                      <div className="flex items-center gap-1.5" title="Chủ sở hữu">
+                      <div className="flex items-center gap-1.5" title={workspaceType === "group" ? "Người tải lên" : "Chủ sở hữu"}>
                         {ownerAvatar ? (
                           <img
                             src={ownerAvatar}

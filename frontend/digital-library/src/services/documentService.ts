@@ -1,16 +1,11 @@
 // frontend/digital-library/src/services/documentService.ts
 
 import api from '@/services/api'
-import type { PaginatedDocuments, Document } from '@/types/document'
+import type { PaginatedDocuments, Document, DocumentQueryParams } from '@/types/document'
 
 export const createDocumentService = (getBaseUrl: (groupId?: number | string) => string) => ({
-  getAll: (params?: {
-    folder_id?: number
-    page?: number
-    page_size?: number
-    sort?: string
-  }, groupId?: number | string) =>
-    api.get<PaginatedDocuments>(`${getBaseUrl(groupId)}/`, { params })
+  getAll: (params?: DocumentQueryParams, groupId?: number | string, signal?: AbortSignal) =>
+    api.get<PaginatedDocuments>(`${getBaseUrl(groupId)}/`, { params, signal })
       .then(r => r.data),
 
   getFileTypes: async (groupId?: number | string): Promise<string[]> => {
@@ -18,8 +13,8 @@ export const createDocumentService = (getBaseUrl: (groupId?: number | string) =>
     return response.data
   },
 
-  getById: (id: number, groupId?: number | string) =>
-    api.get<Document>(`${getBaseUrl(groupId)}/${id}`)
+  getById: (id: number, groupId?: number | string, fromSearch = false) =>
+    api.get<Document>(`${getBaseUrl(groupId)}/${id}`, { params: { from_search: fromSearch } })
       .then(r => r.data),
 
   // ✅ Bỏ header thủ công — Axios tự thêm boundary
@@ -47,9 +42,13 @@ export const createDocumentService = (getBaseUrl: (groupId?: number | string) =>
     }).then(r => r.data),
 
   /** Phase 5 — Tải bundle dưới dạng ZIP */
-  downloadZip: (bundleId: number) => {
-    const url = `${api.defaults.baseURL ?? ''}/documents/${bundleId}/download-zip`
-    window.open(url, '_blank')
+  downloadZip: async (bundleId: number) => {
+    const { data } = await api.get<Blob>(`/documents/${bundleId}/download-zip`, { responseType: "blob" })
+    const link = document.createElement("a")
+    link.href = URL.createObjectURL(data)
+    link.download = "goi_tai_lieu.zip"
+    link.click()
+    URL.revokeObjectURL(link.href)
   },
 
   /** Phase 6 — Tách tài liệu khỏi bundle (giữ lại trong kho cá nhân) */
@@ -91,6 +90,29 @@ export const createDocumentService = (getBaseUrl: (groupId?: number | string) =>
 
   delete: (id: number, groupId?: number | string) =>
     api.delete(`${getBaseUrl(groupId)}/${id}`),
+
+  bulkDelete: (documentIds: number[], groupId?: number | string) =>
+    api.post<{ deleted_count: number; skipped_ids: number[] }>(
+      `${getBaseUrl(groupId)}/bulk-delete`,
+      { document_ids: documentIds }
+    ).then(r => r.data),
+
+  bulkDownloadZip: async (documentIds: number[], groupId?: number | string) => {
+    const response = await api.post(
+      `${getBaseUrl(groupId)}/bulk-download`,
+      { document_ids: documentIds },
+      { responseType: 'blob' }
+    )
+    const blob = new Blob([response.data], { type: 'application/zip' })
+    const url = window.URL.createObjectURL(blob)
+    const link = window.document.createElement('a')
+    link.href = url
+    link.download = `tai_lieu_${documentIds.length}_files.zip`
+    window.document.body.appendChild(link)
+    link.click()
+    window.document.body.removeChild(link)
+    window.URL.revokeObjectURL(url)
+  },
 
   restoreOne: (docId: number) =>
     api.post(`/trash/${docId}/restore`).then(r => r.data),

@@ -1,0 +1,158 @@
+Hãy tạo một phiên bản mới cho video bảo vệ đồ án “Từ một tài liệu đến hệ thống cơ sở dữ liệu” bằng HyperFrames. Tách riêng bản mới, giữ nguyên storyboard, mã nguồn, tài nguyên và video đã xuất của bản cũ. Nếu không truy cập được bản cũ, dùng mô tả dưới đây làm nguồn chính.
+
+YÊU CẦU NGAY LÚC NÀY
+
+Chỉ tạo storyboard có thể xem và duyệt trong HyperFrames, kèm lời đọc dự kiến và ghi chú chuyển động theo thời gian. Cho tôi xem đủ 11 cảnh. Dừng ở storyboard, chờ tôi duyệt rõ ràng trước khi build video. Chưa tạo giọng đọc, chưa render MP4 và chưa dùng dịch vụ trả phí. Các chỉ dẫn về chuyển động, âm thanh và kiểm thử bên dưới là tiêu chuẩn để thiết kế storyboard và triển khai sau khi được duyệt.
+
+1. MỤC TIÊU VÀ CÁCH KỂ
+
+Video 16:9, 1920 × 1080, 30 fps, 150 giây. Ngôn ngữ tiếng Việt tự nhiên, phù hợp khi trình chiếu cho giảng viên. Giữ nguyên tên bảng, cột, toán tử và cú pháp SQL. Dùng một tài liệu xuyên suốt. Mỗi lần mở rộng ERD phải trả lời được ba câu hỏi. Người dùng cần gì? Vấn đề dữ liệu phát sinh ở đâu? Quan hệ, ràng buộc hoặc chỉ mục nào giải quyết vấn đề đó?
+
+Dựng như một sơ đồ ERD sống trên cùng một mặt phẳng. Điểm neo là bảng documents. Người xem nhận ra vị trí các bảng cũ mỗi khi camera lùi ra, rồi nhìn thấy những bảng mới nối vào đúng cột. Sau khi thấy toàn cảnh, camera đi vào từng cụm để quan sát hệ thống vận hành. Tránh 11 slide rời, hàng loạt thẻ chữ, tiêu đề chương lặp lại và cảnh chỉ có văn bản.
+
+Phân biệt rõ hai giai đoạn. Cảnh 01–03 mô phỏng tư duy thiết kế schema. Từ cảnh 04, thao tác tải tệp chỉ tạo hoặc cập nhật bản ghi. Khi chức năng mới xuất hiện, bổ sung lớp thông tin trên sơ đồ để giải thích thiết kế. Không minh họa việc mỗi lượt tải tệp lại tạo bảng mới.
+
+Dữ liệu minh họa nhất quán
+• An, users.id = 15. Bình, users.id = 22.
+• Tệp “Đề cương học phần.pdf”. Tiêu đề “Đề cương học phần”. Tài liệu cá nhân của An có id = 101.
+• Trang 2 có câu “Hạn nộp báo cáo là ngày 15 tháng 5.”
+• Nhãn “Cơ sở dữ liệu” có id = 7. Nhãn “Học kỳ 1” có id = 8.
+• Kho nhóm có id = 10. Lượt lập chỉ mục của tài liệu 101 có id = 502.
+• Các tên, ID và vector là ví dụ minh họa. Số liệu đánh giá ở cảnh 11 lấy từ báo cáo thực nghiệm của đồ án.
+
+2. NGÔN NGỮ HÌNH ẢNH
+
+Giữ tinh thần màu của video cũ. Nền trắng ngà #F7FAF9, chữ xanh đen #13283D, tiêu đề bảng xanh cổ vịt #086E64, vùng chọn bạc hà #C8F5E6. PK màu vàng hổ phách, FK xanh dương, lỗi đỏ trầm. Chữ đặt trên nền sáng phải đủ đậm. Nền có lưới chấm rất mờ khi camera lùi ra. Hạn chế hiệu ứng phát sáng, không dùng emoji thay cho icon kỹ thuật.
+
+Dùng Inter cho tiếng Việt, JetBrains Mono cho tên trường và SQL, có đủ dấu tiếng Việt. Vẽ bảng bằng HTML/CSS, đường quan hệ và biểu tượng bằng SVG. Dùng chữ thật có thể chỉnh sửa. Không tạo ảnh bitmap chứa tên cột, SQL hoặc số liệu.
+
+Ở cận cảnh, mỗi bảng có thanh tên, các hàng thẳng cột, ký hiệu PK/FK và kiểu dữ liệu khi cần. Khi minh họa bản ghi, chuyển vùng kiểu dữ liệu thành cột giá trị có nhãn “Ví dụ”. Chỉ hiện các trường cần giải thích. Không để người xem nhầm giá trị ví dụ với kiểu dữ liệu. Phân biệt ba loại chuyển động bằng hình dáng và màu sắc.
+• Đường quan hệ là nét liền, đầu Crow’s Foot, gắn vào cạnh đúng hàng PK/FK. Khi vẽ xong đường vẫn ở nguyên.
+• Hạt sáng đơn chạy theo đường có sẵn để chỉ quan hệ đang được tra cứu. Không biến mọi khóa ngoại thành mũi tên một chiều.
+• Mảnh văn bản tách từ PDF là đối tượng riêng, có điểm đi và điểm đến. Chỉ chạy qua vùng trống, biến thành giá trị trong ô đích rồi biến mất.
+
+Ghi bội số ở đúng hai đầu đường nối. 1 là đúng một, 0..1 là có thể không có hoặc có một, 0..N là có thể không có hoặc có nhiều. Một quan hệ N–N được triển khai qua hai quan hệ 1–N với bảng nối. Không tự thêm quan hệ 1–1 bắt buộc nếu schema chỉ đảm bảo 0..1.
+
+3. KỊCH BẢN 11 CẢNH
+
+CẢNH 01 | 00:00–00:10 | Một tệp PDF đặt ra những câu hỏi gì?
+
+0–3 giây. Mở ngay bằng file Đề cương học phần.pdf ở giữa. Biểu tượng tệp mở thành trang giấy có tiêu đề, vài dòng văn bản và câu hạn nộp ở trang 2. Tô một vệt bạc hà dưới “15 tháng 5” để người xem nhớ chi tiết này.
+3–8 giây. An xuất hiện bên trái dưới dạng tên tài khoản, nhãn môn học bên phải và biểu tượng tìm kiếm bên dưới. Lần lượt hiện “Ai sở hữu?”, “Phân loại thế nào?”, “Tìm lại bằng cách nào?”. Mỗi nhãn nằm sát đối tượng của nó.
+8–10 giây. Thu trang giấy lại, giữ nguyên An và nhãn làm điểm bắt đầu cho cảnh tiếp theo.
+Lời đọc dự kiến — “An vừa tải lên một đề cương học phần. Hệ thống cần lưu những gì để biết tài liệu thuộc về ai, được phân loại ra sao và có thể tìm lại thế nào?”
+
+CẢNH 02 | 00:10–00:22 | Từ đối tượng thực tế đến bảng dữ liệu
+
+An biến thành bảng users bên trái, trang giấy mở thành documents ở giữa, nhãn thành tags bên phải. Vẽ viền, thanh tên rồi mở từng hàng theo thứ tự. Dùng nhãn nhỏ “Thiết kế dữ liệu”. Chưa điền bản ghi.
+• users gồm id PK, full_name, email.
+• documents gồm id PK, owner_id FK, title, content, file_path. Trường description sẽ mở thêm ở cảnh 09.
+• tags gồm id PK, name, color.
+Giữ hàng id tại vị trí ổn định. Bật sáng lần lượt users.id và documents.owner_id để chuẩn bị nối dây.
+Lời đọc dự kiến — “Người dùng, tài liệu và nhãn là ba thực thể đầu tiên. Mỗi thực thể có một mã định danh để những phần khác của hệ thống có thể tham chiếu đến.”
+
+CẢNH 03 | 00:22–00:37 | Một nhãn có thể dùng lại bao nhiêu lần?
+
+22–26 giây. Vẽ users.id (1) tới documents.owner_id (0..N). Chú thích “Mỗi tài liệu có một chủ sở hữu”.
+26–30 giây. Tạm mở hai dòng tài liệu “Đề cương học phần” và “Bài tập thực hành”, hai nhãn “Cơ sở dữ liệu” và “Học kỳ 1”. Đề cương dùng cả hai nhãn. Bài tập cũng dùng nhãn Cơ sở dữ liệu. Vẽ ba liên kết mảnh minh họa nhu cầu N–N.
+30–35 giây. Dịch tags sang phải, camera lùi vừa đủ. Bảng document_tags mọc lên trong khoảng trống giữa documents và tags. Thay ba đường ví dụ bằng hai quan hệ thật.
+• documents.id (1) tới document_tags.document_id (0..N).
+• tags.id (1) tới document_tags.tag_id (0..N).
+35–37 giây. Đánh dấu cả hai cột của document_tags là PK và FK. Một dấu ngoặc ôm cả cặp với nhãn “Khóa chính ghép”. Không mô tả từng cột là duy nhất riêng lẻ.
+Lời đọc dự kiến — “Một tài liệu có nhiều nhãn và một nhãn có thể dùng cho nhiều tài liệu. Bảng nối lưu từng cặp mã. Khóa chính ghép ngăn cùng một nhãn được gắn hai lần cho một tài liệu.”
+
+CẢNH 04 | 00:37–00:50 | Tách tài liệu và điền đúng từng cột
+
+Đây là cảnh trọng tâm. Storyboard phải cho xem riêng trạng thái trước khi tách, giữa đường di chuyển và sau khi điền xong. Đổi nhãn thành “Khi An tải tệp lên”.
+37–40 giây. Bên trái là bản xem trước PDF và thông tin trên biểu mẫu tải lên. Ở giữa là khoảng trống để chuyển dữ liệu. Bên phải là documents ở chế độ xem bản ghi 101. Biểu tượng kho tệp đặt dưới PDF.
+40–45 giây. Tách khối tiêu đề đã xác nhận trên biểu mẫu và đoạn văn trích xuất từ PDF thành hai mảnh. Mảnh tiêu đề đi vào documents.title. Mảnh nội dung đi vào documents.content. Hiện phần đầu câu và dấu … trong ô nếu cần. Tệp gốc vào kho lưu trữ, đường dẫn do kho trả về đi vào file_path.
+45–50 giây. Hạt sáng từ users.id = 15 đi tới owner_id = 15. ID 101 và ID nhãn 7 cùng chạy tới hai ô trên một dòng của document_tags. Kết thúc bằng bản ghi (101, 7) sáng lên. Tên người dùng và nhãn đến từ tài khoản và lựa chọn của An, không nằm trong PDF. Không tạo lại người dùng hay nhãn có sẵn.
+Lời đọc dự kiến — “Tệp gốc nằm trong kho lưu trữ. PostgreSQL lưu đường dẫn, tiêu đề và nội dung đã trích xuất. Mã người dùng xác định chủ sở hữu, còn cặp mã 101 và 7 gắn tài liệu với nhãn đã chọn.”
+
+CẢNH 05 | 00:50–01:06 | Nếu An muốn làm việc cùng Bình?
+
+50–54 giây. Camera lùi ra. Cụm cũ thu nhỏ và dịch trái. Câu hỏi hiện trong vùng trống “Ai được xem, ai được quản lý?”.
+54–60 giây. Mở workspaces, workspace_members và trường documents.workspace_id. Nối users.id và workspaces.id với hai FK tương ứng trong workspace_members. Cả hai quan hệ là 1 tới 0..N. Cặp (workspace_id, user_id) là PK ghép. Nối workspaces.id (0..1) với documents.workspace_id (0..N). Tài liệu cá nhân 101 giữ workspace_id = NULL. Dùng một tài liệu nhóm riêng để minh họa workspace_id = 10.
+60–66 giây. Zoom vào hai bản ghi thành viên của kho 10. An có user_id 15, permission_level = full. Bình có user_id 22, permission_level = view. Tô sáng cùng workspace_id, sau đó chuyển sang hai quyền khác nhau. Hiện dòng “Quyền thuộc về từng lần tham gia kho”.
+Lời đọc dự kiến — “An và Bình cùng tham gia một kho, nhưng Bình chỉ được xem. Vì một người có thể có quyền khác nhau ở từng kho, hệ thống lưu quyền trên quan hệ thành viên giữa người dùng và kho.”
+
+CẢNH 06 | 01:06–01:20 | Công bố tài liệu mà vẫn giữ bản cá nhân
+
+66–70 giây. An chọn gửi tài liệu 101 lên kho cộng đồng. Mở bảng community_submissions, nối source_document_id về documents.id, subject_id về subjects.id. Dùng hai nhịp riêng để chỉ submitter_id và reviewed_by cùng tham chiếu users.id nếu đủ chỗ.
+70–76 giây. Hiện status = pending, published_document_id = NULL. Khi người kiểm duyệt phê duyệt, status đổi thành approved. Nếu minh họa rejected, dùng nhánh lựa chọn riêng. Không chạy pending → rejected → approved như một quy trình liên tiếp.
+76–80 giây. Trong chính bảng documents xuất hiện bản ghi công khai mới, ví dụ id = 203. published_document_id nhận 203. Giữ bản gốc 101 ở hàng trên. Hai đường vào cùng bảng đi theo hai lối khác nhau, nhãn “Bản nguồn” và “Bản công khai”.
+Lời đọc dự kiến — “Muốn công bố đề cương, An gửi tài liệu qua bước xét duyệt. Bản ghi xét duyệt giữ liên kết tới bản gốc. Khi được duyệt, hệ thống ghi nhận thêm mã của bản công khai.”
+
+CẢNH 07 | 01:20–01:35 | Toàn cảnh cơ sở dữ liệu
+
+80–86 giây. Cận cảnh documents.id (1) tới download_logs.document_id (0..N) và documents.id (1) tới document_stats.document_id (0..1). Cho ba sự kiện tải xuống xuất hiện lần lượt, trong khi một hàng thống kê duy nhất cập nhật bộ đếm minh họa 1 → 2 → 3. Nhấn mạnh document_stats.document_id vừa là PK vừa là FK.
+86–92 giây. Lùi camera hai nhịp. Giữ documents ở trung tâm, lần lượt mở thêm các cụm với hành lang đi dây riêng.
+• Người dùng và phân loại — users, folders, documents, document_tags, tags.
+• Kho nhóm — workspaces, workspace_members, workspace_invitations.
+• Cộng đồng và chia sẻ — community_submissions, subjects, document_shares.
+• Hoạt động — download_logs, document_stats.
+• Tìm kiếm ngữ nghĩa — document_index_runs, document_chunks.
+92–95 giây. Ở toàn cảnh chỉ cần đọc tên cụm và các bảng chính. Ẩn bớt hàng chi tiết theo mức zoom. Đây là sơ đồ các quan hệ tiêu biểu. Không bịa thêm dây để lấp chỗ trống. Một xung sáng dẫn camera tới document_shares.
+Lời đọc dự kiến — “Một tài liệu có thể phát sinh nhiều lượt tải, nhưng chỉ cần một bản thống kê tổng hợp. Nhờ vậy, hệ thống vừa giữ được lịch sử, vừa có sẵn số liệu để hiển thị.”
+
+CẢNH 08 | 01:35–01:47 | Nếu An bấm gửi hai lần?
+
+Zoom vào document_shares. Cho thấy from_user_id và to_user_id cùng nối về users.id với vai trò người gửi và người nhận. source_document_id nối về documents.id. Đây là lời mời chia sẻ tài liệu trực tiếp, khác với workspace_invitations dùng để mời vào kho.
+95–99 giây. An gửi tài liệu 101 cho Bình. Hiện một dòng (15, 22, 101, pending).
+99–103 giây. Một dòng giống hệt tiến đến ranh giới bảng rồi dừng ở ngoài, nhãn “Đã có lời mời đang chờ”. Bảng vẫn chỉ có một dòng.
+103–107 giây. Đưa điều kiện của chỉ mục lên cạnh bảng, highlight đúng ba cột và điều kiện pending. Nếu trình bày SQL, dùng đúng đoạn sau, xuống dòng theo bề rộng.
+
+CREATE UNIQUE INDEX uq_document_share_pending
+ON document_shares (
+  from_user_id, to_user_id, source_document_id
+)
+WHERE status = 'pending'
+  AND source_document_id IS NOT NULL;
+
+Có thể cho trạng thái dòng cũ chuyển sang accepted và ra khỏi vùng áp dụng của chỉ mục, dòng lịch sử vẫn còn. Không minh họa xóa chỉ mục hoặc khóa hàng.
+Lời đọc dự kiến — “Nếu An bấm gửi hai lần, PostgreSQL chặn lời mời trùng đang chờ. Chỉ mục duy nhất có điều kiện vẫn cho phép giữ lại lịch sử những lời mời đã xử lý.”
+
+CẢNH 09 | 01:47–02:02 | Gõ không dấu vẫn tìm được tài liệu
+
+107–112 giây. Gõ “nop bao” vào ô tìm kiếm. Đưa về câu ở trang 2. Trong documents, mở title A, description B, content C. Cho thấy trigger cập nhật search_vector từ các trường có trọng số.
+112–117 giây. Bỏ dấu bằng unaccent, rồi tách từ với to_tsvector. Hiện bốn từ trích minh họa “han”, “nop”, “bao”, “cao” cùng hàng. Có thể dùng lưới 2 × 2 nếu cần. Tất cả nằm trọn trong khung. Không mô tả đây là toàn bộ tsvector.
+117–122 giây. Chuyển sang “GIN · mô hình chỉ mục đảo”. Hai hàng nop → 101, 135 và bao → 101, 208. Tô cùng màu hai số 101, hợp lại thành “nop & bao → 101”. Đây là mô hình minh họa theo mã tài liệu. Không khẳng định GIN lưu trực tiếp ID nghiệp vụ.
+Lời đọc dự kiến — “An gõ không dấu. Hệ thống chuẩn hóa cả văn bản lẫn từ khóa và ưu tiên tiêu đề khi xếp hạng. Nhờ chỉ mục GIN, hệ thống có thể tìm các tài liệu chứa đồng thời hai từ này.”
+
+CẢNH 10 | 02:02–02:19 | Khi câu hỏi dùng từ khác tài liệu
+
+122–126 giây. Thay truy vấn bằng “Khi nào phải gửi bài?”. Đặt “gửi bài” gần “nộp báo cáo” để làm rõ sự khác biệt trong cách diễn đạt.
+126–132 giây. Zoom vào documents.id (1) tới document_index_runs.document_id (0..N), rồi document_index_runs.id (1) tới document_chunks.run_id (0..N). Dùng nhãn “Khi lập chỉ mục” để cho thấy đây là dữ liệu đã chuẩn bị. Trang 2 tách thành các đoạn. Dịch vụ embedding tạo vector, lưu cùng body, location và run_id = 502 trong document_chunks. Ví dụ [0.12, -0.35, 0.81, …] phải ghi “Vector rút gọn”.
+132–136 giây. Quay lại lúc tra cứu. Chỉ dùng tài liệu An được đọc và lượt lập chỉ mục đang hoạt động, khớp nội dung hiện tại. Vector câu hỏi đi vào sơ đồ điểm minh họa. Gắn nhãn “pgvector · khoảng cách cosine <=>”. Hai nhánh từ khóa và ngữ nghĩa nhập thành danh sách kết quả kết hợp.
+136–139 giây. Mở đúng trang 2 của PDF ban đầu. Vệt bạc hà trở lại vị trí cũ. Giữ câu “Hạn nộp báo cáo là ngày 15 tháng 5.” và nguồn “Đề cương học phần.pdf · Trang 2”. Đây là trích đoạn tìm được.
+Lời đọc dự kiến — “Gửi bài và nộp báo cáo có thể cùng diễn đạt một ý. Hệ thống so sánh vector câu hỏi với các đoạn An được phép đọc, kết hợp kết quả từ khóa, rồi dẫn An về đúng câu trên trang hai.”
+
+CẢNH 11 | 02:19–02:30 | Kiểm chứng lựa chọn thiết kế
+
+139–141 giây. Từ kết quả tìm kiếm, chuyển tới câu hỏi “Tìm đúng tài liệu trong 5 kết quả đầu?”. Hiện nhãn “Hit@5 · 48 câu hỏi có đáp án”.
+141–147 giây. Biểu đồ thanh ngang chung trục 0–100%, ba thanh cùng gốc. Đặt số ở cột bên phải để nhãn 100% không tràn.
+• Từ khóa — 43/48 · 89,6%
+• Vector — 43/48 · 89,6%
+• Kết hợp — 48/48 · 100%
+Chú thích đọc được “Bộ thử nghiệm của đồ án gồm 30 tài liệu và 60 câu hỏi”. Số liệu lấy từ backend/tests/evaluation/reports/hybrid_benchmark.md, mục Hit@5. Không dùng trục cắt ngắn. Không diễn đạt thành độ chính xác 100% trên mọi câu hỏi. Đây là chỉ số tìm tài liệu trong nhóm câu có đáp án, không đánh giá khả năng từ chối khi thiếu bằng chứng.
+147–150 giây. Camera lùi về toàn cảnh ERD với PDF ở trung tâm. Dòng kết “Từ một tệp PDF đến đúng đoạn cần tìm”. Giữ hình cuối đủ lâu, không thêm logo hoặc lời kêu gọi.
+Lời đọc dự kiến — “Trong 48 câu hỏi có đáp án, tìm kiếm kết hợp đưa đúng tài liệu vào năm kết quả đầu ở cả 48 trường hợp.”
+
+4. QUY TẮC BỐ CỤC VÀ CHUYỂN ĐỘNG
+
+• Dựng ở kích thước xuất thật 1920 × 1080. Giữ hình quan trọng trong 90% khung hình, chữ chính trong 80% ở giữa. Cân bằng khoảng trống trên và dưới. Không dồn nội dung lên nửa trên rồi để trống nửa dưới.
+• Tiêu đề nếu cần 48–60 px. Tên bảng cận cảnh 32–38 px. Tên trường và số liệu chính 26–32 px. Chú thích tối thiểu 22–24 px. Tính cỡ chữ sau khi camera zoom. Nếu thiếu chỗ, chia nhịp hoặc phóng cận cảnh.
+• Dùng lưới 8 px. Padding trong bảng 20–28 px. Chiều cao hàng tối thiểu 48 px. Giữa hai bảng có dây nối nên chừa 96–144 px. Giữ tối thiểu 16 px giữa nhãn và nội dung kế bên. Đo chữ sau khi font đã tải, đặc biệt document_index_runs, community_submissions và các câu tiếng Việt.
+• Chiều cao bảng và vùng chứa phải tính cả trường hợp nhiều dòng nhất. Cho các bảng trong một hàng tự tăng chiều cao khi nội dung cần thêm chỗ. Không cắt chữ, giấu overflow, giảm cỡ chữ hàng loạt hoặc dùng dấu … để che lỗi bố cục. Chỉ rút gọn trích đoạn dài có chủ đích.
+• Dùng chung hệ tọa độ cho bảng, mảnh dữ liệu và SVG. Camera biến đổi cả nhóm cùng lúc. Neo dây tại điểm giữa cạnh trái hoặc phải của đúng hàng. Đi dây vuông góc, bo góc nhẹ, dành làn riêng cho các dây song song. Ký hiệu quan hệ, nhãn và đường không che chữ, không chạy xuyên bảng. Đường chỉ xuất hiện sau khi bảng đích đã ổn định hoặc phải cập nhật điểm neo liên tục.
+• Không đặt badge sát hoặc đè lên mép bảng như lỗi ở bản cũ. Không để dây đứt nét đi qua chữ pending. Không để từ “cao” rơi khỏi khung chuẩn hóa. Không để dòng kết luận, nguồn hoặc khối SQL đè lên sơ đồ khi chuyển cảnh.
+• Mỗi nhịp chỉ tập trung vào một quan hệ hoặc một nhóm dữ liệu. Khi cần đọc chi tiết, ưu tiên 2–4 bảng rõ nét. Camera di chuyển 0,7–1,2 giây, dây vẽ 0,45–0,8 giây, mảnh dữ liệu chạy 0,5–0,9 giây. Chuyển động tăng giảm tốc nhẹ. Khi đọc số liệu, giữ camera đứng yên.
+• Bản sau khi duyệt dùng lời đọc tiếng Việt bình tĩnh, rõ chữ. Không đưa toàn bộ lời đọc lên màn hình. Nhạc nền nhẹ nếu có, hiệu ứng âm thanh nhỏ khi nối khóa, ghi bản ghi và chặn trùng. Không để âm thanh lấn lời đọc.
+
+5. ĐẦU RA VÀ KIỂM TRA
+
+Ở bước hiện tại, tạo storyboard trực quan gồm 11 cảnh với đúng mốc thời gian. Mỗi cảnh cần hình bố cục thật, lời đọc và mô tả camera. Đưa ghi chú sản xuất ra ngoài khung hình video. Với cảnh 03, 04, 07 và 10, cho xem cả các trạng thái trung gian ngoài hình kết thúc để tôi xác nhận đường đi của dữ liệu. Ghi rõ các ví dụ minh họa và các số liệu thực nghiệm. Nếu cần giản lược, bớt các trường phụ, giữ nguyên câu chuyện và các quan hệ chính.
+
+Sau khi tôi duyệt storyboard, khi triển khai video hãy dùng các thành phần HTML/SVG chỉnh sửa được, timeline có thể tua tới bất kỳ thời điểm nào và cho kết quả ổn định. Kiểm tra hình ở đầu, giữa, cuối mỗi cảnh và giữa các chuyển động phức tạp. Chạy kiểm tra layout, contrast và runtime có sẵn của HyperFrames. Xem trực tiếp ảnh snapshot ở độ phân giải xuất, sửa lỗi rồi kiểm tra lại. Không bỏ qua cảnh báo chồng lấn bằng cách đánh dấu toàn cảnh là cho phép tràn. Giữ bản cũ, cho tôi xem preview bản mới trước khi xuất MP4.
+
+Bây giờ chỉ hoàn thành storyboard và dừng để tôi duyệt.

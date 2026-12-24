@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.services.document_lifecycle import check_annotation_access
 from app.core.database import get_db
 from app.core.dependencies import get_current_user
 from app.models.note import Note
@@ -19,6 +20,7 @@ async def list_notes(db: AsyncSession = Depends(get_db), current_user: User = De
 
 @router.post("/", response_model=NoteOut, status_code=status.HTTP_201_CREATED)
 async def create_note(payload: NoteCreate, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    await check_annotation_access(db, payload.document_id, current_user.id)
     note = Note(document_id=payload.document_id, user_id=current_user.id, note=payload.note)
     db.add(note)
     await db.commit()
@@ -32,6 +34,7 @@ async def update_note(note_id: int, payload: NoteUpdate, db: AsyncSession = Depe
     note = result.scalar_one_or_none()
     if not note:
         raise HTTPException(status_code=404, detail="Không tìm thấy ghi chú")
+    await check_annotation_access(db, note.document_id, current_user.id)
     note.note = payload.note
     await db.commit()
     await db.refresh(note)
@@ -44,5 +47,6 @@ async def delete_note(note_id: int, db: AsyncSession = Depends(get_db), current_
     note = result.scalar_one_or_none()
     if not note:
         raise HTTPException(status_code=404, detail="Không tìm thấy ghi chú")
+    await check_annotation_access(db, note.document_id, current_user.id)
     await db.delete(note)
     await db.commit()

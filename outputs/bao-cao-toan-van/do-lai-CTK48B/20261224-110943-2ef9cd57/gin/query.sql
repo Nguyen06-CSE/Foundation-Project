@@ -1,0 +1,1 @@
+SELECT d.* FROM documents d WHERE d.is_deleted=false AND d.search_vector @@ websearch_to_tsquery('simple',unaccent(%(s)s)) AND d.workspace_id IS NULL AND d.owner_id=1 ORDER BY ts_rank(d.search_vector,websearch_to_tsquery('simple',unaccent(%(s)s))) DESC,d.id LIMIT 20

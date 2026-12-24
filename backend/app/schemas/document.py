@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from app.schemas.tag import TagOut
-from app.services.file_service import get_file_url
+from pydantic import field_serializer
 
 
 
@@ -39,7 +39,24 @@ class DocumentOwnerOut(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-class DocumentOut(DocumentBase):
+class ProcessingOut(BaseModel):
+    run_id: int
+    state: str
+    stage: Optional[str] = None
+    chunks_total: int = 0
+    vectors_stored: int = 0
+    batch_current: Optional[int] = None
+    batches_total: Optional[int] = None
+    reason_code: Optional[str] = None
+    retry_at: Optional[datetime] = None
+    server_time: datetime
+    heartbeat_at: Optional[datetime] = None
+    heartbeat_stale: bool = False
+    last_progress_at: Optional[datetime] = None
+    can_retry: bool = False
+
+
+class DocumentListOut(DocumentBase):
     id: int
     owner_id: int
     owner: Optional[DocumentOwnerOut] = None
@@ -50,13 +67,13 @@ class DocumentOut(DocumentBase):
     thumbnail_path: Optional[str] = None
     markdown_path: Optional[str] = None
     checksum: str
-    content: Optional[str] = None
+    preview_text: Optional[str] = None
     # Đổi alias thành serialization_alias để Pydantic đọc doc.metadata_ từ ORM
     metadata_: Optional[dict] = Field(default=None, serialization_alias="metadata")
-    search_vector: Optional[str] = None
     is_important: bool = False
     is_deleted: bool = False
     deleted_at: Optional[datetime] = None
+    purge_at: Optional[datetime] = None
     is_orphaned: bool = False
     orphaned_at: Optional[datetime] = None
     trash_source: Optional[str] = None
@@ -70,20 +87,39 @@ class DocumentOut(DocumentBase):
     download_count: int = 0
     share_count: int = 0
     personal_view_count: int = 0
+    index_status: Optional[str] = None
+    processing: Optional[ProcessingOut] = None
     created_at: datetime
     updated_at: Optional[datetime] = None
     tags: list[TagOut] = Field(default_factory=list)
 
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
-    @field_validator("file_path", "thumbnail_path", "markdown_path", mode="before")
+    @field_validator("metadata_", mode="before")
     @classmethod
-    def convert_to_public_url(cls, v: Optional[str]) -> Optional[str]:
-        if not v:
+    def normalize_metadata(cls, v):
+        if v is None or isinstance(v, dict):
             return v
-        if isinstance(v, str) and v.startswith("__") and v.endswith("__"):
-            return v
-        return get_file_url(v)
+        if isinstance(v, list):
+            merged: dict = {}
+            for item in v:
+                if isinstance(item, dict):
+                    merged.update(item)
+            return merged or None
+        return None
+
+    @field_serializer("file_path", "thumbnail_path", "markdown_path")
+    def protected_url(self, value, info):
+        if not value or value == "__bundle__":
+            return value
+        scope = self.workspace_id if self.workspace_id is not None else "personal"
+        asset = {"file_path": "file", "thumbnail_path": "thumbnail", "markdown_path": "markdown"}
+        return f"documents/{self.id}/content/{scope}/{asset[info.field_name]}"
+
+
+class DocumentOut(DocumentListOut):
+    content: Optional[str] = None
+    search_vector: Optional[str] = None
 
 
 # Aliases tương thích
@@ -92,11 +128,12 @@ DocumentDetailResponse = DocumentOut
 
 
 class PaginatedDocuments(BaseModel):
-    items: list[DocumentOut]
+    items: list[DocumentListOut]
     total: int
     page: int
     page_size: int
     total_pages: int
+    has_more: bool = False
 
 
 class SkippedFileOut(BaseModel):

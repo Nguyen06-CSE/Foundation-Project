@@ -1,6 +1,7 @@
+import { DocumentImage } from "@/components/shared/documents/DocumentImage";
 // src/components/shared/FileDocumentCard.tsx
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, memo } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { FileIcon } from "@/components/shared/documents/FileIcon";
@@ -10,6 +11,7 @@ import { getThumbnailUrl } from "@/utils/getThumbnailUrl";
 import { useHoverExpand } from "@/hooks/useHoverExpand";
 import { cn } from "@/utils/cn";
 import { getActivityHeat } from "@/utils/activityHeat";
+import { ProcessingProgress } from "./ProcessingProgress";
 
 // ======================================================
 // Helpers & Themes (giữ nguyên)
@@ -178,7 +180,7 @@ const CODE_EXTENSIONS = [
 // Component
 // ======================================================
 
-export function FileDocumentCard({
+export const FileDocumentCard = memo(function FileDocumentCard({
   document,
   onAction,
   basePath = "/personal/documents",
@@ -325,9 +327,11 @@ export function FileDocumentCard({
             isExpanded ? (
               /* Chế độ Quick Look: giữ nguyên tỉ lệ ngang, cho phép dài tự nhiên để lăn chuột */
               <div className="flex min-h-full w-full items-center justify-center bg-gray-900/5">
-                <img
+                <DocumentImage
                   src={thumbnailUrl}
                   alt={document.name}
+                  loading="lazy"
+                  decoding="async"
                   onLoad={checkScrollable}
                   onError={() => setImageError(true)}
                   className="block h-auto w-full select-none object-contain"
@@ -335,14 +339,16 @@ export function FileDocumentCard({
               </div>
             ) : (
               /* Chế độ Card bình thường: ép vào khung cố định và cắt phần dư phía dưới */
-              <img
+              <DocumentImage
                 src={thumbnailUrl}
                 alt={document.name}
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
                 onError={() => setImageError(true)}
               />
             )
-          ) : isCode && (document as any).content ? (
+          ) : isCode && (document.preview_text || (document as any).content) ? (
             <div
               className={cn(
                 "w-full bg-gray-900 text-green-400 p-3 pt-9 font-mono leading-snug text-left transition-opacity",
@@ -352,7 +358,7 @@ export function FileDocumentCard({
               )}
             >
               <pre className="whitespace-pre-wrap break-words">
-                {(document as any).content
+                {(document.preview_text || (document as any).content || "")
                   .split("\n")
                   .slice(0, isExpanded ? 120 : 6)
                   .join("\n")}
@@ -422,6 +428,15 @@ export function FileDocumentCard({
             <span className="h-1 w-1 rounded-full bg-gray-300" />
             <span>{document.updatedAt}</span>
           </p>
+          <ProcessingProgress
+            processing={document.processing}
+            status={document.index_status || document.processing_status}
+          />
+          {document.owner?.name && (
+            <p className="mt-1 truncate text-[11px] font-medium text-primary-600">
+              Từ: {document.owner.name}
+            </p>
+          )}
         </div>
 
         {/* Tags */}
@@ -526,4 +541,4 @@ export function FileDocumentCard({
         )}
     </>
   );
-}
+});

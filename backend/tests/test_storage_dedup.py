@@ -1,38 +1,13 @@
 import pytest
-from unittest.mock import MagicMock
-from app.services.file_service import remove_file_if_unreferenced
+from app.services.storage_cleanup import managed_key
 
 
-@pytest.mark.asyncio
-async def test_remove_file_if_unreferenced(monkeypatch):
-    mock_db = MagicMock()
-    mock_safe_remove = MagicMock()
-    monkeypatch.setattr("app.services.file_service.safe_remove", mock_safe_remove)
-
-    # Trường hợp 1: Còn bản ghi khác tham chiếu (count = 1) -> Không xóa vật lý
-    class FakeResultReferenced:
-        def scalar(self):
-            return 1
-
-    async def fake_execute_ref(*args, **kwargs):
-        return FakeResultReferenced()
-
-    mock_db.execute = fake_execute_ref
-    await remove_file_if_unreferenced(mock_db, "storage/6/test.pdf", exclude_doc_ids={1})
-    assert mock_safe_remove.call_count == 0
-
-    # Trường hợp 2: Không còn ai tham chiếu (count = 0) -> Xóa vật lý
-    class FakeResultUnreferenced:
-        def scalar(self):
-            return 0
-
-    async def fake_execute_unref(*args, **kwargs):
-        return FakeResultUnreferenced()
-
-    mock_db.execute = fake_execute_unref
-    await remove_file_if_unreferenced(mock_db, "storage/6/test.pdf", exclude_doc_ids={1})
-    assert mock_safe_remove.call_count == 1
-    mock_safe_remove.assert_called_once_with("storage/6/test.pdf")
+@pytest.mark.parametrize("path", [
+    "__bundle__", "storage/temp/foo.md", "storage/avatars/1.jpg",
+    "storage/6/../thumbnails/1.jpg", "storage/6/manual.pdf", "https://other.test/storage/thumbnails/1.jpg",
+])
+def test_only_managed_document_keys_can_be_collected(path):
+    assert managed_key(path) is None
 
 
 def test_personal_documents_filter_isolation(client, fake_session):
@@ -48,7 +23,7 @@ async def test_local_storage_save_and_url(tmp_path, monkeypatch):
     """Xác nhận khi chạy ở chế độ local thì file được ghi vào đĩa local và URL trả về dạng relative"""
     import io
     from fastapi import UploadFile
-    from app.services.file_service import save_upload_file, get_file_url, safe_remove
+    from app.services.file_service import save_upload_file, safe_remove
     from app.core.config import settings
 
     monkeypatch.setattr(settings, "STORAGE_BACKEND", "local")
@@ -66,8 +41,7 @@ async def test_local_storage_save_and_url(tmp_path, monkeypatch):
         assert Path(file_key).exists()
         assert Path(file_key).read_bytes() == file_content
 
-        url = get_file_url(file_key)
-        assert url == file_key.lstrip('/')
+        assert managed_key(file_key) == file_key
     finally:
         safe_remove(file_key)
         assert not Path(file_key).exists()

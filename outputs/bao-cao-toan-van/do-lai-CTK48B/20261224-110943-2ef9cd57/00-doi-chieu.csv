@@ -1,0 +1,25 @@
+﻿Trang cũ → mới,Trước,Sau,Lý do và bằng chứng
+1–8 → 1–8,Bìa và đề cương có mục 7.,"Giữ phần đầu, bìa phụ in riêng. Số 1–9 trùng với danh mục cuối.",Theo mẫu Khoa và xác nhận của nhóm.
+9–11 → 9–10,Mục lục có số trang cũ.,"33 mục, 10 hình và 28 bảng đã đối chiếu, số trang dùng trường PAGEREF.",Đổi bố cục và số thứ tự.
+12 → 11,Có nhận định đã thử với một số ít người.,"Ghi rõ chưa khảo sát người dùng, nêu điều kiện thử tổng hợp.",Chủ dự án xác nhận.
+14–18 → 13–16,Nguồn Drive gắn với quyền chia sẻ và có chỗ lẫn GIN với tìm nội dung.,"Dùng nguồn Drive cho bộ lọc, phân biệt tìm nội dung với tăng tốc đối sánh.","Nguồn [1]–[3], [7]."
+"17 → 16, 38",EXCLUDE đặt cạnh xung đột phiên bản.,Ràng buộc loại trừ kiểm tra khoảng sự kiện chồng lấn. Phiên bản dùng khóa dòng và UNIQUE.,"environment/schema.sql, excl_activity_window."
+19–27 → 17–23,"Khái niệm nhập môn dài, ví dụ SQL chưa đúng lược đồ.","Rút gọn phần cơ bản, thêm MVCC, Read Committed, đọc kế hoạch và quan hệ với khóa.",Tài liệu [5]–[14] và cấu hình thật.
+28–30 → 24–28,UC và ADR chỉ xuất hiện dưới dạng mã.,"Thêm sơ đồ vai trò, đặc tả UC01, UC02, UC04, UC07. Bỏ mã ADR khó hiểu.",docs/requirements/use-cases và router.
+33–36 → 29–32,"ERD thiếu môn học, hồ sơ, nhật ký.","Hai sơ đồ liên kết qua documents, giải thích khóa ngoại và xử lý xóa.",environment/schema.sql.
+37–43 → 33–43,"Mục có đuôi a/b, nội dung dự phòng và quyền lặp lại.","Đánh lại số, phân biệt vector nội dung, cache câu hỏi và hạn mức.","index_worker.py, evidence_search.py, embedding_query_cache."
+"40 → 39, 57–58","Tên CSV bị dịch, số liệu cũ lẫn trung vị và từng lượt.","Dùng stats/abc.csv cho đối chứng mới, stats/integrated.csv cho phép đo riêng.",CSV và script kèm theo.
+"45–47 → 44, 62–63",Bảng 11 cũ tự đặt lại số nguồn.,Bỏ bảng đối chiếu sai. Bảng 11 mới nói về dữ liệu lập chỉ mục. Thêm danh mục 19 nguồn thống nhất.,Nguồn lý thuyết tách khỏi nhật ký đo.
+48–51 → 45–47,Đọc version_no từ documents.,"Khóa tài liệu trước, đọc số phiên bản từ document_versions. Hai yêu cầu cho 200 và 409.","document_versions.py, test_document_lifecycle_http.py."
+"12, 51, 59 → 11, 47, 60",Thiếu diễn biến phép thử hoàn tác.,Mô tả lỗi FK và V2–V6. Không gọi dữ liệu tham chiếu thử là chức năng yêu thích.,test_postgresql_pa3.py và test_document_lifecycle_http.py.
+"28–34, 59 → 27, 30, 35, 48",Kho học liệu chưa có kiểm thử chi tiết.,"Nộp, nộp trùng, sai quyền, từ chối, mất nguồn và mười cặp yêu cầu duyệt.","library/flow.json, http/flow5.log."
+"48, 57 → 49",Mô tả dùng chung tệp chưa đếm trực tiếp.,"Tách hai tệp thử, đếm tham chiếu và kiểm tra trước, sau tác vụ dọn.",storage/references.csv.
+59 → 50,Chín trường hợp dễ hiểu thành chín lần giải tán.,"Một ma trận chín tài liệu. Bốn chuyển thùng rác, năm xóa khỏi nhóm.",test_dissolution_matrix.
+"35, 39 → 35, 51",Chỉ diễn giải cơ chế khóa khi chia sẻ.,Thêm lỗi mới. 11 lượt nhận có bản sao nhưng HTTP 500. Một lượt thu hồi trước không tạo bản sao.,"tests/share6.log, tests/shares.csv."
+"52–53 → 52, 55","Hình 7 có dấu trang, Hình 8 chưa phân tích ký tự lỗi.",Cắt vùng hiển thị và phóng to bằng Word. Hai hình nay là Hình 9 và 10.,"Đã kiểm tra bản kết xuất, chưa quy nguyên nhân cho phông."
+"23, 38, 52 → 22, 36, 52–53",Chưa có đối chứng GIN cùng dữ liệu.,"10.000 tài liệu, bốn cụm từ, 21 lượt mỗi điều kiện, thời gian và khối đệm.",gin/results.csv và kế hoạch JSON.
+53–54 → 54,45/48 dễ hiểu là đánh giá độc lập.,"Tập đánh giá 21/24, 19/24, 21/24. Tách hiệu chỉnh, thiếu căn cứ và quyền.",retrieval/verified/hybrid_benchmark.json.
+"12, 53 → 46, 55",Thiếu phạm vi OCR và bằng chứng Preorder.,"Kiểm tra 28 tệp, tái hiện lỗi chia đoạn trên tệp gốc. Phân biệt trích xuất với sinh văn bản.","ocr/files.csv, ocr/preorder.json."
+"12, 39–40, 55, 59 → 11, 39, 57–58, 60","Phép thử trước ghi 601 lệnh, 218,611 và 8,277 ms.","So sánh dựng lại gồm 101/1/1 lệnh và 109,620 / 10,339 / 10,359 ms ở lô 100.","Thiết kế vòng lặp mới khác bản cũ, không so tốc độ giữa hai đợt."
+56–58 → 56–59,"Lặp nhận xét biên tập, thiếu số đo HTTP.","Tách bộ đếm, hàm, khung nhìn vật hóa. Bổ sung 576 yêu cầu có đo thời gian.","http/load.csv, không tính 192 yêu cầu làm nóng."
+59–60 → 60–61,Hướng phát triển đứng riêng.,"Đưa vào mục 5.2. Dành ưu tiên cho lỗi phản hồi, OCR và tính đầy đủ của câu trả lời.",Khớp giới hạn thực nghiệm.

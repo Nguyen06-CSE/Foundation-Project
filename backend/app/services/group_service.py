@@ -15,7 +15,7 @@ from app.models.folder_tag import FolderTag
 from app.models.tag import Tag
 from app.models.workspace import Workspace
 from app.models.workspace_member import WorkspaceMember
-from app.utils.checksum import compute_file_checksum
+from app.services.document_lifecycle import check_group_open, transition
 
 
 async def get_member_permission(
@@ -49,6 +49,7 @@ async def require_member(db: AsyncSession, workspace_id: int, user_id: int) -> s
 
 
 async def require_full_permission(db: AsyncSession, workspace_id: int, user_id: int) -> None:
+    await check_group_open(db, workspace_id)
     perm = await require_member(db, workspace_id, user_id)
     workspace = await db.get(Workspace, workspace_id)
     if not workspace or workspace.is_deleted:
@@ -57,12 +58,13 @@ async def require_full_permission(db: AsyncSession, workspace_id: int, user_id: 
         raise HTTPException(403, "Bạn không có quyền thực hiện hành động này")
     
 async def require_write_permission(db: AsyncSession, workspace_id: int, user_id: int) -> None:
+    await check_group_open(db, workspace_id)
     perm = await require_member(db, workspace_id, user_id)
     workspace = await db.get(Workspace, workspace_id)
     if not workspace or workspace.is_deleted:
         raise HTTPException(404, "Không tìm thấy nhóm")
-    # Cho phép nếu là owner, hoặc permission_level là 'write' hoặc 'full'
-    if perm not in ["write", "full"] and workspace.owner_id != user_id:
+    # Cho phép nếu là owner, hoặc permission_level là 'full'
+    if perm != "full" and workspace.owner_id != user_id:
         raise HTTPException(403, "Bạn không có quyền chỉnh sửa/tạo dữ liệu trong nhóm này")
 
 
@@ -72,6 +74,7 @@ async def require_owner(db: AsyncSession, workspace_id: int, user_id: int) -> Wo
         raise HTTPException(404, "Không tìm thấy nhóm")
     if workspace.owner_id != user_id:
         raise HTTPException(403, "Chỉ chủ nhóm mới có quyền thực hiện")
+    await check_group_open(db, workspace_id)
     return workspace
 
 
@@ -96,14 +99,19 @@ async def _copy_document_tags(db: AsyncSession, source_id: int, target_id: int) 
 async def share_document_to_group(
     db: AsyncSession, document_id: int, workspace_id: int, sharer_id: int
 ) -> Document:
-    src_doc = await db.get(Document, document_id)
+    src_doc = await db.get(Document, document_id, with_for_update=True, populate_existing=True)
     if (
         not src_doc
         or src_doc.owner_id != sharer_id
         or src_doc.workspace_id is not None
+        or src_doc.is_public
         or src_doc.is_deleted
     ):
         raise HTTPException(404, "Không tìm thấy tài liệu")
+
+    src_meta = dict(src_doc.metadata_) if isinstance(src_doc.metadata_, dict) else {}
+    src_meta["is_shared"] = True
+    src_doc.metadata_ = src_meta
 
     new_doc = Document(
         owner_id=sharer_id,
@@ -120,9 +128,38 @@ async def share_document_to_group(
         checksum=src_doc.checksum,
         content=src_doc.content,
         metadata_=src_doc.metadata_,
+        is_bundle=src_doc.is_bundle,
     )
     db.add(new_doc)
     await db.flush()
+    if src_doc.is_bundle:
+        children_res = await db.execute(
+            select(Document).where(
+                Document.bundle_parent_id == src_doc.id,
+                Document.is_deleted == False,
+            )
+        )
+        for child in children_res.scalars().all():
+            db.add(
+                Document(
+                    owner_id=sharer_id,
+                    workspace_id=workspace_id,
+                    bundle_parent_id=new_doc.id,
+                    source_document_id=child.id,
+                    title=child.title,
+                    description=child.description,
+                    category_id=child.category_id,
+                    file_path=child.file_path,
+                    thumbnail_path=child.thumbnail_path,
+                    markdown_path=child.markdown_path,
+                    file_type=child.file_type,
+                    file_size=child.file_size,
+                    checksum=child.checksum,
+                    content=child.content,
+                    metadata_=child.metadata_,
+                )
+            )
+        await db.flush()
     await _copy_document_tags(db, src_doc.id, new_doc.id)
     await db.commit()
     await db.refresh(new_doc)
@@ -132,28 +169,44 @@ async def share_document_to_group(
 async def save_to_personal(
     db: AsyncSession, document_id: int, workspace_id: int, user_id: int
 ) -> Document:
-    src_doc = await db.get(Document, document_id)
+    await transition(db, workspace_id, user_id, "save")
+    src_doc = await db.get(Document, document_id, with_for_update=True, populate_existing=True)
     if not src_doc or src_doc.workspace_id != workspace_id or src_doc.is_deleted:
         raise HTTPException(404, "Không tìm thấy tài liệu")
+    # The document lock may have blocked until after the cancellation/save deadline.
+    await transition(db, workspace_id, user_id, "save")
+    saved = await db.scalar(select(Document).where(
+        Document.owner_id == user_id, Document.workspace_id.is_(None),
+        Document.source_document_id == document_id, Document.is_public.is_(False),
+        Document.is_deleted.is_(False), Document.bundle_parent_id.is_(None),
+        Document.is_bundle == src_doc.is_bundle,
+    ).order_by(Document.id).limit(1).with_for_update(of=Document))
+    if saved:
+        await db.commit()
+        return saved
 
-    new_doc = Document(
-        owner_id=user_id,
-        workspace_id=None,
-        source_document_id=src_doc.id,
-        title=src_doc.title,
-        description=src_doc.description,
-        category_id=src_doc.category_id,
-        file_path=src_doc.file_path,
-        thumbnail_path=src_doc.thumbnail_path,
-        markdown_path=src_doc.markdown_path,
-        file_type=src_doc.file_type,
-        file_size=src_doc.file_size,
-        checksum=src_doc.checksum,
-        content=src_doc.content,
-        metadata_=src_doc.metadata_,
-    )
+    def copy_file_record(source, parent=None):
+        return Document(
+            owner_id=user_id, workspace_id=None, source_document_id=source.id,
+            title=source.title, description=source.description, category_id=source.category_id,
+            file_path=source.file_path, thumbnail_path=source.thumbnail_path,
+            markdown_path=source.markdown_path, file_type=source.file_type,
+            file_size=source.file_size, checksum=source.checksum, content=source.content,
+            metadata_=source.metadata_, is_bundle=source.is_bundle, bundle_parent_id=parent,
+        )
+
+    new_doc = copy_file_record(src_doc)
     db.add(new_doc)
     await db.flush()
+    if src_doc.is_bundle:
+        children = (await db.scalars(select(Document).where(
+            Document.bundle_parent_id == document_id, Document.workspace_id == workspace_id,
+            Document.is_deleted.is_(False),
+        ).order_by(Document.id).with_for_update(of=Document))).all()
+        if not children:
+            raise HTTPException(409, "Gói không còn tệp để lưu")
+        db.add_all([copy_file_record(child, new_doc.id) for child in children])
+        new_doc.file_size = sum(child.file_size or 0 for child in children)
 
     tags_result = await db.execute(
         select(Tag)
@@ -162,7 +215,7 @@ async def save_to_personal(
     )
     for src_tag in tags_result.scalars().all():
         existing = await db.execute(
-            select(Tag).where(Tag.owner_id == user_id, Tag.name == src_tag.name)
+            select(Tag).where(Tag.owner_id == user_id, Tag.workspace_id.is_(None), Tag.name == src_tag.name)
         )
         personal_tag = existing.scalar_one_or_none()
         if not personal_tag:
@@ -220,20 +273,3 @@ async def share_folder_to_group(
         db.add(FolderTag(folder_id=group_folder.id, tag_id=tag_id))
     await db.commit()
     return len(docs)
-
-
-async def mark_group_document_deleted(db: AsyncSession, document: Document) -> None:
-    now = datetime.utcnow()
-    document.is_deleted = True
-    document.deleted_at = now
-    if document.is_bundle:
-        children_result = await db.execute(
-            select(Document).where(
-                Document.bundle_parent_id == document.id,
-                Document.is_deleted == False
-            )
-        )
-        for child in children_result.scalars().all():
-            child.is_deleted = True
-            child.deleted_at = now
-    await db.commit()

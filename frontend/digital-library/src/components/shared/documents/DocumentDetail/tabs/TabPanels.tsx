@@ -1,5 +1,6 @@
 // src/components/shared/documents/DocumentDetail/tabs/TabPanels.tsx
 
+import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Activity } from "lucide-react";
 import EmptyState from "@/components/shared/feedback/EmptyState";
@@ -11,7 +12,8 @@ const ACTION_LABELS: Record<string, string> = {
   DOCUMENT_VIEWED: "đã xem tài liệu",
   DOCUMENT_DOWNLOADED: "đã tải xuống tài liệu",
   DOCUMENT_SAVED: "đã lưu về cá nhân",
-  DOCUMENT_SHARED: "đã chia sẻ vào nhóm",
+  DOCUMENT_SHARED: "đã chia sẻ tài liệu",
+  DOCUMENT_RECEIVED: "đã nhận tài liệu chia sẻ",
   DOCUMENT_CONTRIBUTED: "đã đóng góp vào kho học liệu",
   DOCUMENT_RENAMED: "đã đổi tên",
   DOCUMENT_DELETED: "đã xóa tài liệu",
@@ -30,6 +32,7 @@ const ACTION_COLORS: Record<string, string> = {
   DOCUMENT_UPLOADED: "bg-green-500",
   DOCUMENT_SAVED: "bg-teal-500",
   DOCUMENT_SHARED: "bg-orange-500",
+  DOCUMENT_RECEIVED: "bg-indigo-500",
   DOCUMENT_CONTRIBUTED: "bg-amber-500",
   DOCUMENT_DELETED: "bg-red-400",
   DOCUMENT_RESTORED: "bg-emerald-400",
@@ -43,13 +46,19 @@ const ACTION_COLORS: Record<string, string> = {
 /**
  * TabDescription - Hiển thị mô tả chi tiết của tài liệu
  */
-export function TabDescription({ description }: { description: string }) {
+interface TabDescriptionProps {
+  description: string;
+  children?: ReactNode;
+}
+
+export function TabDescription({ description, children }: TabDescriptionProps) {
   return (
     <div>
       <h3 className="text-sm font-semibold text-gray-900 mb-3">
         Mô tả chi tiết
       </h3>
       <p className="text-sm text-gray-600 leading-relaxed">{description}</p>
+      {children}
     </div>
   );
 }

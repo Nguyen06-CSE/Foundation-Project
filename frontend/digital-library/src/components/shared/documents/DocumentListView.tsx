@@ -1,3 +1,4 @@
+import { DocumentImage } from "@/components/shared/documents/DocumentImage";
 // src/components/shared/documents/DocumentListView.tsx
 
 import { useState } from "react";
@@ -61,6 +62,8 @@ export function DocumentListView({
   permission = "view",
   extraItems,
   onToggleBundle,
+  selectedIds = [],
+  onToggleSelect,
 }: DocumentListViewProps) {
   const navigate = useNavigate();
   const [imageErrors, setImageErrors] = useState<
@@ -167,7 +170,7 @@ export function DocumentListView({
     }
   };
 
-  if (isLoading) {
+  if (isLoading && documents.length === 0) {
     return (
       <div className="rounded-xl border border-gray-200 bg-white overflow-hidden shadow-xs divide-y divide-gray-100">
         {Array.from({ length: 6 }).map((_, i) => (
@@ -304,6 +307,8 @@ export function DocumentListView({
           return (
             <div key={doc.id} className="flex flex-col">
               <div
+                id={`doc-${doc.id}`}
+                data-document-context-target
                 onClick={(e) => {
                   if (isBundle && onToggleBundle) {
                     handleToggleBundle(e, doc.id);
@@ -312,7 +317,7 @@ export function DocumentListView({
                   }
                 }}
                 className={cn(
-                  "group grid grid-cols-12 gap-3 px-4 py-3 items-center transition-all cursor-pointer",
+                  "group grid grid-cols-12 gap-3 px-4 py-3 items-center transition-all cursor-pointer rounded-lg",
                   heat.level > 0
                     ? `${heat.cardBg} ${heat.hoverBg}`
                     : isBundle
@@ -322,6 +327,18 @@ export function DocumentListView({
               >
                 {/* Tên tài liệu & Preview */}
                 <div className="col-span-6 md:col-span-5 flex items-center gap-3 min-w-0">
+                  {onToggleSelect && (
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.some((id) => String(id) === String(doc.id))}
+                      onChange={() => {}}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleSelect(doc.id);
+                      }}
+                      className="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 cursor-pointer shrink-0"
+                    />
+                  )}
                   {isBundle && onToggleBundle ? (
                     <button
                       onClick={(e) => handleToggleBundle(e, doc.id)}
@@ -351,7 +368,7 @@ export function DocumentListView({
                     {isBundle ? (
                       <Package className="h-5 w-5 text-purple-600" />
                     ) : thumbnailUrl ? (
-                      <img
+                      <DocumentImage
                         src={thumbnailUrl}
                         alt={doc.title}
                         className="h-full w-full object-cover"
@@ -513,7 +530,7 @@ export function DocumentListView({
                       onAction={(action: DocumentAction) =>
                         onAction?.(action, doc.id)
                       }
-                      extraItems={extraItems}
+                      extraItems={typeof extraItems === "function" ? extraItems(String(doc.id)) : extraItems}
                     />
                   )}
                 </div>
@@ -535,6 +552,8 @@ export function DocumentListView({
                       return (
                         <div
                           key={childDoc.id}
+                          id={`doc-${childDoc.id}`}
+                          data-document-context-target
                           onClick={() => handleRowClick(childDoc)}
                           className="group grid grid-cols-12 gap-3 px-3 py-2 items-center hover:bg-white rounded-lg transition-colors cursor-pointer mr-2"
                         >
@@ -546,7 +565,7 @@ export function DocumentListView({
                               )}
                             >
                               {cThumbnail ? (
-                                <img
+                                <DocumentImage
                                   src={cThumbnail}
                                   alt={childDoc.title}
                                   className="h-full w-full object-cover"
@@ -624,7 +643,7 @@ export function DocumentListView({
                                 onAction={(action) =>
                                   onAction?.(action, childDoc.id)
                                 }
-                                extraItems={extraItems}
+                                extraItems={typeof extraItems === "function" ? [] : extraItems}
                               />
                             )}
                           </div>

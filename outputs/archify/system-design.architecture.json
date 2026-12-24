@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Kiến trúc Hệ thống End-to-End — Foundation Project",
+    "output": "outputs/system-design.html",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "main-request",
+        "label": "Luồng Request chính",
+        "focus": ["client", "auth", "api", "orm", "postgres"],
+        "note": "Từ Web Client qua FastAPI, kiểm tra JWT/RBAC và truy vấn PostgreSQL bất đồng bộ."
+      },
+      {
+        "id": "storage-and-jobs",
+        "label": "Lưu trữ & Tác vụ nền",
+        "focus": ["api", "scheduler", "storage", "worker"],
+        "note": "Lưu trữ tệp khử trùng lặp SHA-256 và điều phối lập chỉ mục nền."
+      },
+      {
+        "id": "semantic-rag",
+        "label": "Tìm kiếm Ngữ nghĩa & RAG",
+        "focus": ["worker", "embedding", "postgres"],
+        "note": "Index Worker gọi Embedding Provider và cập nhật chỉ mục vector vào pgvector."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "frontend",
+      "label": "Web Client",
+      "sublabel": "React + Vite + TS",
+      "pos": [40, 260],
+      "size": [156, 64]
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "label": "Auth & RBAC",
+      "sublabel": "JWT + Quyền 3 kho",
+      "pos": [280, 100],
+      "size": [168, 64],
+      "tag": "Student / Teacher / Admin"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "FastAPI Server",
+      "sublabel": "Routers + Services",
+      "pos": [280, 260],
+      "size": [168, 64]
+    },
+    {
+      "id": "scheduler",
+      "type": "backend",
+      "label": "Job Scheduler",
+      "sublabel": "APScheduler",
+      "pos": [280, 440],
+      "size": [168, 64]
+    },
+    {
+      "id": "orm",
+      "type": "backend",
+      "label": "SQLAlchemy Async",
+      "sublabel": "AsyncSession + asyncpg",
+      "pos": [560, 260],
+      "size": [172, 64]
+    },
+    {
+      "id": "storage",
+      "type": "cloud",
+      "label": "Local Storage",
+      "sublabel": "SHA-256 Dedup + Files",
+      "pos": [560, 440],
+      "size": [172, 64]
+    },
+    {
+      "id": "embedding",
+      "type": "external",
+      "label": "Embedding Provider",
+      "sublabel": "OpenAI-compatible API",
+      "pos": [840, 100],
+      "size": [180, 64]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "PostgreSQL + pgvector",
+      "sublabel": "tsvector + Vector + Data",
+      "pos": [840, 260],
+      "size": [180, 64]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Index Worker",
+      "sublabel": "Chunking + Embedding",
+      "pos": [840, 440],
+      "size": [180, 64]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Localhost-First Runtime (Foundation Project)",
+      "wraps": ["auth", "api", "scheduler", "orm", "storage", "postgres", "worker"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "client-to-api",
+      "from": "client",
+      "to": "api",
+      "label": "HTTPS / REST",
+      "variant": "emphasis"
+    },
+    {
+      "id": "api-to-auth",
+      "from": "api",
+      "to": "auth",
+      "label": "Xác thực JWT",
+      "variant": "security"
+    },
+    {
+      "id": "api-to-orm",
+      "from": "api",
+      "to": "orm",
+      "label": "Truy vấn Async"
+    },
+    {
+      "id": "api-to-scheduler",
+      "from": "api",
+      "to": "scheduler",
+      "label": "Tác vụ định kỳ",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelDy": 24
+    },
+    {
+      "id": "api-to-storage",
+      "from": "api",
+      "to": "storage",
+      "label": "Đọc / Ghi tệp"
+    },
+    {
+      "id": "orm-to-postgres",
+      "from": "orm",
+      "to": "postgres",
+      "label": "SQL + pgvector",
+      "variant": "emphasis"
+    },
+    {
+      "id": "worker-to-postgres",
+      "from": "worker",
+      "to": "postgres",
+      "label": "Job & Chunks"
+    },
+    {
+      "id": "worker-to-storage",
+      "from": "worker",
+      "to": "storage",
+      "label": "Đọc Markdown",
+      "variant": "dashed"
+    },
+    {
+      "id": "worker-to-embedding",
+      "from": "worker",
+      "to": "embedding",
+      "label": "Gọi Embedding",
+      "variant": "dashed",
+      "fromSide": "right",
+      "toSide": "right",
+      "via": [[1055, 472], [1055, 132]],
+      "labelAt": [1005, 360]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Giao diện & API",
+      "items": [
+        "React + Vite + TypeScript giao tiếp qua REST API",
+        "FastAPI xử lý bất đồng bộ, tách biệt router và service"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Bảo mật & 3 Kho",
+      "items": [
+        "Xác thực JWT và phân quyền theo vai trò + kho lưu trữ",
+        "PostgreSQL kiểm tra ràng buộc nghiệp vụ (DBAPIError)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Dữ liệu & AI/RAG",
+      "items": [
+        "PostgreSQL lưu metadata, tsvector (FTS) và pgvector",
+        "Index Worker chạy nền, khử trùng tệp bằng SHA-256"
+      ]
+    }
+  ]
+}

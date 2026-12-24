@@ -1,0 +1,86 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Luồng Upload, Khử trùng SHA-256 & Chia sẻ",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "upload-dedup",
+        "label": "Upload & SHA-256",
+        "focus": ["user", "api_hash", "scope_check", "local_storage", "pg_db"],
+        "note": "Băm SHA-256 ngay khi nhận tệp, kiểm tra trùng lặp và lưu vào Local Storage gắn container."
+      },
+      {
+        "id": "conflict-stop",
+        "label": "Trùng lặp & Tái sử dụng",
+        "focus": ["scope_check", "conflict_409", "pg_db"],
+        "note": "Trùng cùng kho bị chặn HTTP 409; trùng kho khác chỉ ghi DB trỏ chung file_path."
+      },
+      {
+        "id": "share-library",
+        "label": "Chia sẻ & Học liệu",
+        "focus": ["pg_db", "share_user", "share_group", "submit_lib", "admin_approve"],
+        "note": "Chia sẻ cá nhân, vào nhóm hoặc duyệt lên kho học liệu đều dùng chung tệp vật lý gốc."
+      }
+    ]
+  },
+  "lanes": [
+    { "id": "client", "label": "Người dùng & API Upload" },
+    { "id": "storage", "label": "Khử trùng lặp & Lưu trữ" },
+    { "id": "exception", "label": "Xử lý Trùng Phạm vi", "variant": "exception" },
+    { "id": "library", "label": "Kho Học liệu Cộng đồng" }
+  ],
+  "phases": [
+    { "id": "intake", "label": "1. Tiếp nhận & Băm", "fromCol": 0, "toCol": 1 },
+    { "id": "dedup", "label": "2. Khử trùng & Lưu file", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "distribute", "label": "3. Lưu DB & Chia sẻ", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "groups": [
+    { "id": "sis_group", "label": "Single-Instance Storage", "lane": "storage", "fromCol": 2, "toCol": 4, "variant": "emphasis" },
+    { "id": "lib_group", "label": "Duyệt cộng đồng", "lane": "library", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["user", "api_hash", "scope_check", "local_storage", "pg_db", "share_group"],
+  "nodes": [
+    { "id": "user", "lane": "client", "col": 0, "type": "external", "label": "Người dùng", "sublabel": "tải tệp lên", "width": 124 },
+    { "id": "api_hash", "lane": "client", "col": 1, "type": "backend", "label": "API Upload", "sublabel": "băm SHA-256", "tag": "POST /upload", "width": 134 },
+    { "id": "scope_check", "lane": "storage", "col": 2, "type": "security", "label": "Check Phạm vi", "sublabel": "trùng user/nhóm?", "width": 134 },
+    { "id": "conflict_409", "lane": "exception", "col": 2, "type": "security", "label": "Chặn HTTP 409", "sublabel": "DUPLICATE / TRASH", "tag": "không ghi mới", "width": 136 },
+    { "id": "local_storage", "lane": "storage", "col": 3, "type": "cloud", "label": "Container Storage", "sublabel": "/storage/{id}/{uuid}", "tag": "local volume", "width": 144 },
+    { "id": "pg_db", "lane": "storage", "col": 4, "type": "database", "label": "PostgreSQL pg18", "sublabel": "lưu DB + OCR nền", "tag": "trỏ file_path", "width": 140 },
+    { "id": "share_user", "lane": "client", "col": 5, "type": "backend", "label": "Chia sẻ Cá nhân", "sublabel": "POST /shares", "width": 136 },
+    { "id": "share_group", "lane": "storage", "col": 5, "type": "backend", "label": "Chia sẻ Nhóm", "sublabel": "gắn workspace_id", "width": 136 },
+    { "id": "submit_lib", "lane": "library", "col": 4, "type": "frontend", "label": "Gửi Học liệu", "sublabel": "trạng thái pending", "width": 140 },
+    { "id": "admin_approve", "lane": "library", "col": 5, "type": "security", "label": "Admin Duyệt", "sublabel": "is_public = true", "tag": "chung file gốc", "width": 136 }
+  ],
+  "edges": [
+    { "id": "e_upload", "from": "user", "to": "api_hash", "label": "gửi tệp", "variant": "default" },
+    { "id": "e_hash_check", "from": "api_hash", "to": "scope_check", "label": "SHA-256", "variant": "emphasis" },
+    { "id": "e_dup_scope", "from": "scope_check", "to": "conflict_409", "label": "trùng", "variant": "security", "role": "error" },
+    { "id": "e_new_file", "from": "scope_check", "to": "local_storage", "label": "chưa có", "variant": "emphasis" },
+    { "id": "e_save_db", "from": "local_storage", "to": "pg_db", "label": "file_key", "variant": "emphasis" },
+    { "id": "e_reuse_file", "from": "scope_check", "to": "pg_db", "label": "trùng khác kho: trỏ cũ", "variant": "dashed", "role": "branch" },
+    { "id": "e_share_user", "from": "pg_db", "to": "share_user", "label": "chung file", "variant": "default", "role": "branch" },
+    { "id": "e_share_group", "from": "pg_db", "to": "share_group", "label": "chung file", "variant": "emphasis" },
+    { "id": "e_submit_lib", "from": "pg_db", "to": "submit_lib", "label": "đóng góp", "variant": "default", "role": "branch" },
+    { "id": "e_approve_lib", "from": "submit_lib", "to": "admin_approve", "label": "duyệt", "variant": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Khử trùng lặp SHA-256",
+      "items": [
+        "Trùng cùng kho: chặn HTTP 409 (DUPLICATE / IN_TRASH)",
+        "Trùng khác kho: chỉ lưu DB, trỏ chung file_path cũ"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Container & Chia sẻ",
+      "items": [
+        "DB chạy PostgreSQL pg18; tệp lưu local /storage",
+        "Chia sẻ cá nhân, nhóm, học liệu không nhân bản tệp"
+      ]
+    }
+  ]
+}

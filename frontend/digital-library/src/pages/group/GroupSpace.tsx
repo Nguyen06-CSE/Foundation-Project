@@ -15,7 +15,7 @@ import { groupTagService } from "@/services/tagService";
 import { groupFolderService } from "@/services/folderService";
 
 import { cn } from "@/utils/cn";
-import { formatRelativeDate } from "@/utils/formatDate";
+import PendingDissolution from "./components/PendingDissolution";
 
 import type { GroupTab } from "./types/groupSpace.types";
 import { TAB_LABELS } from "./types/groupSpace.types";
@@ -26,13 +26,7 @@ import SettingsTab from "./components/tabs/SettingsTab";
 import TrashTab from "./components/tabs/TrashTab";
 import DocumentsTab from "./components/tabs/DocumentsTab";
 import SimpleShareModal from "./components/modals/SimpleShareModal";
-import ShareFolderModal from "./components/modals/ShareFolderModal";
-import InviteModal from "./components/modals/InviteModal";
-
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { documentService } from "@/services/documentService";
-import { folderService } from "@/services/folderService";
-import { useToastStore } from "@/stores/toastStore";
+import GroupInviteModal from "./components/modals/GroupInviteModal";
 
 import { useGroupSpace } from "./hooks/useGroupSpace";
 import { GroupFolderModalContainer } from "./components/modals/GroupFolderModalContainer";
@@ -75,9 +69,12 @@ export default function GroupSpace() {
     workspaceLoading,
     workspaceError,
     docsLoading,
+    isFetching,
     foldersLoading,
+    documents,
     folders,
     members,
+    uploaders,
     invitations,
     isOwner,
     permission,
@@ -109,64 +106,14 @@ export default function GroupSpace() {
     selectedFolderId,
     handleSelectFolder,
     groups,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    isError,
+    total,
   } = useGroupSpace();
 
   useHighlightElement("highlight_doc");
-
-  const { addToast } = useToastStore();
-
-  const { data: personalDocsData } = useQuery({
-    queryKey: ["personal-documents-share"],
-    queryFn: () => documentService.getAll({ page: 1, page_size: 100 }),
-    enabled: shareModal === "documents",
-  });
-
-  const { data: personalFolders = [] } = useQuery({
-    queryKey: ["personal-folders-share"],
-    queryFn: () => folderService.getAll(),
-    enabled: shareModal === "folder",
-  });
-
-  const shareDocumentsMutation = useMutation({
-    mutationFn: (documentIds: number[]) =>
-      groupService.shareDocuments(groupId, documentIds),
-    onSuccess: (data: any) => {
-      queryClient.invalidateQueries({ queryKey: ["group-documents", groupId] });
-      queryClient.invalidateQueries({ queryKey: ["group", groupId] });
-      addToast({
-        message: `Đã chia sẻ ${data?.shared_count ?? "các"} tài liệu vào nhóm thành công.`,
-        variant: "success",
-      });
-      setShareModal(null);
-    },
-    onError: () => {
-      addToast({
-        message: "Chia sẻ tài liệu thất bại, vui lòng thử lại.",
-        variant: "error",
-      });
-    },
-  });
-
-  const shareFolderMutation = useMutation({
-    mutationFn: (folderId: number) =>
-      groupService.shareFolder(groupId, folderId),
-    onSuccess: (data: any) => {
-      queryClient.invalidateQueries({ queryKey: ["group-documents", groupId] });
-      queryClient.invalidateQueries({ queryKey: ["group-folders", groupId] });
-      queryClient.invalidateQueries({ queryKey: ["group", groupId] });
-      addToast({
-        message: `Đã chia sẻ thư mục (${data?.shared_count ?? 0} tài liệu) vào nhóm thành công.`,
-        variant: "success",
-      });
-      setShareModal(null);
-    },
-    onError: () => {
-      addToast({
-        message: "Chia sẻ thư mục thất bại, vui lòng thử lại.",
-        variant: "error",
-      });
-    },
-  });
 
   if (workspaceLoading) {
     return (
@@ -196,6 +143,10 @@ export default function GroupSpace() {
         </Button>
       </div>
     );
+  }
+
+  if (workspace.is_dissolving) {
+    return <PendingDissolution key={groupId} workspace={workspace} owner={isOwner} canSave={canManageDocuments} />;
   }
 
   return (
@@ -250,13 +201,6 @@ export default function GroupSpace() {
         )}
       </Card>
 
-      {workspace.is_dissolving && workspace.dissolve_at && (
-        <div className="rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm font-medium text-orange-700">
-          Nhóm này sẽ bị giải tán vào{" "}
-          {formatRelativeDate(workspace.dissolve_at)}. Hãy lưu tài liệu bạn cần.
-        </div>
-      )}
-
       {/* Tabs chuyển đổi giữa các màn hình của Group */}
       <div className="mx-auto flex w-max flex-wrap items-center gap-1.5 rounded-xl border border-gray-200/60 bg-gray-100/80 p-1.5">
         {(Object.keys(TAB_LABELS) as GroupTab[])
@@ -285,6 +229,7 @@ export default function GroupSpace() {
           selectedFolderId={selectedFolderId}
           onSelectFolder={handleSelectFolder}
           isLoading={docsLoading || foldersLoading}
+          isFetching={isFetching}
           permission={permission}
           isOwner={isOwner}
           groupId={groupId}
@@ -310,9 +255,14 @@ export default function GroupSpace() {
           setSelectedUploadTime={setSelectedUploadTime}
           selectedAccessTime={selectedAccessTime}
           setSelectedAccessTime={setSelectedAccessTime}
-          members={members}
+          members={uploaders}
           selectedUploaderId={selectedUploaderId}
           setSelectedUploaderId={setSelectedUploaderId}
+          hasNextPage={hasNextPage}
+          isFetchingNextPage={isFetchingNextPage}
+          fetchNextPage={fetchNextPage}
+          isError={isError}
+          total={total}
         />
       )}
 
@@ -332,9 +282,11 @@ export default function GroupSpace() {
           onDissolve={() =>
             groupService
               .dissolve(groupId)
-              .then(() =>
-                queryClient.invalidateQueries({ queryKey: ["group", groupId] }),
-              )
+              .then(async () => {
+                await queryClient.invalidateQueries({ queryKey: ["group", groupId] });
+                await queryClient.invalidateQueries({ queryKey: ["groups"] });
+                await queryClient.invalidateQueries({ queryKey: ["my-invitations"] });
+              })
           }
         />
       )}
@@ -450,22 +402,23 @@ export default function GroupSpace() {
       {shareModal === "documents" && (
         <SimpleShareModal
           title="Chia sẻ từ kho cá nhân"
-          documents={personalDocsData?.items ?? []}
-          isSharing={shareDocumentsMutation.isPending}
+          documents={documents}
+          groupId={groupId}
+          mode="documents"
           onClose={() => setShareModal(null)}
-          onShare={(docIds) => shareDocumentsMutation.mutate(docIds)}
         />
       )}
       {shareModal === "folder" && (
-        <ShareFolderModal
-          folders={personalFolders}
-          isSharing={shareFolderMutation.isPending}
+        <SimpleShareModal
+          title="Chia sẻ cả thư mục"
+          documents={documents}
+          groupId={groupId}
+          mode="folder"
           onClose={() => setShareModal(null)}
-          onShare={(folderId) => shareFolderMutation.mutate(folderId)}
         />
       )}
       {shareModal === "invite" && (
-        <InviteModal groupId={groupId} onClose={() => setShareModal(null)} />
+        <GroupInviteModal groupId={groupId} onClose={() => setShareModal(null)} />
       )}
 
       {/* Modal Xác nhận xóa thư mục nhóm */}

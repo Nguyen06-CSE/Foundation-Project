@@ -14,8 +14,10 @@ export default function GroupDocumentDetailPage() {
   const currentUser = useAuthStore((state) => state.user);
 
   // 1. Fetch thông tin workspace & thành viên để kiểm tra quyền hạn
-  const { data: workspace } = useQuery({
+  const { data: workspace, isError } = useQuery({
     queryKey: ["group", groupId],
+    refetchInterval: 15000,
+    retry: false,
     queryFn: () => groupService.getById(groupId),
     enabled: !isNaN(groupId),
   });
@@ -32,14 +34,17 @@ export default function GroupDocumentDetailPage() {
     currentMember?.is_owner ??
     (!!workspace?.owner_id && workspace.owner_id === currentUser?.id);
   const permission = currentMember?.permission_level ?? "view";
-  const canManageDocuments = isOwner || permission === "full";
+  const canManageDocuments = !workspace?.is_dissolving && (isOwner || permission === "full");
+  if (isError) return <p role="alert">Bạn không còn quyền truy cập nhóm.</p>;
+  if (!workspace) return <p className="text-sm text-gray-500">Đang kiểm tra quyền truy cập nhóm…</p>;
 
   return (
     <DocumentDetail
       documentId={numericDocId}
+      readOnly={workspace.is_dissolving}
 
       // Đẩy các hàm API của groupService vào
-      fetchDocumentFn={(dId) => groupService.getDocumentById(groupId, dId)}
+      fetchDocumentFn={(dId, fromSearch) => groupService.getDocumentById(groupId, dId, fromSearch)}
       updateDocumentFn={(dId, data) => groupService.updateDocument(groupId, dId, data)}
       deleteDocumentFn={(dId) => groupService.deleteDocument(groupId, dId)}
       updateTagsFn={(dId, tagIds) => groupService.updateTags(groupId, dId, tagIds)}

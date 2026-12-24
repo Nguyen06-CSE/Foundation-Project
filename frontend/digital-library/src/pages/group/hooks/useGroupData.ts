@@ -41,8 +41,16 @@ export function useGroupData(groupId: number) {
 
   const { data: workspace, isLoading: workspaceLoading, isError: workspaceError } = useQuery({
     queryKey: ["group", groupId],
+    refetchInterval: 15000,
+    retry: false,
     queryFn: () => groupService.getById(groupId),
     enabled: !isNaN(groupId),
+  });
+
+  const { data: uploaders = [] } = useQuery({
+    queryKey: ["group-uploaders", groupId],
+    queryFn: () => groupService.getUploaders(groupId),
+    enabled: !!workspace,
   });
 
   const { data: members = [] } = useQuery({
@@ -64,7 +72,7 @@ export function useGroupData(groupId: number) {
   const { data: trash = [] } = useQuery({
     queryKey: ["group-trash", groupId],
     queryFn: () => groupService.getTrash(groupId),
-    enabled: isOwner,
+    enabled: isOwner && !workspace?.is_dissolving,
   });
 
   const createTagMutation = useMutation({
@@ -88,7 +96,7 @@ export function useGroupData(groupId: number) {
     workspace, workspaceLoading, workspaceError,
     members, invitations, groups: cachedGroups,
     workspaceTags, fileTypes, groupTags,
-    isOwner, permission, canManageDocuments, trash,
+    isOwner, permission, canManageDocuments, trash, uploaders,
     createTagMutation, handleCreateGroupTag,
   };
 }

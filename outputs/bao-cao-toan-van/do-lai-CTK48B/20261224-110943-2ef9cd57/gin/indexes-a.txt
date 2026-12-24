@@ -1,0 +1,1 @@
+[('CREATE INDEX idx_documents_title_trgm ON public.documents USING gin (title gin_trgm_ops)',)]

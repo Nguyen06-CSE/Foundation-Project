@@ -1,0 +1,44 @@
+Thu Dec 24 11:10:23 +07 2026
+2ef9cd5782a4e60709e2f235c081850d2faf7c03
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+hw.memsize: 34359738368
+hw.ncpu: 10
+machdep.cpu.brand_string: Apple M1 Pro
+29.10.1 10 8319438848
+Python 3.11.17
+asyncpg                0.29.0
+psycopg2-binary        2.9.9
+SQLAlchemy             2.0.31
+                                                             version                                                              
+----------------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg12+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+(1 row)
+
+ version_num  
+--------------
+ f6a7b8c9d0e1
+(1 row)
+
+  extname   | extversion 
+------------+------------
+ plpgsql    | 1.0
+ pg_trgm    | 1.6
+ unaccent   | 1.1
+ vector     | 0.8.7
+ btree_gist | 1.8
+(5 rows)
+
+         name          |    setting     | unit 
+-----------------------+----------------+------
+ effective_cache_size  | 524288         | 8kB
+ fsync                 | on             | 
+ jit                   | on             | 
+ max_parallel_workers  | 8              | 
+ shared_buffers        | 16384          | 8kB
+ synchronous_commit    | on             | 
+ transaction_isolation | read committed | 
+ work_mem              | 4096           | kB
+(8 rows)
+

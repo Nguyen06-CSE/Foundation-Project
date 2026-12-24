@@ -1,0 +1,5 @@
+# cd frontend/digital-library && npm run build — 2026-12-03T04:57Z
+# tsc -b && vite build (production)
+✓ 3551 modules transformed.
+✓ built in 833ms
+# Không lỗi TypeScript; chỉ còn cảnh báo chunk > 500 kB có sẵn của dự án.

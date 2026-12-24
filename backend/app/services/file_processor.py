@@ -2,20 +2,24 @@
 from __future__ import annotations
 
 import logging
+import os
 import re
 from pathlib import Path
 from typing import Optional
 
+from app.core.demo_logger import demo_warning
+from app.core.config import ROOT_DIR
+
 logger = logging.getLogger(__name__)
 
-STORAGE_DIR = Path("storage")
+STORAGE_DIR = ROOT_DIR / "storage"
 THUMBNAIL_DIR = STORAGE_DIR / "thumbnails"
 MARKDOWN_DIR = STORAGE_DIR / "markdowns"
 THUMBNAIL_DIR.mkdir(parents=True, exist_ok=True)
 MARKDOWN_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def generate_markdown(file_path: str, doc_id: int) -> Optional[str]:
+def generate_markdown(file_path: str, doc_id: int | str) -> Optional[str]:
     """
     Convert file sang Markdown. Với file text/code thì bọc trong block code.
     """
@@ -53,11 +57,19 @@ def generate_markdown(file_path: str, doc_id: int) -> Optional[str]:
         return f"storage/markdowns/{doc_id}.md"
 
     except Exception as e:
-        logger.warning(f"generate_markdown skip doc_id={doc_id}: {e}")
+        # ============================================================
+        # REGION: DEMO LOGGING - DOCUMENT PROCESSING WARNING
+        # ============================================================
+        demo_warning("⚠️ Một số trang cần OCR nên Markdown chưa được tạo đầy đủ")
+        # ============================================================
+        # END REGION: DEMO LOGGING - DOCUMENT PROCESSING WARNING
+        # ============================================================
+        if os.getenv("DEMO_MODE", "").lower() not in {"1", "true", "yes", "on"}:
+            logger.warning(f"generate_markdown skip doc_id={doc_id}: {e}")
         return None
 
 
-def extract_first_image_from_markdown(markdown_path: str, doc_id: Optional[int] = None) -> Optional[str]:
+def extract_first_image_from_markdown(markdown_path: str, doc_id: Optional[int | str] = None) -> Optional[str]:
     """
     Tìm ảnh đầu tiên trong file Markdown (nếu có).
     Hỗ trợ cả cú pháp Markdown ![alt](url) và thẻ HTML <img src="url">.
@@ -196,7 +208,7 @@ def extract_text(file_path: str, mime_type: str) -> str:
     return ""
 
 
-def create_thumbnail(file_path: str, mime_type: str, doc_id: int, page_number: int = 1) -> Optional[str]:
+def create_thumbnail(file_path: str, mime_type: str, doc_id: int | str, page_number: int = 1) -> Optional[str]:
     """
     Tạo thumbnail JPG. Trả về đường dẫn tương đối hoặc None nếu không hỗ trợ.
     - PDF: render trang chỉ định
@@ -215,7 +227,9 @@ def create_thumbnail(file_path: str, mime_type: str, doc_id: int, page_number: i
             from pdf2image import convert_from_path
             images = convert_from_path(str(path), first_page=page_number, last_page=page_number, dpi=150)
             if images:
-                images[0].convert("RGB").save(str(out_path), "JPEG", quality=85)
+                pdf_img = images[0].convert("RGB")
+                pdf_img.thumbnail((400, 600))  # Giữ tỉ lệ, chiều rộng tối đa khoảng 400px
+                pdf_img.save(str(out_path), "JPEG", quality=85)
                 return f"storage/thumbnails/{doc_id}.jpg"
 
         elif group == "image":

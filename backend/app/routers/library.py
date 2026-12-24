@@ -10,13 +10,14 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response, status
 from fastapi.responses import FileResponse, StreamingResponse
-from sqlalchemy import select, func, or_, and_, desc, asc, insert, update
+from sqlalchemy import select, text, func, or_, and_, desc, asc, insert, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import s3_client, settings
 from app.core.database import get_db
 from app.core.dependencies import get_current_user, get_optional_user, verify_faculty_access
+from app.core.roles import GLOBAL_ADMIN, is_admin, is_global_admin
 from app.models.user import User
 from app.models.faculty import Faculty
 from app.models.subject import Subject
@@ -24,6 +25,13 @@ from app.models.document import Document
 from app.models.document_stats import DocumentStats
 from app.models.document_rating import DocumentRating
 from app.models.community_submission import CommunitySubmission
+from app.services.document_lifecycle import check_group_open
+from app.services.group_service import require_full_permission
+from app.services.document_archive import document_archive
+from sqlalchemy.orm import aliased
+
+PublishedSource = aliased(Document)
+from app.core.demo_logger import demo_info
 from app.models.download_log import DownloadLog
 from app.models.document_tag import document_tags
 from app.models.tag import Tag
@@ -42,6 +50,7 @@ from app.schemas.library import (
     RatingOut,
     SubjectUpdate,
     SubmissionCreate,
+    BulkSubmissionCreate,
     SubmissionOut,
     SubmissionRejectPayload,
     CommunityDocumentOut,
@@ -73,45 +82,16 @@ async def copy_file_local(src_path: str, dst_dir: str, filename: str) -> str:
 @router.get("/faculties/", response_model=List[FacultyLibraryOut])
 async def get_faculties(db: AsyncSession = Depends(get_db)):
     """Lấy danh sách khoa kèm số môn và số tài liệu công khai."""
-    query = (
-        select(
-            Faculty.id,
-            Faculty.code,
-            Faculty.name,
-            func.count(func.distinct(Subject.id)).label("subject_count"),
-            func.count(
-                func.distinct(
-                    func.nullif(
-                        and_(Document.is_public == True, Document.is_deleted == False),
-                        False,
-                    )
-                )
-            ).label("document_count"),
-        )
-        .outerjoin(Subject, Subject.faculty_id == Faculty.id)
-        .outerjoin(
-            Document,
-            and_(
-                Document.subject_id == Subject.id,
-                Document.is_public == True,
-                Document.is_deleted == False,
-            ),
-        )
-        .group_by(Faculty.id)
-        .order_by(Faculty.name.asc())
-    )
+    query = text("""
+        SELECT f.id, f.code, f.name, count(s.id) AS subject_count,
+               coalesce(sum(cs.document_count), 0) AS document_count
+        FROM faculties f
+        LEFT JOIN subjects s ON s.faculty_id = f.id
+        LEFT JOIN community_subject_stats cs ON cs.subject_id = s.id
+        GROUP BY f.id ORDER BY f.name
+    """)
     result = await db.execute(query)
-    rows = result.all()
-    return [
-        FacultyLibraryOut(
-            id=r[0],
-            code=r[1],
-            name=r[2],
-            subject_count=r[3] or 0,
-            document_count=r[4] or 0,
-        )
-        for r in rows
-    ]
+    return [FacultyLibraryOut(**row) for row in result.mappings()]
 
 
 @router.get("/faculties/{faculty_id}/subjects/", response_model=List[SubjectOut])
@@ -120,62 +100,17 @@ async def get_subjects_by_faculty(
     db: AsyncSession = Depends(get_db),
 ):
     """Lấy danh sách môn học theo khoa kèm số tài liệu và điểm đánh giá trung bình."""
-    # Subquery điểm đánh giá
-    ratings_sq = (
-        select(
-            Document.subject_id,
-            func.avg(DocumentRating.stars).label("avg_rating"),
-        )
-        .join(DocumentRating, DocumentRating.document_id == Document.id)
-        .where(Document.is_public == True, Document.is_deleted == False)
-        .group_by(Document.subject_id)
-        .subquery()
-    )
-
-    query = (
-        select(
-            Subject,
-            func.count(
-                func.distinct(
-                    func.nullif(
-                        and_(Document.is_public == True, Document.is_deleted == False),
-                        False,
-                    )
-                )
-            ).label("document_count"),
-            func.coalesce(ratings_sq.c.avg_rating, 0.0).label("avg_rating"),
-        )
-        .outerjoin(
-            Document,
-            and_(
-                Document.subject_id == Subject.id,
-                Document.is_public == True,
-                Document.is_deleted == False,
-            ),
-        )
-        .outerjoin(ratings_sq, ratings_sq.c.subject_id == Subject.id)
-        .where(Subject.faculty_id == faculty_id)
-        .group_by(Subject.id, ratings_sq.c.avg_rating)
-        .order_by(Subject.name.asc())
-    )
-
-    result = await db.execute(query)
-    rows = result.all()
-    subjects_out = []
-    for subject, doc_count, avg_rate in rows:
-        subjects_out.append(
-            SubjectOut(
-                id=subject.id,
-                faculty_id=subject.faculty_id,
-                code=subject.code,
-                name=subject.name,
-                description=subject.description,
-                document_count=doc_count or 0,
-                avg_rating=round(float(avg_rate or 0.0), 1),
-                created_at=subject.created_at,
-            )
-        )
-    return subjects_out
+    rows = await db.execute(text("""
+        SELECT s.id, s.faculty_id, s.code, s.name, s.description, s.created_at,
+               coalesce(cs.document_count, 0) AS document_count,
+               coalesce(cs.avg_rating, 0) AS avg_rating
+        FROM subjects s LEFT JOIN community_subject_stats cs ON cs.subject_id = s.id
+        WHERE s.faculty_id = :faculty_id ORDER BY s.name
+    """), {"faculty_id": faculty_id})
+    return [
+        SubjectOut(**dict(row, avg_rating=round(float(row["avg_rating"]), 1)))
+        for row in rows.mappings().all()
+    ]
 
 
 @router.get("/subjects/{subject_id}/documents/", response_model=PaginatedCommunityDocuments)
@@ -205,12 +140,14 @@ async def get_documents_by_subject(
             DownloadLog.document_id,
             func.count(DownloadLog.id).label("download_count"),
         )
+        .where(DownloadLog.action.in_([ActivityAction.DOWNLOADED, "download"]))
         .group_by(DownloadLog.document_id)
         .subquery()
     )
 
     base_filter = [
         Document.is_public == True,
+        Document.bundle_parent_id.is_(None),
         Document.is_deleted == False,
         Document.subject_id == subject_id,
     ]
@@ -327,7 +264,10 @@ async def get_community_document(
             DownloadLog.document_id,
             func.count(DownloadLog.id).label("download_count"),
         )
-        .where(DownloadLog.document_id == document_id)
+        .where(
+            DownloadLog.document_id == document_id,
+            DownloadLog.action.in_([ActivityAction.DOWNLOADED, "download"]),
+        )
         .group_by(DownloadLog.document_id)
         .subquery()
     )
@@ -406,6 +346,8 @@ async def download_community_document(
             ActivityAction.DOWNLOADED, "library", None, None, 0,
         )
 
+    if doc.is_bundle:
+        return await document_archive(db, [doc], "goi_hoc_lieu")
     file_path = doc.file_path
     if not file_path:
         raise HTTPException(status_code=404, detail="Tài liệu không có tệp tin đính kèm")
@@ -485,12 +427,14 @@ async def search_community_documents(
             DownloadLog.document_id,
             func.count(DownloadLog.id).label("download_count"),
         )
+        .where(DownloadLog.action.in_([ActivityAction.DOWNLOADED, "download"]))
         .group_by(DownloadLog.document_id)
         .subquery()
     )
 
     filters = [
         Document.is_public == True,
+        Document.bundle_parent_id.is_(None),
         Document.is_deleted == False,
     ]
 
@@ -663,9 +607,23 @@ async def save_community_document_to_personal(
         checksum=src_doc.checksum,
         content=src_doc.content,
         metadata_=src_doc.metadata_,
+        is_bundle=src_doc.is_bundle,
     )
     db.add(new_doc)
     await db.flush()
+    if src_doc.is_bundle:
+        children = (await db.scalars(select(Document).where(
+            Document.bundle_parent_id == src_doc.id, Document.is_public.is_(True),
+            Document.is_deleted.is_(False),
+        ).order_by(Document.id).with_for_update(of=Document))).all()
+        if not children:
+            raise HTTPException(409, "Gói không có tệp để lưu")
+        for child in children:
+            db.add(Document(owner_id=current_user.id, source_document_id=child.id,
+                            bundle_parent_id=new_doc.id, title=child.title, file_path=child.file_path,
+                            thumbnail_path=child.thumbnail_path, markdown_path=child.markdown_path,
+                            file_type=child.file_type, file_size=child.file_size,
+                            checksum=child.checksum, content=child.content))
 
     # Sao chép tags
     tags_result = await db.execute(
@@ -794,8 +752,8 @@ async def delete_rating(
     if not rating or rating.document_id != document_id:
         raise HTTPException(status_code=404, detail="Không tìm thấy đánh giá")
 
-    is_admin = current_user.role in ["faculty_admin", "school_admin", "system_admin"]
-    if rating.user_id != current_user.id and not is_admin:
+    is_adm = is_admin(current_user.role)
+    if rating.user_id != current_user.id and not is_adm:
         raise HTTPException(status_code=403, detail="Bạn không có quyền xóa đánh giá này")
 
     await db.delete(rating)
@@ -812,10 +770,23 @@ async def submit_document_to_library(
 ):
     """Gửi yêu cầu đóng góp tài liệu từ kho cá nhân/nhóm vào kho cộng đồng."""
     src_doc = await db.get(Document, payload.source_document_id)
+    if src_doc and src_doc.workspace_id:
+        await require_full_permission(db, src_doc.workspace_id, current_user.id)
     if not src_doc or src_doc.is_deleted:
         raise HTTPException(status_code=404, detail="Tài liệu nguồn không tồn tại")
     if src_doc.owner_id != current_user.id:
         raise HTTPException(status_code=403, detail="Bạn chỉ có thể đóng góp tài liệu do bạn sở hữu")
+
+    existing_pending = (
+        await db.execute(
+            select(CommunitySubmission).where(
+                CommunitySubmission.source_document_id == src_doc.id,
+                CommunitySubmission.status == "pending",
+            )
+        )
+    ).scalar_one_or_none()
+    if existing_pending:
+        raise HTTPException(status_code=409, detail="Tài liệu này đang chờ duyệt")
 
     subject = await db.get(Subject, payload.subject_id)
     if not subject:
@@ -835,27 +806,41 @@ async def submit_document_to_library(
     db.add(submission)
     await db.flush()
 
-    # Tạo thông báo cho faculty_admin của khoa hoặc system_admin
+    # Tạo thông báo cho faculty_admin của khoa hoặc system_admin / school_admin
     admins_res = await db.execute(
         select(User).where(
             or_(
                 and_(User.role == "faculty_admin", User.faculty_id == subject.faculty_id),
-                User.role == "system_admin",
+                User.role.in_(list(GLOBAL_ADMIN)),
             )
         )
     )
     admins = admins_res.scalars().all()
+    submitter_label = current_user.full_name or current_user.username
     for admin in admins:
+        if admin.id == current_user.id:
+            continue
         notif = Notification(
             user_id=admin.id,
             type="community_submission_received",
             document_id=src_doc.id,
-            message=f"Có tài liệu mới chờ duyệt: {src_doc.title}",
+            message=f"{submitter_label} đóng góp tài liệu chờ duyệt: {src_doc.title}"[:255],
+            link=f"/library/admin/submissions?status=pending&highlight_submission={submission.id}",
         )
         db.add(notif)
 
     await db.commit()
     await db.refresh(submission)
+
+    # ============================================================
+    # REGION: DEMO LOGGING - COMMUNITY SUBMISSION
+    # ============================================================
+    demo_info(f"📚 Đã gửi học liệu lên cộng đồng: {src_doc.title}")
+    demo_info("⏳ Học liệu đang chờ Admin duyệt")
+    # ============================================================
+    # END REGION: DEMO LOGGING - COMMUNITY SUBMISSION
+    # ============================================================
+
     background_tasks.add_task(
         _log_activity, db, payload.source_document_id, current_user.id,
         ActivityAction.CONTRIBUTED, "library", None, None, 0,
@@ -882,6 +867,107 @@ async def submit_document_to_library(
     )
 
 
+@router.post("/submissions/bulk")
+async def submit_documents_bulk_to_library(
+    payload: BulkSubmissionCreate,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Đóng góp hàng loạt nhiều tài liệu vào kho cộng đồng."""
+    subject = await db.get(Subject, payload.subject_id)
+    if not subject:
+        raise HTTPException(status_code=404, detail="Môn học không tồn tại")
+
+    doc_ids = list(dict.fromkeys(payload.source_document_ids))
+    succeeded: list[int] = []
+    failed: list[dict] = []
+    created_subs: list[tuple[CommunitySubmission, Document]] = []
+
+    for doc_id in doc_ids:
+        src_doc = await db.get(Document, doc_id)
+        if not src_doc or src_doc.is_deleted:
+            failed.append({"id": doc_id, "reason": "Tài liệu không tồn tại"})
+            continue
+        if src_doc.workspace_id:
+            await require_full_permission(db, src_doc.workspace_id, current_user.id)
+        elif src_doc.owner_id != current_user.id:
+            failed.append({"id": doc_id, "reason": "Bạn không có quyền đóng góp"})
+            continue
+
+        existing = (
+            await db.execute(
+                select(CommunitySubmission).where(
+                    CommunitySubmission.source_document_id == src_doc.id,
+                    CommunitySubmission.status == "pending",
+                )
+            )
+        ).scalar_one_or_none()
+        if existing:
+            failed.append({"id": doc_id, "reason": "Đang chờ duyệt"})
+            continue
+
+        sub = CommunitySubmission(
+            source_document_id=src_doc.id,
+            submitter_id=current_user.id,
+            subject_id=subject.id,
+            academic_year=payload.academic_year,
+            doc_type=payload.doc_type,
+            note=payload.note,
+            status="pending",
+        )
+        db.add(sub)
+        created_subs.append((sub, src_doc))
+        succeeded.append(doc_id)
+
+    await db.flush()
+
+    if created_subs:
+        admins_res = await db.execute(
+            select(User).where(
+                or_(
+                    and_(User.role == "faculty_admin", User.faculty_id == subject.faculty_id),
+                    User.role.in_(list(GLOBAL_ADMIN)),
+                )
+            )
+        )
+        admins = admins_res.scalars().all()
+        submitter_label = current_user.full_name or current_user.username
+        first_sub, first_doc = created_subs[0]
+        msg = (
+            f"{submitter_label} đóng góp {len(created_subs)} tài liệu mới chờ duyệt ({subject.name})"
+            if len(created_subs) > 1
+            else f"{submitter_label} đóng góp tài liệu chờ duyệt: {first_doc.title}"
+        )[:255]
+        link = f"/library/admin/submissions?status=pending&highlight_submission={first_sub.id}"
+        for admin in admins:
+            if admin.id == current_user.id:
+                continue
+            db.add(
+                Notification(
+                    user_id=admin.id,
+                    type="community_submission_received",
+                    document_id=first_doc.id,
+                    message=msg,
+                    link=link,
+                )
+            )
+
+    await db.commit()
+    for _, src_doc in created_subs:
+        background_tasks.add_task(
+            _log_activity, db, src_doc.id, current_user.id,
+            ActivityAction.CONTRIBUTED, "library", None, None, 0,
+        )
+
+    return {
+        "submitted_count": len(succeeded),
+        "skipped_ids": [f["id"] for f in failed],
+        "succeeded": succeeded,
+        "failed": failed,
+    }
+
+
 @router.get("/submissions/my/", response_model=List[SubmissionOut])
 async def get_my_submissions(
     db: AsyncSession = Depends(get_db),
@@ -891,11 +977,12 @@ async def get_my_submissions(
     query = (
         select(
             CommunitySubmission,
-            Document.title.label("source_doc_title"),
+            func.coalesce(Document.title, PublishedSource.title, "Tài liệu nguồn đã xóa").label("source_doc_title"),
             Subject.name.label("subject_name"),
             Faculty.name.label("faculty_name"),
         )
-        .join(Document, Document.id == CommunitySubmission.source_document_id)
+        .outerjoin(Document, Document.id == CommunitySubmission.source_document_id)
+        .outerjoin(PublishedSource, PublishedSource.id == CommunitySubmission.published_document_id)
         .join(Subject, Subject.id == CommunitySubmission.subject_id)
         .join(Faculty, Faculty.id == Subject.faculty_id)
         .where(CommunitySubmission.submitter_id == current_user.id)
@@ -933,7 +1020,7 @@ async def get_my_submissions(
 # ══════════════════════════════════════════════════════════
 
 def check_admin_permission(user: User):
-    if user.role not in ["faculty_admin", "school_admin", "system_admin"]:
+    if not is_admin(user.role):
         raise HTTPException(status_code=403, detail="Bạn không có quyền quản trị kho học liệu")
 
 
@@ -960,6 +1047,8 @@ async def get_admin_submissions(
 
     if status:
         filters.append(CommunitySubmission.status == status)
+        if status == "pending":
+            filters.append(CommunitySubmission.source_document_id.is_not(None))
     if subject_id:
         filters.append(CommunitySubmission.subject_id == subject_id)
 
@@ -973,13 +1062,14 @@ async def get_admin_submissions(
     query = (
         select(
             CommunitySubmission,
-            Document.title.label("source_doc_title"),
+            func.coalesce(Document.title, PublishedSource.title, "Tài liệu nguồn đã xóa").label("source_doc_title"),
             Subject.name.label("subject_name"),
             Faculty.name.label("faculty_name"),
             User.full_name.label("submitter_full_name"),
             User.username.label("submitter_username"),
         )
-        .join(Document, Document.id == CommunitySubmission.source_document_id)
+        .outerjoin(Document, Document.id == CommunitySubmission.source_document_id)
+        .outerjoin(PublishedSource, PublishedSource.id == CommunitySubmission.published_document_id)
         .join(Subject, Subject.id == CommunitySubmission.subject_id)
         .join(Faculty, Faculty.id == Subject.faculty_id)
         .join(User, User.id == CommunitySubmission.submitter_id)
@@ -1037,13 +1127,14 @@ async def get_admin_submission_detail(
     query = (
         select(
             CommunitySubmission,
-            Document.title.label("source_doc_title"),
+            func.coalesce(Document.title, PublishedSource.title, "Tài liệu nguồn đã xóa").label("source_doc_title"),
             Subject.name.label("subject_name"),
             Faculty.name.label("faculty_name"),
             User.full_name.label("submitter_full_name"),
             User.username.label("submitter_username"),
         )
-        .join(Document, Document.id == CommunitySubmission.source_document_id)
+        .outerjoin(Document, Document.id == CommunitySubmission.source_document_id)
+        .outerjoin(PublishedSource, PublishedSource.id == CommunitySubmission.published_document_id)
         .join(Subject, Subject.id == CommunitySubmission.subject_id)
         .join(Faculty, Faculty.id == Subject.faculty_id)
         .join(User, User.id == CommunitySubmission.submitter_id)
@@ -1085,14 +1176,18 @@ async def approve_submission(
     """Duyệt yêu cầu đóng góp tài liệu vào kho học liệu cộng đồng."""
     check_admin_permission(current_user)
 
-    submission = await db.get(CommunitySubmission, submission_id)
+    submission = await db.get(CommunitySubmission, submission_id, with_for_update=True)
     if not submission:
         raise HTTPException(status_code=404, detail="Không tìm thấy yêu cầu đóng góp")
 
     if submission.status != "pending":
         raise HTTPException(status_code=400, detail=f"Yêu cầu đã ở trạng thái {submission.status}")
 
-    source_doc = await db.get(Document, submission.source_document_id)
+    if submission.source_document_id is None:
+        raise HTTPException(409, "Tài liệu nguồn đã xóa")
+    source_doc = await db.get(Document, submission.source_document_id, with_for_update=True, populate_existing=True)
+    if source_doc and source_doc.workspace_id:
+        await check_group_open(db, source_doc.workspace_id)
     if not source_doc or source_doc.is_deleted:
         raise HTTPException(status_code=404, detail="Tài liệu gốc không tồn tại")
 
@@ -1128,9 +1223,23 @@ async def approve_submission(
         checksum=source_doc.checksum,
         content=source_doc.content,
         metadata_=metadata,
+        is_bundle=source_doc.is_bundle,
     )
     db.add(new_doc)
     await db.flush()
+    if source_doc.is_bundle:
+        children = (await db.scalars(select(Document).where(
+            Document.bundle_parent_id == source_doc.id, Document.is_deleted.is_(False),
+            Document.workspace_id == source_doc.workspace_id,
+        ).order_by(Document.id).with_for_update(of=Document))).all()
+        if not children:
+            raise HTTPException(409, "Gói không có tệp để duyệt")
+        for child in children:
+            db.add(Document(owner_id=new_doc.owner_id, is_public=True,
+                            source_document_id=child.id, bundle_parent_id=new_doc.id, title=child.title,
+                            file_path=child.file_path, thumbnail_path=child.thumbnail_path,
+                            markdown_path=child.markdown_path, file_type=child.file_type,
+                            file_size=child.file_size, checksum=child.checksum, content=child.content))
 
     # Sao chép tags sang document mới
     tags_res = await db.execute(
@@ -1149,17 +1258,35 @@ async def approve_submission(
     submission.reviewed_at = datetime.utcnow()
     submission.published_document_id = new_doc.id
 
-    # 4. Tạo thông báo cho người đóng góp
+    # 4. Tạo thông báo cho người đóng góp & đánh dấu đã đọc thông báo chờ duyệt của admin
     notif = Notification(
         user_id=submission.submitter_id,
         type="community_submission_approved",
         document_id=new_doc.id,
-        message=f'Tài liệu "{source_doc.title}" đã được duyệt vào kho học liệu!',
+        message=f'Tài liệu "{source_doc.title}" đã được duyệt vào kho học liệu!'[:255],
+        link=f"/library/document/{new_doc.id}",
     )
     db.add(notif)
+    await db.execute(
+        update(Notification)
+        .where(
+            Notification.type == "community_submission_received",
+            Notification.document_id == source_doc.id,
+            Notification.is_read == False,
+        )
+        .values(is_read=True)
+    )
 
     await db.commit()
     await db.refresh(submission)
+
+    # ============================================================
+    # REGION: DEMO LOGGING - COMMUNITY APPROVAL
+    # ============================================================
+    demo_info(f"✅ Admin đã duyệt và công khai học liệu: {source_doc.title}")
+    # ============================================================
+    # END REGION: DEMO LOGGING - COMMUNITY APPROVAL
+    # ============================================================
 
     submitter = await db.get(User, submission.submitter_id)
 
@@ -1194,7 +1321,7 @@ async def reject_submission(
     """Từ chối yêu cầu đóng góp tài liệu."""
     check_admin_permission(current_user)
 
-    submission = await db.get(CommunitySubmission, submission_id)
+    submission = await db.get(CommunitySubmission, submission_id, with_for_update=True)
     if not submission:
         raise HTTPException(status_code=404, detail="Không tìm thấy yêu cầu đóng góp")
 
@@ -1205,7 +1332,11 @@ async def reject_submission(
     if subject and current_user.role == "faculty_admin" and current_user.faculty_id != subject.faculty_id:
         raise HTTPException(status_code=403, detail="Bạn chỉ có thể từ chối tài liệu thuộc khoa của mình")
 
-    source_doc = await db.get(Document, submission.source_document_id)
+    if submission.source_document_id is None:
+        raise HTTPException(409, "Tài liệu nguồn đã xóa")
+    source_doc = await db.get(Document, submission.source_document_id, with_for_update=True, populate_existing=True)
+    if source_doc and source_doc.workspace_id:
+        await check_group_open(db, source_doc.workspace_id)
     faculty = await db.get(Faculty, subject.faculty_id) if subject else None
 
     # Cập nhật submission
@@ -1214,15 +1345,25 @@ async def reject_submission(
     submission.reviewed_at = datetime.utcnow()
     submission.reject_reason = payload.reason
 
-    # Tạo thông báo cho submitter
+    # Tạo thông báo cho submitter & đánh dấu đã đọc thông báo chờ duyệt của admin
     doc_title = source_doc.title if source_doc else "Tài liệu"
     notif = Notification(
         user_id=submission.submitter_id,
         type="community_submission_rejected",
         document_id=submission.source_document_id,
-        message=f'Tài liệu "{doc_title}" bị từ chối: {payload.reason}',
+        message=f'Tài liệu "{doc_title}" bị từ chối: {payload.reason}'[:255],
+        link=f"/personal/documents?highlight_doc={submission.source_document_id}",
     )
     db.add(notif)
+    await db.execute(
+        update(Notification)
+        .where(
+            Notification.type == "community_submission_received",
+            Notification.document_id == submission.source_document_id,
+            Notification.is_read == False,
+        )
+        .values(is_read=True)
+    )
 
     await db.commit()
     await db.refresh(submission)
@@ -1258,8 +1399,7 @@ async def create_faculty(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    user_role = str(current_user.role).lower().strip()
-    if user_role not in ["sysadmin", "schooladmin", "system_admin", "school_admin"]:
+    if not is_global_admin(current_user.role):
         raise HTTPException(status_code=403, detail="Chỉ Admin hệ thống mới có quyền thêm Khoa")
 
     result = await db.execute(select(Faculty).where(Faculty.code == payload.code))
@@ -1281,8 +1421,7 @@ async def update_faculty(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    user_role = str(current_user.role).lower().strip()
-    if user_role not in ["sysadmin", "schooladmin", "system_admin", "school_admin"]:
+    if not is_global_admin(current_user.role):
         raise HTTPException(status_code=403, detail="Chỉ Admin hệ thống mới có quyền sửa Khoa")
 
     result = await db.execute(select(Faculty).where(Faculty.id == faculty_id))

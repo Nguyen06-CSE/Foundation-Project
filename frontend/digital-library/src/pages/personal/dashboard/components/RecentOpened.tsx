@@ -1,3 +1,4 @@
+import { DocumentImage } from "@/components/shared/documents/DocumentImage";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Box, FileText, Package, Sparkles } from "lucide-react";
@@ -89,7 +90,7 @@ export function RecentOpened({ documents, trendingDocuments, sharedCount, favori
               <Link key={`${activeTab}-${doc.id}`} to={href} className="group overflow-hidden rounded-lg border border-gray-200 transition-colors hover:border-primary-500">
                 <div className="relative flex h-24 items-center justify-center bg-gray-50 sm:h-28">
                   <Badge variant={isBundle ? "primary" : "default"} className="absolute left-2 top-2 text-[10px] uppercase">{isBundle ? "BUNDLE" : fileLabel(fileType)}</Badge>
-                  {thumb ? <img src={thumb} alt="" className="h-full w-full object-cover" /> : isBundle ? <Package className="h-8 w-8 text-primary-600" /> : <FileText className="h-7 w-7 text-gray-500" />}
+                  {thumb ? <DocumentImage src={thumb} alt="" className="h-full w-full object-cover" /> : isBundle ? <Package className="h-8 w-8 text-primary-600" /> : <FileText className="h-7 w-7 text-gray-500" />}
                   {activeTab === "trending" && <span className="absolute right-2 top-2 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-800"><Sparkles className="mr-1 inline h-3 w-3" />Xu hướng</span>}
                 </div>
                 <div className="p-3">

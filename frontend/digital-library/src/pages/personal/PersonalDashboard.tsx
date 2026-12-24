@@ -2,8 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { useAuthStore } from "@/stores/authStore";
 import { useToastStore } from "@/stores/toastStore";
+import { libraryService } from "@/services/libraryService";
+import { isAdminRole } from "@/utils/roles";
 
 // Sub-components
 import { QuickActions } from "./dashboard/components/QuickActions";
@@ -81,11 +84,23 @@ export function PersonalDashboard() {
   );
 
   const displayName = user?.full_name || user?.username || "bạn";
+  const isAdmin = isAdminRole(user?.role);
+  const { data: adminPendingSubs } = useQuery({
+    queryKey: ["library-admin-submissions", "pending-count"],
+    queryFn: () => libraryService.getAdminSubmissions({ status: "pending", page: 1, page_size: 1 }),
+    enabled: isAdmin,
+    retry: false,
+  });
+  const pendingAdminSubmissionsCount = isAdmin ? (adminPendingSubs?.total ?? 0) : 0;
+
   const pendingInvitationCount = invitations.filter((item) => item.status === "pending").length;
   const rejectedCount = summary?.rejected_recent_count ?? 0;
   const expiringTrashCount = summary?.expiring_trash_count ?? 0;
   const attentionCount =
-    pendingInvitationCount + rejectedCount + (expiringTrashCount > 0 ? 1 : 0);
+    pendingInvitationCount +
+    rejectedCount +
+    (expiringTrashCount > 0 ? 1 : 0) +
+    pendingAdminSubmissionsCount;
 
   if (isError) {
     return <DashboardError onRetry={() => refetch()} />;
@@ -96,9 +111,9 @@ export function PersonalDashboard() {
   }
 
   return (
-    <div className="mx-auto flex max-w-[1600px] flex-col gap-6 pb-8">
+    <div className="mx-auto flex max-w-[1800px] flex-col gap-3 pb-8">
       {/* 1. HERO HEADER: Lời chào thông minh + Thao tác nhanh */}
-      <header className="flex flex-col gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-xs sm:p-6 xl:flex-row xl:items-center xl:justify-between">
+      <header className="flex flex-col gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-xs sm:p-4 xl:flex-row xl:items-center xl:justify-between">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="text-xs font-medium tracking-wide text-gray-500 uppercase">
@@ -121,9 +136,6 @@ export function PersonalDashboard() {
           <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
             {greeting}, {displayName}!
           </h1>
-          <p className="text-sm text-gray-500">
-            Quản lý tài liệu cá nhân, thư mục học phần và không gian học tập nhóm của bạn tại một nơi.
-          </p>
         </div>
 
         <div className="shrink-0">
@@ -203,6 +215,18 @@ export function PersonalDashboard() {
                 Cần bạn phản hồi ({attentionCount})
               </h2>
               <ul className="mt-2 space-y-1.5 text-xs text-amber-800">
+                {pendingAdminSubmissionsCount > 0 && (
+                  <li className="flex items-center justify-between">
+                    <span>• {pendingAdminSubmissionsCount} học liệu đóng góp chờ bạn phê duyệt</span>
+                    <button
+                      type="button"
+                      onClick={() => navigate("/library/admin/submissions?status=pending")}
+                      className="font-semibold underline hover:text-amber-950"
+                    >
+                      Duyệt ngay
+                    </button>
+                  </li>
+                )}
                 {pendingInvitationCount > 0 && (
                   <li className="flex items-center justify-between">
                     <span>• {pendingInvitationCount} lời mời tham gia nhóm học tập</span>

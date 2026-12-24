@@ -1,6 +1,6 @@
 // digital-library/src/components/shared/Sidebar.tsx
 
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { type ElementType, useEffect, useRef, useState } from "react";
 import {
@@ -15,9 +15,15 @@ import {
   Settings,
   PanelLeftClose,
   PanelLeftOpen,
+  ShieldCheck,
+  Tags,
 } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { groupService } from "@/services/groupService";
+import { libraryService } from "@/services/libraryService";
+import { shareService } from "@/services/shareService";
+import { useAuthStore } from "@/stores/authStore";
+import { isAdminRole } from "@/utils/roles";
 
 interface SidebarItem {
   icon: ElementType;
@@ -37,6 +43,7 @@ const SCOPE_ITEMS: SidebarItem[] = [
 const PERSONAL_ITEMS: SidebarItem[] = [
   //{ icon: LayoutDashboard, label: "Dashboard", to: "/personal/dashboard" },
   { icon: FileText, label: "Tài liệu", to: "/personal/documents" },
+  { icon: Tags, label: "Quản lý nhãn", to: "/personal/tags" },
   { icon: Share2, label: "Đã chia sẻ với tôi", to: "/personal/shared" },
   { icon: Heart, label: "Yêu thích", to: "/personal/favorites" },
   { icon: Trash2, label: "Thùng rác", to: "/personal/trash" },
@@ -48,7 +55,7 @@ const BOTTOM_ITEMS: SidebarItem[] = [
 ];
 
 const MIN_WIDTH = 72;
-const MAX_WIDTH = 260;
+const MAX_WIDTH = 200;
 const COLLAPSE_THRESHOLD = 100;
 
 export interface SidebarProps {
@@ -56,16 +63,40 @@ export interface SidebarProps {
 }
 
 export function Sidebar({ onNavigate }: SidebarProps) {
+  const navigate = useNavigate();
   const [width, setWidth] = useState(MAX_WIDTH);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
+  const user = useAuthStore((s) => s.user);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const isAdmin = isAdminRole(user?.role);
+
   const { data: invitations = [] } = useQuery({
     queryKey: ["my-invitations"],
     queryFn: groupService.getMyInvitations,
+    enabled: Boolean(user) && isAuthenticated,
     refetchInterval: 30000,
     retry: false,
   });
   const pendingInvitationCount = invitations.filter((invitation) => invitation.status === "pending").length;
+
+  const { data: pendingShares = [] } = useQuery({
+    queryKey: ["shares-pending"],
+    queryFn: shareService.getPending,
+    enabled: Boolean(user) && isAuthenticated,
+    refetchInterval: 30000,
+    retry: false,
+  });
+  const pendingShareCount = pendingShares.length;
+
+  const { data: pendingSubData } = useQuery({
+    queryKey: ["library-admin-submissions", "pending-count"],
+    queryFn: () => libraryService.getAdminSubmissions({ status: "pending", page: 1, page_size: 1 }),
+    enabled: Boolean(user) && isAuthenticated && isAdmin,
+    refetchInterval: 30000,
+    retry: false,
+  });
+  const pendingSubmissionCount = pendingSubData?.total ?? 0;
 
   const resizeStartX = useRef(0);
   const resizeStartWidth = useRef(MAX_WIDTH);
@@ -195,17 +226,34 @@ export function Sidebar({ onNavigate }: SidebarProps) {
 
   const renderItem = (item: SidebarItem) => {
     const Icon = item.icon;
+    const badgeCount =
+      item.to === "/groups"
+        ? pendingInvitationCount
+        : item.to === "/library/admin"
+          ? pendingSubmissionCount
+          : item.to === "/personal/shared"
+            ? pendingShareCount
+            : 0;
+
+    const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+      onNavigate?.();
+      if (!isAuthenticated && item.to !== "/library") {
+        e.preventDefault();
+        sessionStorage.setItem("redirect_after_login", item.to);
+        navigate("/login");
+      }
+    };
 
     return (
       <NavLink
         key={item.to}
         to={item.to}
-        end={item.to === "/personal"}
-        onClick={onNavigate}
+        end={item.to === "/personal" || item.to === "/library"}
+        onClick={handleClick}
         title={isCollapsed ? item.label : undefined}
         className={({ isActive }) =>
           cn(
-            "group flex h-10 items-center rounded-lg text-sm font-medium transition-colors",
+            "relative group flex h-10 items-center rounded-lg text-sm font-medium transition-colors",
             isCollapsed
               ? "justify-center px-0"
               : "gap-3 px-3",
@@ -227,12 +275,12 @@ export function Sidebar({ onNavigate }: SidebarProps) {
             {item.label}
           </span>
         )}
-        {!isCollapsed && item.to === "/groups" && pendingInvitationCount > 0 && (
+        {!isCollapsed && badgeCount > 0 && (
           <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-semibold text-white">
-            {pendingInvitationCount}
+            {badgeCount}
           </span>
         )}
-        {isCollapsed && item.to === "/groups" && pendingInvitationCount > 0 && (
+        {isCollapsed && badgeCount > 0 && (
           <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500" />
         )}
       </NavLink>
@@ -319,6 +367,21 @@ export function Sidebar({ onNavigate }: SidebarProps) {
             {SCOPE_ITEMS.map(renderItem)}
           </nav>
         </div>
+
+        {/* ================= ADMIN ================= */}
+        {isAdmin && (
+          <div className="mb-6">
+            {renderSectionTitle("Quản trị")}
+
+            <nav className="space-y-1">
+              {renderItem({
+                icon: ShieldCheck,
+                label: "Quản lý kho học liệu",
+                to: "/library/admin",
+              })}
+            </nav>
+          </div>
+        )}
 
         {/* ================= PERSONAL ================= */}
 

@@ -16,6 +16,7 @@ import { ContributeModal } from "@/components/shared/modals/ContributeModal";
 import { CardSkeleton } from "@/components/shared/feedback/CardSkeleton";
 import { DocumentFilterBar } from "@/components/shared/documents/DocumentFilterBar";
 import { ManageTagsModal } from "@/components/shared/modals/ManageTagsModal";
+import { ShareDocumentModal } from "@/components/shared/documents/ShareDocumentModal";
 
 // Sub-sections & Modals
 import { PersonalFoldersSection } from "./components/PersonalFoldersSection";
@@ -82,6 +83,8 @@ export function PersonalDocuments() {
     setIsContributeModalOpen,
     contributeDoc,
     setContributeDoc,
+    shareDoc,
+    setShareDoc,
     fileTypes,
     docData,
     docsLoading,
@@ -103,8 +106,14 @@ export function PersonalDocuments() {
     setSelectedAccessTime,
     selectedSort,
     setSelectedSort,
+    selectedShareFilter,
+    setSelectedShareFilter,
     filteredDocuments: filteredDocCards,
     filteredFolders,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    isError,
   } = usePersonalDocuments(selectedFolderId, folders);
 
   // 4. TỰ ĐỘNG BỎ LỌC NẾU THƯ MỤC ĐANG CHỌN BỊ XÓA KHỎI DANH SÁCH
@@ -116,7 +125,14 @@ export function PersonalDocuments() {
         setSelectedFolderId(folderId);
       }
     }
-  }, [searchParams, setSelectedFolderId]);
+    const tagParam = searchParams.get("tag");
+    if (tagParam) {
+      const tagId = Number(tagParam);
+      if (!Number.isNaN(tagId)) {
+        setSelectedTagId(tagId);
+      }
+    }
+  }, [searchParams, setSelectedFolderId, setSelectedTagId]);
 
   useEffect(() => {
     if (
@@ -132,6 +148,7 @@ export function PersonalDocuments() {
     !!searchQuery.trim() ||
     selectedTagId !== null ||
     selectedFileType !== null ||
+    selectedShareFilter !== null ||
     activeTab !== "all";
 
   return (
@@ -152,6 +169,8 @@ export function PersonalDocuments() {
         setSelectedAccessTime={setSelectedAccessTime}
         selectedSort={selectedSort}
         setSelectedSort={setSelectedSort}
+        selectedShareFilter={selectedShareFilter}
+        setSelectedShareFilter={setSelectedShareFilter}
         onUploadClick={() => setIsUploadOpen(true)}
         onManageTags={openManageModal}
       />
@@ -175,6 +194,7 @@ export function PersonalDocuments() {
       />
 
       <PersonalDocumentsSection
+        enableVersions
         docsLoading={docsLoading}
         isFetching={isFetching}
         filteredDocCards={filteredDocCards}
@@ -187,6 +207,10 @@ export function PersonalDocuments() {
         isFilterActive={isFilterActive}
         searchQuery={searchQuery}
         selectedTagId={selectedTagId}
+        hasNextPage={hasNextPage}
+        isFetchingNextPage={isFetchingNextPage}
+        fetchNextPage={fetchNextPage}
+        isError={isError}
       />
 
       {/* --- CÁC MODALS --- */}
@@ -267,6 +291,14 @@ export function PersonalDocuments() {
           onSuccess={() => {
             queryClient.invalidateQueries({ queryKey: ["documents"] });
           }}
+        />
+      )}
+
+      {shareDoc && (
+        <ShareDocumentModal
+          documentIds={[shareDoc.id]}
+          documentTitle={shareDoc.title}
+          onClose={() => setShareDoc(null)}
         />
       )}
 

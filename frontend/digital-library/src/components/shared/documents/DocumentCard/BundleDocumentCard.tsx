@@ -1,13 +1,15 @@
 // src/components/shared/BundleDocumentCard.tsx
 
+import { memo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Package } from "lucide-react";
 import { DocumentContextMenu } from "@/components/shared/documents/DocumentContextMenu";
 import type { DocumentCardProps } from "./DocumentCard";
 import { getActivityHeat } from "@/utils/activityHeat";
 import { cn } from "@/utils/cn";
+import { ProcessingProgress } from "./ProcessingProgress";
 
-export function BundleDocumentCard({
+export const BundleDocumentCard = memo(function BundleDocumentCard({
   document,
   onAction,
   basePath = "/personal/documents",
@@ -115,6 +117,10 @@ export function BundleDocumentCard({
             <span className="h-1 w-1 rounded-full bg-gray-300" />
             <span>{document.updatedAt}</span>
           </p>
+          <ProcessingProgress
+            processing={document.processing}
+            status={document.index_status || document.processing_status}
+          />
         </div>
 
         {/* Tags */}
@@ -146,4 +152,4 @@ export function BundleDocumentCard({
       </div>
     </div>
   );
-}
+});

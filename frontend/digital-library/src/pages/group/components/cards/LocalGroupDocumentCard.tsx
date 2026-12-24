@@ -1,8 +1,12 @@
+import { activityService } from "@/services/activityService";
+import { DocumentImage } from "@/components/shared/documents/DocumentImage";
 // frontend/digital-library/src/pages/group/components/LocalGroupDocumentCard.tsx
 
-import { useState } from "react";
+import { useState, memo } from "react";
 import { useNavigate } from "react-router-dom";
+import { Check } from "lucide-react";
 import { FileIcon } from "@/components/shared/documents/FileIcon";
+import { ProcessingProgress } from "@/components/shared/documents/DocumentCard/ProcessingProgress";
 import { GroupDocumentContextMenu } from "@/pages/group/components/shared/GroupDocumentContextMenu";
 import { formatSize } from "@/utils/formatSize";
 import { formatRelativeDate } from "@/utils/formatDate";
@@ -58,14 +62,16 @@ const DEFAULT_THEME = { bg: "bg-gray-50/70 hover:bg-gray-50", badgeBg: "bg-gray-
 // Component
 // ======================================================
 
-export default function LocalGroupDocumentCard({
+export default memo(function LocalGroupDocumentCard({
   document,
   permission,
   groupId,
   onSave,
   onDelete,
   onRename,
-  
+  onShare,
+  isSelected = false,
+  onToggleSelect,
 }: LocalGroupDocumentCardProps) {
   const navigate = useNavigate();
   const [imageError, setImageError] = useState(false);
@@ -79,39 +85,18 @@ export default function LocalGroupDocumentCard({
       case "view":
         handleViewDetail();
         break;
-      case "download": {
-        const downloadUrl = `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/groups/${groupId}/documents/${document.id}/download`;
-        const link = window.document.createElement("a");
-        link.href = downloadUrl;
-        link.download = document.title;
-        link.target = "_blank";
-        link.rel = "noreferrer";
-        window.document.body.appendChild(link);
-        link.click();
-        window.document.body.removeChild(link);
+      case "download":
+      case "download-markdown":
+        void activityService.downloadDocumentFile(document.id, document.title || "document", groupId, action === "download-markdown")
+          .catch(() => alert("Không thể tải tài liệu. Vui lòng kiểm tra lại quyền truy cập."));
         break;
-      }
-      case "download-markdown": {
-        const mdPath = document?.markdown_path;
-        if (!mdPath) {
-          console.warn("Tài liệu không có markdown_path, bỏ qua");
-          break;
-        }
-        const apiBase = import.meta.env.VITE_API_URL || "http://localhost:8000";
-        const url = `${apiBase}/${mdPath}`;
-        const link = window.document.createElement("a");
-        link.href = url;
-        link.download = `${document?.title || "document"}.md`;
-        link.target = "_blank";
-        link.rel = "noreferrer";
-        window.document.body.appendChild(link);
-        link.click();
-        window.document.body.removeChild(link);
-        break;
-      }
+      case "save-to-personal":
       case "save_personal":
       case "save":
         onSave?.(document.id);
+        break;
+      case "share":
+        onShare?.(document.id, document.title);
         break;
       case "rename":
         onRename?.(document.id, document.title);
@@ -145,12 +130,35 @@ export default function LocalGroupDocumentCard({
   return (
     <div
       id={`doc-${document.id}`}
+      data-document-context-target
       className={cn(
-        "group relative flex h-[290px] w-full flex-col overflow-hidden rounded-xl border shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-md",
+        "group relative flex min-h-[290px] w-full flex-col overflow-hidden rounded-xl border shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-md",
         heat.cardBg,
-        heat.level > 0 ? heat.border : `border-gray-200/80 ${theme.border}`,
+        isSelected
+          ? "ring-2 ring-primary-500 border-primary-400"
+          : heat.level > 0
+            ? heat.border
+            : `border-gray-200/80 ${theme.border}`,
       )}
     >
+      {onToggleSelect && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleSelect(document.id);
+          }}
+          title={isSelected ? "Bỏ chọn tài liệu" : "Chọn tài liệu"}
+          className={cn(
+            "absolute top-2.5 right-2.5 z-20 flex h-6 w-6 items-center justify-center rounded-md border shadow-xs transition-all cursor-pointer",
+            isSelected
+              ? "bg-primary-600 border-primary-600 text-white opacity-100"
+              : "bg-white/95 border-gray-300 text-transparent opacity-0 group-hover:opacity-100 hover:border-primary-500"
+          )}
+        >
+          <Check className="h-3.5 w-3.5 stroke-[3]" />
+        </button>
+      )}
       {/* 1. KHUNG PREVIEW TÀI LIỆU */}
       <div
         className={`relative h-[135px] w-full shrink-0 cursor-pointer overflow-hidden transition-colors ${theme.bg} flex items-center justify-center`}
@@ -177,7 +185,7 @@ export default function LocalGroupDocumentCard({
         )}
 
         {thumbnailUrl ? (
-          <img
+          <DocumentImage
             src={thumbnailUrl}
             alt={document.title}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
@@ -230,6 +238,11 @@ export default function LocalGroupDocumentCard({
               </span>
             </div>
           </div>
+
+          <ProcessingProgress
+            processing={document.processing}
+            status={document.index_status}
+          />
         </div>
 
         {/* 4. THẺ TAGS */}
@@ -257,4 +270,4 @@ export default function LocalGroupDocumentCard({
       </div>
     </div>
   );
-}
+});

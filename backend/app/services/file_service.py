@@ -3,18 +3,19 @@ from __future__ import annotations
 import io
 import os
 import uuid
+from contextlib import contextmanager
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Iterator
 from fastapi import UploadFile
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import settings, s3_client
+from app.core.config import ROOT_DIR, settings, s3_client
 from app.utils.checksum import compute_file_checksum
 
 
-async def save_upload_file(upload: UploadFile, owner_id: int) -> str:
+async def save_upload_file(upload: UploadFile, owner_id: int, *, db: AsyncSession | None = None) -> str:
     """
     Lưu file tải lên: hỗ trợ linh động cả Local Storage và Cloudflare R2.
     Trả về file_key tương đối (VD: storage/6/uuid.docx).
@@ -23,12 +24,15 @@ async def save_upload_file(upload: UploadFile, owner_id: int) -> str:
     safe_name = f"{uuid.uuid4().hex}{suffix}"
     file_key = f"storage/{owner_id}/{safe_name}"
 
+    if db is not None:
+        from app.services.storage_cleanup import lock_write
+        await lock_write(db, file_key)
     content = await upload.read()
     await upload.seek(0)
 
     # 1. Lưu cục bộ nếu STORAGE_BACKEND là "local" hoặc không cấu hình R2
     if getattr(settings, "STORAGE_BACKEND", "local") == "local" or not s3_client:
-        dest_path = Path(file_key)
+        dest_path = ROOT_DIR / file_key
         dest_path.parent.mkdir(parents=True, exist_ok=True)
         dest_path.write_bytes(content)
         return file_key
@@ -75,15 +79,23 @@ def get_r2_key_from_path(file_path: str | None) -> str:
     return key.lstrip("/")
 
 
+def local_storage_path(key_or_path: str | None) -> Path | None:
+    if not key_or_path:
+        return None
+    path = Path(key_or_path)
+    return path if path.is_absolute() else ROOT_DIR / get_r2_key_from_path(key_or_path)
+
+
 def download_file_from_r2(key_or_url: str) -> bytes | None:
     """
     Tải nội dung binary của tệp tin (hỗ trợ đọc local disk hoặc Cloudflare R2).
     """
     key = get_r2_key_from_path(key_or_url)
     # 1. Thử đọc trực tiếp từ ổ đĩa cục bộ
-    if key and os.path.exists(key):
+    local_path = local_storage_path(key_or_url)
+    if local_path and local_path.exists():
         try:
-            return Path(key).read_bytes()
+            return local_path.read_bytes()
         except Exception:
             pass
     if os.path.exists(key_or_url):
@@ -112,7 +124,8 @@ def upload_bytes_to_r2(key: str, data: bytes, content_type: str = "application/o
 
     # Luôn ghi bản copy local nếu chạy local hoặc không có s3_client
     if getattr(settings, "STORAGE_BACKEND", "local") == "local" or not s3_client:
-        local_path = Path(clean_key)
+        local_path = local_storage_path(clean_key)
+        assert local_path is not None
         local_path.parent.mkdir(parents=True, exist_ok=True)
         local_path.write_bytes(data)
         return clean_key
@@ -137,15 +150,16 @@ def download_r2_to_temp_file(key_or_url: str, suffix: str = "") -> Path | None:
     Nếu file đã có trên local disk thì trả về trực tiếp.
     """
     clean_key = get_r2_key_from_path(key_or_url)
-    if clean_key and os.path.exists(clean_key):
-        return Path(clean_key)
+    local_path = local_storage_path(key_or_url)
+    if local_path and local_path.exists():
+        return local_path
     if os.path.exists(key_or_url):
         return Path(key_or_url)
 
     data = download_file_from_r2(key_or_url)
     if data is None:
         return None
-    temp_dir = Path("storage/temp")
+    temp_dir = ROOT_DIR / "storage/temp"
     temp_dir.mkdir(parents=True, exist_ok=True)
     if not suffix:
         suffix = Path(clean_key).suffix
@@ -154,22 +168,24 @@ def download_r2_to_temp_file(key_or_url: str, suffix: str = "") -> Path | None:
     return temp_file
 
 
-def get_file_url(file_key: str | None) -> str | None:
-    """
-    Helper chuẩn hóa file_key thành URL gửi về Frontend.
-    - Cloud: URL Cloudflare R2 công khai.
-    - Local: URL tương đối /storage/... phục vụ qua StaticFiles.
-    """
-    if not file_key:
-        return None
-    if file_key.startswith("http://") or file_key.startswith("https://") or file_key.startswith("data:"):
-        return file_key
-    clean_key = file_key.lstrip('/')
-    if getattr(settings, "STORAGE_BACKEND", "local") != "local" and settings.MINIO_PUBLIC_URL:
-        return f"{settings.MINIO_PUBLIC_URL.rstrip('/')}/{clean_key}"
-    # return f"/{clean_key}"
-    # Nếu chạy local, trả về URL tương đối để frontend có thể truy cập qua StaticFiles và do chuổi JSON trả về đã có /storage/... nên không cần thêm /storage nữa
-    return f"{clean_key}"
+@contextmanager
+def local_file_copy(key_or_url: str, suffix: str = "") -> Iterator[Path | None]:
+    """Resolve a storage key locally and delete only copies downloaded to temp."""
+    local_path = local_storage_path(key_or_url)
+    resolved_path = (
+        local_path
+        if local_path and local_path.is_file()
+        else download_r2_to_temp_file(key_or_url, suffix)
+    )
+    temporary = bool(
+        resolved_path
+        and (not local_path or resolved_path.resolve() != local_path.resolve())
+    )
+    try:
+        yield resolved_path
+    finally:
+        if temporary and resolved_path:
+            resolved_path.unlink(missing_ok=True)
 
 
 def safe_remove(path: str | None) -> None:
@@ -188,33 +204,8 @@ def safe_remove(path: str | None) -> None:
             pass
     # 2. Xóa trên local disk nếu có tồn tại
     try:
-        if os.path.exists(path):
-            os.remove(path)
+        local_path = local_storage_path(path)
+        if local_path and local_path.exists():
+            local_path.unlink()
     except OSError:
         pass
-
-
-async def remove_file_if_unreferenced(
-    db: AsyncSession, 
-    path: str | None, 
-    exclude_doc_ids: list[int] | set[int] | None = None
-) -> None:
-    """Xóa file trên storage chỉ khi không còn bất kỳ Document nào khác tham chiếu tới nó."""
-    if not path or path == "__bundle__":
-        return
-    from sqlalchemy import func, or_, select
-    from app.models.document import Document
-
-    query = select(func.count(Document.id)).where(
-        or_(
-            Document.file_path == path,
-            Document.thumbnail_path == path,
-            Document.markdown_path == path,
-        )
-    )
-    if exclude_doc_ids:
-        query = query.where(Document.id.not_in(exclude_doc_ids))
-    count = (await db.execute(query)).scalar() or 0
-    if count == 0:
-        safe_remove(path)
-

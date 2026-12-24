@@ -1,7 +1,6 @@
+import { DocumentImage } from "@/components/shared/documents/DocumentImage";
 // src/components/shared/documents/DocumentDetail/tabs/TabPreview.tsx
 
-import DocViewer, { DocViewerRenderers } from "@cyntler/react-doc-viewer";
-import "@cyntler/react-doc-viewer/dist/index.css";
 import { getThumbnailUrl } from "@/utils/getThumbnailUrl";
 import { cn } from "@/utils/cn";
 import { CODE_EXTENSIONS, type TabPreviewProps } from "../DocumentDetail.types";
@@ -30,7 +29,7 @@ export function TabPreview({
   viewMode = "original",
 }: TabPreviewProps) {
   const fileType = doc.file_type?.toLowerCase() || "";
-  const filePath = doc.file_path?.toLowerCase() || "";
+  const filePath = doc.title?.toLowerCase() || "";
 
   // Nhận diện loại tệp
   const isImage = fileType.startsWith("image/");
@@ -127,51 +126,14 @@ export function TabPreview({
               title={doc.title}
             />
           ) : isPptx || isXlsx ? (
-            <div
-              id="office-viewer-container"
-              className="w-full h-[650px] sm:h-[720px] lg:h-[780px] min-h-[500px] bg-white rounded-xl overflow-hidden border border-gray-200 flex flex-col shadow-2xs"
-            >
-              <style>{`
-                #office-viewer-container #react-doc-viewer,
-                #office-viewer-container #proxy-renderer,
-                #office-viewer-container #msdoc-renderer {
-                  width: 100% !important;
-                  height: 100% !important;
-                  display: flex !important;
-                  flex-direction: column !important;
-                  flex: 1 1 0% !important;
-                  background: transparent !important;
-                }
-                #office-viewer-container #msdoc-iframe {
-                  width: 100% !important;
-                  height: 100% !important;
-                  flex: 1 1 0% !important;
-                  border: 0 !important;
-                }
-              `}</style>
-              {onUpdateThumbnail && (
-                <div className="w-full shrink-0 flex items-center justify-end px-4 py-2 border-b border-gray-200 bg-gray-50/60">
-                  <DocumentCoverSelector
-                    variant="upload"
-                    onUploadCover={onUpdateThumbnail}
-                    isUpdating={isUpdatingThumbnail}
-                  />
-                </div>
-              )}
-              <div className="w-full flex-1 min-h-0">
-                <DocViewer
-                  documents={[{ uri: fileUrl, fileType: doc.file_type || undefined, fileName: doc.title }]}
-                  pluginRenderers={DocViewerRenderers}
-                  style={{ width: "100%", height: "100%" }}
-                  config={{ header: { disableHeader: true } }}
-                />
-              </div>
+            <div className="max-h-[650px] overflow-auto whitespace-pre-wrap p-5 text-sm">
+              {doc.content || "Chưa có nội dung trích xuất để xem trước."}
             </div>
           ) : (
             /* Fallback đối với các định dạng khác */
             <div className="w-full flex flex-col items-center justify-center space-y-4 py-16 bg-gray-50/60 rounded-xl border border-gray-200">
               {thumbnailUrl ? (
-                <img
+                <DocumentImage
                   src={thumbnailUrl}
                   alt={doc.title}
                   className="h-60 rounded object-contain shadow"

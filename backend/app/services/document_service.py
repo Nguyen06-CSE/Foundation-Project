@@ -4,16 +4,19 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import Range, insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import AsyncSessionLocal
 from app.models.document import Document
-from app.models.document_stats import DocumentStats
 from app.models.document_version import DocumentVersion
 from app.models.download_log import DownloadLog
 from app.models.tag import Tag
-from app.constants.activity_actions import ActivityAction
-from app.services.file_service import checksum_for_file, save_upload_file
+from app.services.file_service import (
+    checksum_for_file,
+    save_upload_file,
+)
+from app.core.demo_logger import demo_info
 
 UTC = timezone.utc
 
@@ -31,11 +34,21 @@ async def create_document_from_upload(
     content: str | None = None,
     thumbnail_path: str | None = None,
 ):
+    # ============================================================
+    # REGION: DEMO LOGGING - DOCUMENT UPLOAD
+    # ============================================================
+    demo_info(f"📄 Đã nhận tài liệu: {getattr(upload, 'filename', 'tài liệu')}")
+    # ============================================================
+    # END REGION: DEMO LOGGING - DOCUMENT UPLOAD
+    # ============================================================
+
     # 1. Đọc nội dung file bất đồng bộ từ UploadFile
     file_bytes = await upload.read()
     await upload.seek(0)  # Reset con trỏ file sau khi đọc
     
     file_size = len(file_bytes)
+    if file_size == 0:
+        raise ValueError("empty_file")
     checksum = checksum_for_file(file_bytes)
     
     # 2. Kiểm tra file trùng lặp (kể cả file trong thùng rác)
@@ -46,6 +59,7 @@ async def create_document_from_upload(
     query_trash = select(Document).where(
         Document.checksum == checksum,
         Document.is_deleted == True,
+        func.trash_deadline(Document.deleted_at) > func.clock_timestamp(),
     )
     if workspace_id:
         query_active = query_active.where(
@@ -57,17 +71,19 @@ async def create_document_from_upload(
     else:
         query_active = query_active.where(
             Document.owner_id == owner_id,
+            Document.is_public.is_(False),
             Document.workspace_id.is_(None)
         )
         query_trash = query_trash.where(
             Document.owner_id == owner_id,
+            Document.is_public.is_(False),
             Document.workspace_id.is_(None)
         )
 
     # Tìm bản active trùng
     existing_active = (
         await db.execute(query_active)
-    ).scalar_one_or_none()
+    ).scalars().first()
     if existing_active:
         raise ValueError(
             f"duplicate_document:{existing_active.id}"
@@ -76,7 +92,7 @@ async def create_document_from_upload(
     # Tìm bản trong thùng rác trùng — trả lỗi đặc biệt để FE xử lý
     existing_trash = (
         await db.execute(query_trash)
-    ).scalar_one_or_none()
+    ).scalars().first()
     if existing_trash:
         raise ValueError(
             f"in_trash:{existing_trash.id}:{existing_trash.title}"
@@ -87,7 +103,7 @@ async def create_document_from_upload(
         Document.checksum == checksum,
         Document.file_path != "__bundle__",
         Document.file_path.is_not(None)
-    )
+    ).limit(1).with_for_update(read=True, of=Document)
     existing_storage_doc = (await db.execute(query_existing_storage)).scalars().first()
 
     if existing_storage_doc:
@@ -98,7 +114,7 @@ async def create_document_from_upload(
         if not content:
             content = existing_storage_doc.content
     else:
-        file_path = await save_upload_file(upload, owner_id)
+        file_path = await save_upload_file(upload, owner_id, db=db)
         markdown_path = None
         
     document = Document(
@@ -125,20 +141,28 @@ async def create_document_from_upload(
 
     db.add(document)
     await db.flush()
+    if workspace_id is None:
+        await add_document_version(db, document, 1)
+    # ============================================================
+    # REGION: DEMO LOGGING - DOCUMENT CREATED
+    # ============================================================
+    demo_info("✅ Tài liệu đã được lưu, đang chờ xử lý nội dung")
+    # ============================================================
+    # END REGION: DEMO LOGGING - DOCUMENT CREATED
+    # ============================================================
     return document
 
 
-async def add_document_version(db: AsyncSession, *, document: Document, file_path: str, uploaded_by: int | None, note: str | None, checksum: str | None = None):
-    result = await db.execute(
-        select(func.coalesce(func.max(DocumentVersion.version_no), 0)).where(DocumentVersion.document_id == document.id)
-    )
-    next_version = int(result.scalar_one()) + 1
+async def add_document_version(db: AsyncSession, document: Document, number: int, note: str | None = None):
+    """Snapshot the current file while creating or holding a lock on the document."""
     version = DocumentVersion(
         document_id=document.id,
-        version_no=next_version,
-        file_path=file_path,
-        checksum=checksum,
-        uploaded_by=uploaded_by,
+        version_no=number,
+        file_path=document.file_path,
+        checksum=document.checksum,
+        file_type=document.file_type,
+        file_size=document.file_size,
+        uploaded_by=document.owner_id,
         note=note,
     )
     db.add(version)
@@ -164,65 +188,35 @@ async def _do_log_activity(
     extra_data: Optional[dict],
     deduplicate_window_minutes: int,
 ) -> None:
-    if deduplicate_window_minutes > 0:
-        cutoff = datetime.now(UTC) - timedelta(minutes=deduplicate_window_minutes)
-        existing = await session.execute(
-            select(DownloadLog.id)
-            .where(
-                DownloadLog.document_id == document_id,
-                DownloadLog.user_id == user_id,
-                DownloadLog.action == action,
-                DownloadLog.created_at > cutoff,
-            )
-            .limit(1)
-        )
-        if existing.scalar_one_or_none() is not None:
-            return
-
-    session.add(DownloadLog(
+    values = dict(
         document_id=document_id,
         user_id=user_id,
         action=action,
         workspace_context=workspace_context,
         workspace_id=workspace_id,
         extra_data=extra_data or {},
-    ))
-
-    # Cập nhật tức thời (near real-time bump) vào bảng document_stats
-    now_utc = datetime.now(UTC)
-    is_view = action in (ActivityAction.VIEWED, "view")
-    is_download = action in (ActivityAction.DOWNLOADED, "download")
-    is_save = action == ActivityAction.SAVED
-    is_share = action in (ActivityAction.SHARED, ActivityAction.CONTRIBUTED)
-
-    stats = await session.get(DocumentStats, document_id)
-    if not stats:
-        stats = DocumentStats(
-            document_id=document_id,
-            view_count=1 if is_view else 0,
-            download_count=1 if is_download else 0,
-            save_count=1 if is_save else 0,
-            share_count=1 if is_share else 0,
-            unique_viewers=1 if is_view else 0,
-            trending_score=1.0 if is_view else (3.0 if is_download else (5.0 if is_save else 2.0)),
-            last_activity_at=now_utc,
-            updated_at=now_utc,
+    )
+    if deduplicate_window_minutes > 0:
+        now = datetime.now(UTC)
+        duration = timedelta(minutes=deduplicate_window_minutes)
+        # Old rows and unguarded requests have no range but still count as prior visits.
+        recent = await session.scalar(
+            select(DownloadLog.id).where(
+                DownloadLog.document_id == document_id,
+                DownloadLog.user_id == user_id,
+                DownloadLog.action == action,
+                DownloadLog.created_at > now - duration,
+            ).limit(1)
         )
-        session.add(stats)
+        if recent is not None:
+            return
+        await session.execute(
+            insert(DownloadLog)
+            .values(**values, created_at=now, dedup_window=Range(now, now + duration))
+            .on_conflict_do_nothing(constraint="excl_activity_window")
+        )
     else:
-        if is_view:
-            stats.view_count += 1
-        elif is_download:
-            stats.download_count += 1
-        elif is_save:
-            stats.save_count += 1
-        elif is_share:
-            stats.share_count += 1
-        stats.last_activity_at = now_utc
-        bump = 1.0 if is_view else (3.0 if is_download else (5.0 if is_save else 2.0))
-        stats.trending_score = (stats.trending_score or 0.0) + bump
-        stats.updated_at = now_utc
-
+        session.add(DownloadLog(**values))
     await session.commit()
 
 

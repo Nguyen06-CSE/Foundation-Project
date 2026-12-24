@@ -61,6 +61,11 @@ export interface GroupDocumentsSectionProps {
   currentView?: "grid" | "list" | "detail";
   viewMode?: ViewMode;
   onViewModeChange?: (mode: ViewMode) => void;
+  hasNextPage?: boolean;
+  isFetchingNextPage?: boolean;
+  fetchNextPage?: () => void;
+  isError?: boolean;
+  total?: number;
 }
 
 export interface DocumentsTabProps {
@@ -74,6 +79,7 @@ export interface DocumentsTabProps {
   selectedFolderId?: number | null; 
   onSelectFolder?: (id: number | null) => void;  
   isLoading: boolean;
+  isFetching?: boolean;
   permission: PermissionLevel;
   isOwner: boolean;
   groupId: number;
@@ -103,6 +109,11 @@ export interface DocumentsTabProps {
   members?: WorkspaceMember[] | any[];
   selectedUploaderId?: number | null;
   setSelectedUploaderId?: (id: number | null) => void;
+  hasNextPage?: boolean;
+  isFetchingNextPage?: boolean;
+  fetchNextPage?: () => void;
+  isError?: boolean;
+  total?: number;
 }
 
 export interface LocalGroupDocumentCardProps {
@@ -112,6 +123,9 @@ export interface LocalGroupDocumentCardProps {
   onSave: (docId: number) => Promise<unknown>;
   onDelete: (docId: number) => Promise<unknown>;
   onRename?: (docId: string | number, currentTitle: string) => void;
+  onShare?: (docId: number, title: string) => void;
+  isSelected?: boolean;
+  onToggleSelect?: (docId: number) => void;
 }
 
 export interface MembersTabProps {
@@ -139,19 +153,8 @@ export interface TrashTabProps {
 export interface SimpleShareModalProps {
   title: string;
   documents: Document[];
-  isSharing?: boolean;
+  groupId?: number;
+  mode?: "documents" | "folder";
   onClose: () => void;
-  onShare?: (documentIds: number[]) => void;
 }
 
-export interface ShareFolderModalProps {
-  folders: Folder[];
-  isSharing?: boolean;
-  onClose: () => void;
-  onShare: (folderId: number) => void;
-}
-
-export interface InviteModalProps {
-  groupId: number;
-  onClose: () => void;
-}

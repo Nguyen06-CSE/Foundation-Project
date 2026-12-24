@@ -1,5 +1,6 @@
 import type { FileTypeMap } from "@/components/shared/documents/FileIcon";
 import type { DocumentAction, DocumentMenuItem } from "@/components/shared/documents/DocumentContextMenu";
+import type { ProcessingInfo } from "@/types/ai";
 
 export interface DocumentTag {
   id: number;
@@ -16,6 +17,7 @@ export interface DocumentItem {
   thumbnail_path?: string | null;
   markdown_path?: string | null;
   markdownPath?: string | null;
+  preview_text?: string | null;
   tags?: DocumentTag[];
   is_bundle?: boolean;
   bundle_parent_id?: number | null;
@@ -23,6 +25,9 @@ export interface DocumentItem {
   view_count?: number;
   personal_view_count?: number;
   trending_score?: number;
+  index_status?: string | null;
+  processing?: ProcessingInfo | null;
+  processing_status?: string | null;
 }
 
 export interface DocumentCardProps {
@@ -31,4 +36,6 @@ export interface DocumentCardProps {
   basePath?: string;
   allowedActions?: DocumentAction[];
   extraItems?: DocumentMenuItem[];
+  isSelected?: boolean;
+  onToggleSelect?: (id: string) => void;
 }

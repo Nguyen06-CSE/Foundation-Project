@@ -1,0 +1,36 @@
+PHẦN 4/7 — Tạo file 04-Mo-rong-kho.pptx, tổng 30 giây.
+
+Bạn là người trực tiếp dựng PowerPoint cho buổi bảo vệ đồ án bằng tiếng Việt. Hãy tạo và trả lại file .pptx thực sự, có thể mở, trình chiếu và chỉnh sửa. Thực hiện bằng công cụ hoặc mã trong môi trường của bạn. Không dừng ở dàn ý, hình minh họa hay mã nguồn. Không dùng macro, video nhúng hay ảnh chụp toàn slide. Phần này thuộc phim trình chiếu 150 giây “Từ một tài liệu đến hệ thống cơ sở dữ liệu”. Chỉ thực hiện phạm vi được giao ở đầu prompt.
+
+QUY ƯỚC CHUNG
+• PowerPoint desktop 16:9, 13⅓ × 7½ inch. Nền #F7FAF9, chữ #13283D, header bảng #086E64 chữ trắng, vùng chọn #C8F5E6, PK vàng đậm, FK xanh lam. Inter và JetBrains Mono nếu có, nếu thiếu dùng Arial và Consolas hoặc Menlo. Tiêu đề 30–34 pt, tên bảng 20–23 pt, chữ chi tiết 16–19 pt khi cận cảnh. Chừa lề 0,45 inch. Ở toàn cảnh ẩn bớt hàng, giữ tên bảng. Không thêm số cảnh, mốc giờ, nhãn mô tả hiệu ứng, watermark hay tiêu đề lặp lại lên hình.
+• Đây là một sơ đồ lớn dần. Vẽ bằng shape, text và đường nối vector chỉnh sửa được. Giữ documents làm tâm, users bên trái, document_tags và tags bên phải, kho nhóm phía trên, cộng đồng bên phải dưới, hoạt động phía dưới trái, tìm kiếm phía dưới. Khi cận cảnh chỉ lấy cụm cần thiết. Không xếp thành dashboard. Tên đầy đủ của bảng và cột phải vừa khung.
+• Mỗi S là một slide trạng thái. Nhân bản slide trước rồi thay đổi các đối tượng cần di chuyển. Đặt tên Selection Pane ổn định như !!pdf, !!titlePiece, !!bodyPiece, !!documents, !!users, !!tags, !!document_tags. Mỗi tên chỉ dùng một lần trên mỗi trang. Không gộp mảnh cần bay vào nhóm nền. Giữ cấu trúc nhóm nhất quán. Dùng Morph giữa các trạng thái liên quan, 0,6–0,9 giây. Dùng Wipe để vẽ từng đoạn dây, Fade để hiện chữ, Motion Path cho hạt sáng nếu công cụ hỗ trợ. Khi thu phóng, biến đổi bảng và đầu dây theo cùng tỉ lệ, tâm và độ dịch. Dây gấp góc bám đúng hàng khóa, ghi 1, 0..1, 0..N ở hai đầu với dấu Crow’s Foot. Không dùng mũi tên giữa khoảng trắng thay cho quan hệ.
+• Cài tự chạy, tính cả thời gian chuyển trang trong ngân sách mỗi slide. Ghi lời nói tương ứng vào Speaker Notes, chia một lần theo nhịp, không lặp nguyên lời trên mọi slide. Không tạo audio. Nếu công cụ không ghi được Morph, hãy tạo các bước trung gian bằng shape và cài Fade tự động thực sự trong PPTX. Nếu vẫn không làm được, giao bản trạng thái chỉnh sửa được và ghi rõ phần hiệu ứng chưa có. Không tuyên bố animation hoạt động chỉ vì slide tĩnh hiển thị đúng.
+• Dữ liệu minh họa nhất quán. An id 15, Bình id 22, tài liệu cá nhân 101, nhãn 7 “Cơ sở dữ liệu”, nhãn 8 “Học kỳ 1”, kho 10, tài liệu nhóm 202, bản công khai 203, lượt lập chỉ mục 502. PDF “Đề cương học phần.pdf”, trang 2 có câu “Hạn nộp báo cáo là ngày 15 tháng 5.” Các mốc trong lời đạo diễn bên dưới tính từ đầu phim. Khi làm riêng phần này, bắt đầu trình chiếu từ giây 0 của phần.
+• Nếu có file phần trước, dùng trang cuối làm mẫu cho trang đầu mới, kế thừa theme và tên đối tượng, không chèn thêm slide trùng. Nếu làm độc lập, dựng theo mô tả dưới đây. Giữ file cũ nguyên vẹn.
+• Trước khi giao, xuất ảnh xem trước từng slide, kiểm tra dấu tiếng Việt, chữ bị cắt, chồng lấn, dây hở và bội số. Kiểm tra hiệu ứng và tự chuyển trong file, chạy Slide Show nếu có thể. Trả .pptx, ảnh tổng hợp và nêu rõ đã kiểm tra đến mức nào. Không tính thời gian chỉ bằng số trang.
+
+CÁC SLIDE CẦN DỰNG
+S14 · 5s. Giữ cụm cũ, lùi camera mở vùng trên. An mời Bình cùng quản lý kho 10. Hiện workspaces và workspace_members.
+S15 · 5s. Nối users và workspaces riêng rẽ tới hai khóa trong workspace_members. Nối workspace_id của documents tới workspaces. Hiện cạnh nhau 101 có NULL và 202 có 10.
+S16 · 6s. Cận cảnh hai dòng (10,15,full), (10,22,view). Tô lần lượt cột kho giống nhau rồi quyền khác nhau.
+S17 · 4s. Trở lại 101. An chọn gửi duyệt. Mở community_submissions và subjects.
+S18 · 5s. Tô source_document_id = 101. status = pending và published_document_id = NULL. Hàng bản công khai chưa tồn tại.
+S19 · 5s. Đổi sang approved. Trong cùng bảng documents thêm hàng 203, điền published_document_id = 203. Hai đường khác nhau tới cùng khóa documents.id, hai hàng ví dụ 101 và 203 cùng còn trên hình.
+
+LỜI ĐẠO DIỄN VÀ LỜI ĐỌC
+CẢNH 05 | 00:50–01:06 | Nếu An muốn làm việc cùng Bình?
+
+50–54 giây. Camera lùi ra. Cụm cũ thu nhỏ và dịch trái. Câu hỏi hiện trong vùng trống “Ai được xem, ai được quản lý?”.
+54–60 giây. Mở workspaces, workspace_members và trường documents.workspace_id. Nối users.id và workspaces.id với hai FK tương ứng trong workspace_members. Cả hai quan hệ là 1 tới 0..N. Cặp (workspace_id, user_id) là PK ghép. Nối workspaces.id (0..1) với documents.workspace_id (0..N). Tài liệu cá nhân 101 giữ workspace_id = NULL. Dùng một tài liệu nhóm riêng để minh họa workspace_id = 10.
+60–66 giây. Zoom vào hai bản ghi thành viên của kho 10. An có user_id 15, permission_level = full. Bình có user_id 22, permission_level = view. Tô sáng cùng workspace_id, sau đó chuyển sang hai quyền khác nhau. Hiện dòng “Quyền thuộc về từng lần tham gia kho”.
+Lời đọc dự kiến — “An và Bình cùng tham gia một kho, nhưng Bình chỉ được xem. Vì một người có thể có quyền khác nhau ở từng kho, hệ thống lưu quyền trên quan hệ thành viên giữa người dùng và kho.”
+
+CẢNH 06 | 01:06–01:20 | Công bố tài liệu mà vẫn giữ bản cá nhân
+
+66–70 giây. An chọn gửi tài liệu 101 lên kho cộng đồng. Mở bảng community_submissions, nối source_document_id về documents.id, subject_id về subjects.id. Dùng hai nhịp riêng để chỉ submitter_id và reviewed_by cùng tham chiếu users.id nếu đủ chỗ.
+70–76 giây. Hiện status = pending, published_document_id = NULL. Khi người kiểm duyệt phê duyệt, status đổi thành approved. Nếu minh họa rejected, dùng nhánh lựa chọn riêng. Không chạy pending → rejected → approved như một quy trình liên tiếp.
+76–80 giây. Trong chính bảng documents xuất hiện bản ghi công khai mới, ví dụ id = 203. published_document_id nhận 203. Giữ bản gốc 101 ở hàng trên. Hai đường vào cùng bảng đi theo hai lối khác nhau, nhãn “Bản nguồn” và “Bản công khai”.
+Lời đọc dự kiến — “Muốn công bố đề cương, An gửi tài liệu qua bước xét duyệt. Bản ghi xét duyệt giữ liên kết tới bản gốc. Khi được duyệt, hệ thống ghi nhận thêm mã của bản công khai.”
+

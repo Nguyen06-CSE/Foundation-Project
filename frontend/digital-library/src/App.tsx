@@ -15,6 +15,7 @@ import SharedWithMe from "@/pages/personal/SharedWithMe";
 import FavoritesPage from "@/pages/personal/FavoritesPage";
 import TrashPage from "@/pages/personal/TrashPage";
 import BundleDetailPage from "@/pages/personal/BundleDetailPage";
+import { TagsManagementPage } from "@/pages/personal/TagsManagementPage";
 
 // Pages - Group
 import GroupList from "@/pages/group/GroupList";
@@ -45,6 +46,8 @@ import { LibraryAdminStructure } from "@/pages/library/admin/LibraryAdminStructu
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
+      staleTime: 30 * 1000,
+      gcTime: 10 * 60 * 1000,
       refetchOnWindowFocus: false,
       retry: 1,
     },
@@ -95,6 +98,7 @@ function AppRoutes() {
           <Route path="/personal/bundle/:id" element={<BundleDetailPage />} />
           <Route path="/personal/shared" element={<SharedWithMe />} />
           <Route path="/personal/favorites" element={<FavoritesPage />} />
+          <Route path="/personal/tags" element={<TagsManagementPage />} />
           <Route path="/personal/trash" element={<TrashPage />} />
 
           {/* Section: Groups */}
@@ -120,22 +124,7 @@ function AppRoutes() {
           <Route path="/settings" element={<SettingsPage />} />
 
           {/* Admin only routes */}
-          <Route
-            element={
-              <ProtectedRoute
-                allowedRoles={[
-                  "sysadmin",
-                  "schooladmin",
-                  "system_admin",
-                  "school_admin",
-                  "faculty_admin",
-                  "admin_cntt",
-                  "admin_kt",
-                  "admin_nn",
-                ]}
-              />
-            }
-          >
+          <Route element={<ProtectedRoute requireAdmin />}>
             <Route path="/faculty" element={<FacultySpace />} />
             <Route path="/school" element={<SchoolSpace />} />
             <Route path="/library/admin" element={<LibraryAdmin />} />

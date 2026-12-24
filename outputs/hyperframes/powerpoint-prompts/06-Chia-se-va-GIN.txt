@@ -1,0 +1,46 @@
+PHẦN 6/7 — Tạo file 06-Chia-se-va-GIN.pptx, tổng 27 giây.
+
+Bạn là người trực tiếp dựng PowerPoint cho buổi bảo vệ đồ án bằng tiếng Việt. Hãy tạo và trả lại file .pptx thực sự, có thể mở, trình chiếu và chỉnh sửa. Thực hiện bằng công cụ hoặc mã trong môi trường của bạn. Không dừng ở dàn ý, hình minh họa hay mã nguồn. Không dùng macro, video nhúng hay ảnh chụp toàn slide. Phần này thuộc phim trình chiếu 150 giây “Từ một tài liệu đến hệ thống cơ sở dữ liệu”. Chỉ thực hiện phạm vi được giao ở đầu prompt.
+
+QUY ƯỚC CHUNG
+• PowerPoint desktop 16:9, 13⅓ × 7½ inch. Nền #F7FAF9, chữ #13283D, header bảng #086E64 chữ trắng, vùng chọn #C8F5E6, PK vàng đậm, FK xanh lam. Inter và JetBrains Mono nếu có, nếu thiếu dùng Arial và Consolas hoặc Menlo. Tiêu đề 30–34 pt, tên bảng 20–23 pt, chữ chi tiết 16–19 pt khi cận cảnh. Chừa lề 0,45 inch. Ở toàn cảnh ẩn bớt hàng, giữ tên bảng. Không thêm số cảnh, mốc giờ, nhãn mô tả hiệu ứng, watermark hay tiêu đề lặp lại lên hình.
+• Đây là một sơ đồ lớn dần. Vẽ bằng shape, text và đường nối vector chỉnh sửa được. Giữ documents làm tâm, users bên trái, document_tags và tags bên phải, kho nhóm phía trên, cộng đồng bên phải dưới, hoạt động phía dưới trái, tìm kiếm phía dưới. Khi cận cảnh chỉ lấy cụm cần thiết. Không xếp thành dashboard. Tên đầy đủ của bảng và cột phải vừa khung.
+• Mỗi S là một slide trạng thái. Nhân bản slide trước rồi thay đổi các đối tượng cần di chuyển. Đặt tên Selection Pane ổn định như !!pdf, !!titlePiece, !!bodyPiece, !!documents, !!users, !!tags, !!document_tags. Mỗi tên chỉ dùng một lần trên mỗi trang. Không gộp mảnh cần bay vào nhóm nền. Giữ cấu trúc nhóm nhất quán. Dùng Morph giữa các trạng thái liên quan, 0,6–0,9 giây. Dùng Wipe để vẽ từng đoạn dây, Fade để hiện chữ, Motion Path cho hạt sáng nếu công cụ hỗ trợ. Khi thu phóng, biến đổi bảng và đầu dây theo cùng tỉ lệ, tâm và độ dịch. Dây gấp góc bám đúng hàng khóa, ghi 1, 0..1, 0..N ở hai đầu với dấu Crow’s Foot. Không dùng mũi tên giữa khoảng trắng thay cho quan hệ.
+• Cài tự chạy, tính cả thời gian chuyển trang trong ngân sách mỗi slide. Ghi lời nói tương ứng vào Speaker Notes, chia một lần theo nhịp, không lặp nguyên lời trên mọi slide. Không tạo audio. Nếu công cụ không ghi được Morph, hãy tạo các bước trung gian bằng shape và cài Fade tự động thực sự trong PPTX. Nếu vẫn không làm được, giao bản trạng thái chỉnh sửa được và ghi rõ phần hiệu ứng chưa có. Không tuyên bố animation hoạt động chỉ vì slide tĩnh hiển thị đúng.
+• Dữ liệu minh họa nhất quán. An id 15, Bình id 22, tài liệu cá nhân 101, nhãn 7 “Cơ sở dữ liệu”, nhãn 8 “Học kỳ 1”, kho 10, tài liệu nhóm 202, bản công khai 203, lượt lập chỉ mục 502. PDF “Đề cương học phần.pdf”, trang 2 có câu “Hạn nộp báo cáo là ngày 15 tháng 5.” Các mốc trong lời đạo diễn bên dưới tính từ đầu phim. Khi làm riêng phần này, bắt đầu trình chiếu từ giây 0 của phần.
+• Nếu có file phần trước, dùng trang cuối làm mẫu cho trang đầu mới, kế thừa theme và tên đối tượng, không chèn thêm slide trùng. Nếu làm độc lập, dựng theo mô tả dưới đây. Giữ file cũ nguyên vẹn.
+• Trước khi giao, xuất ảnh xem trước từng slide, kiểm tra dấu tiếng Việt, chữ bị cắt, chồng lấn, dây hở và bội số. Kiểm tra hiệu ứng và tự chuyển trong file, chạy Slide Show nếu có thể. Trả .pptx, ảnh tổng hợp và nêu rõ đã kiểm tra đến mức nào. Không tính thời gian chỉ bằng số trang.
+
+CÁC SLIDE CẦN DỰNG
+S23 · 4s. Zoom vào document_shares từ toàn cảnh. Nối 2 FK người gửi và nhận tới users.id, thêm dòng chờ.
+S24 · 4s. Bản sao của dòng tiến sát biên rồi dừng ngoài bảng. Giữ đúng một hàng bên trong. Thông báo ngắn nằm ngoài hành lang dây.
+S25 · 4s. Cận cảnh SQL, dùng màu trùng với các cột vừa xét. Có thể cho SQL xuất hiện từ S24 để đủ thời gian đọc.
+S26 · 5s. Từ 101 về documents. Gõ “nop bao”. Highlight trọng số A, B, C.
+S27 · 5s. Câu gốc mất dấu, tách bốn token minh họa bằng shape độc lập. Biến hàng từ thành các khóa tra cứu.
+S28 · 5s. Hai hàng GIN cùng sáng số 101, hai số 101 thu về một kết quả. Giữ cụm truy vấn làm điểm chuyển phần tiếp.
+
+LỜI ĐẠO DIỄN VÀ LỜI ĐỌC
+CẢNH 08 | 01:35–01:47 | Nếu An bấm gửi hai lần?
+
+Zoom vào document_shares. Cho thấy from_user_id và to_user_id cùng nối về users.id với vai trò người gửi và người nhận. source_document_id nối về documents.id. Đây là lời mời chia sẻ tài liệu trực tiếp, khác với workspace_invitations dùng để mời vào kho.
+95–99 giây. An gửi tài liệu 101 cho Bình. Hiện một dòng (15, 22, 101, pending).
+99–103 giây. Một dòng giống hệt tiến đến ranh giới bảng rồi dừng ở ngoài, nhãn “Đã có lời mời đang chờ”. Bảng vẫn chỉ có một dòng.
+103–107 giây. Đưa điều kiện của chỉ mục lên cạnh bảng, highlight đúng ba cột và điều kiện pending. Nếu trình bày SQL, dùng đúng đoạn sau, xuống dòng theo bề rộng.
+
+CREATE UNIQUE INDEX uq_document_share_pending
+ON document_shares (
+  from_user_id, to_user_id, source_document_id
+)
+WHERE status = 'pending'
+  AND source_document_id IS NOT NULL;
+
+Có thể cho trạng thái dòng cũ chuyển sang accepted và ra khỏi vùng áp dụng của chỉ mục, dòng lịch sử vẫn còn. Không minh họa xóa chỉ mục hoặc khóa hàng.
+Lời đọc dự kiến — “Nếu An bấm gửi hai lần, PostgreSQL chặn lời mời trùng đang chờ. Chỉ mục duy nhất có điều kiện vẫn cho phép giữ lại lịch sử những lời mời đã xử lý.”
+
+CẢNH 09 | 01:47–02:02 | Gõ không dấu vẫn tìm được tài liệu
+
+107–112 giây. Gõ “nop bao” vào ô tìm kiếm. Đưa về câu ở trang 2. Trong documents, mở title A, description B, content C. Cho thấy trigger cập nhật search_vector từ các trường có trọng số.
+112–117 giây. Bỏ dấu bằng unaccent, rồi tách từ với to_tsvector. Hiện bốn từ trích minh họa “han”, “nop”, “bao”, “cao” cùng hàng. Có thể dùng lưới 2 × 2 nếu cần. Tất cả nằm trọn trong khung. Không mô tả đây là toàn bộ tsvector.
+117–122 giây. Chuyển sang “GIN · mô hình chỉ mục đảo”. Hai hàng nop → 101, 135 và bao → 101, 208. Tô cùng màu hai số 101, hợp lại thành “nop & bao → 101”. Đây là mô hình minh họa theo mã tài liệu. Không khẳng định GIN lưu trực tiếp ID nghiệp vụ.
+Lời đọc dự kiến — “An gõ không dấu. Hệ thống chuẩn hóa cả văn bản lẫn từ khóa và ưu tiên tiêu đề khi xếp hạng. Nhờ chỉ mục GIN, hệ thống có thể tìm các tài liệu chứa đồng thời hai từ này.”
+

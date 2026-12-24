@@ -1,0 +1,91 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Luồng RAG, pgvector, Cache & Chống Spam",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "indexing-pipeline",
+        "label": "Lập chỉ mục nền",
+        "focus": ["db_trigger", "chunker", "quota_limiter", "gemini_api", "pgvector_store"],
+        "note": "Trigger PostgreSQL đẩy job cho index_worker tách chunk, qua QuotaLimiter gọi Embedding và lưu pgvector."
+      },
+      {
+        "id": "cache-hit",
+        "label": "Cache câu hỏi lặp",
+        "focus": ["user_ask", "query_cache", "hybrid_rag", "extractive_qa"],
+        "note": "Câu hỏi giống nhau khớp SHA-256 trong embedding_query_cache (TTL 7 ngày), trả vector ngay với 0 token API."
+      },
+      {
+        "id": "anti-spam-fallback",
+        "label": "Chống spam & Fallback",
+        "focus": ["quota_limiter", "gemini_api", "spam_block", "fts_fallback", "extractive_qa"],
+        "note": "Vượt ngân sách chờ (1.5s) hoặc gặp HTTP 429 sẽ khóa cooldown và hạ cấp về Full-Text Search (0 token)."
+      }
+    ]
+  },
+  "lanes": [
+    { "id": "query", "label": "1. Hỏi đáp & Hybrid RAG" },
+    { "id": "guard", "label": "2. Cache & Quota Token" },
+    { "id": "indexing", "label": "3. Lập chỉ mục Nền" },
+    { "id": "fallback", "label": "4. Chống Spam & Fallback", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "prep", "label": "Tiếp nhận & Cache", "fromCol": 0, "toCol": 1 },
+    { "id": "embed", "label": "Quota & Embedding", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "rag", "label": "Hybrid RAG & Trả lời", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "groups": [
+    { "id": "gateway_group", "label": "Quota & Embedding Gateway", "lane": "guard", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "spam_group", "label": "Ngắt mạch chống đốt token", "lane": "fallback", "fromCol": 2, "toCol": 4, "variant": "security" }
+  ],
+  "mainPath": ["user_ask", "query_cache", "quota_limiter", "gemini_api", "hybrid_rag", "extractive_qa"],
+  "nodes": [
+    { "id": "db_trigger", "lane": "indexing", "col": 0, "type": "database", "label": "DB Trigger", "sublabel": "queue_document_index", "width": 134 },
+    { "id": "chunker", "lane": "indexing", "col": 1, "type": "backend", "label": "Index Worker", "sublabel": "chunk + tsvector", "width": 138 },
+    { "id": "pgvector_store", "lane": "indexing", "col": 4, "type": "database", "label": "pgvector pg18", "sublabel": "lưu vector + ready", "width": 140 },
+    { "id": "user_ask", "lane": "query", "col": 0, "type": "external", "label": "Hỏi / Tìm kiếm", "sublabel": "2..1000 ký tự", "width": 136 },
+    { "id": "query_cache", "lane": "query", "col": 1, "type": "database", "label": "Query Cache", "sublabel": "SHA-256 · TTL 7d", "tag": "câu hỏi lặp", "width": 142 },
+    { "id": "hybrid_rag", "lane": "query", "col": 4, "type": "backend", "label": "Hybrid RAG (RRF)", "sublabel": "cosine + tsvector", "width": 144 },
+    { "id": "extractive_qa", "lane": "query", "col": 5, "type": "frontend", "label": "Trả lời Trích dẫn", "sublabel": "Extractive + summary", "tag": "0 token LLM", "width": 144 },
+    { "id": "quota_limiter", "lane": "guard", "col": 2, "type": "security", "label": "QuotaLimiter", "sublabel": "RPM / TPM / RPD", "tag": "safety 0.85", "width": 138 },
+    { "id": "gemini_api", "lane": "guard", "col": 3, "type": "cloud", "label": "Gemini Embed", "sublabel": "/embeddings", "width": 132 },
+    { "id": "spam_block", "lane": "fallback", "col": 2, "type": "security", "label": "Chặn Spam / 429", "sublabel": "wait >1.5s / block", "tag": "cooldown DB", "width": 140 },
+    { "id": "fts_fallback", "lane": "fallback", "col": 4, "type": "messagebus", "label": "Fallback FTS", "sublabel": "ts_rank (0 token)", "width": 136 }
+  ],
+  "edges": [
+    { "id": "e_trig_chunk", "from": "db_trigger", "to": "chunker", "label": "pending", "variant": "default" },
+    { "id": "e_chunk_quota", "from": "chunker", "to": "quota_limiter", "label": "batch 32", "variant": "default", "role": "async" },
+    { "id": "e_ask_cache", "from": "user_ask", "to": "query_cache", "label": "băm query", "variant": "emphasis" },
+    { "id": "e_cache_hit", "from": "query_cache", "to": "hybrid_rag", "label": "Hit: 0 token", "variant": "dashed", "role": "branch" },
+    { "id": "e_cache_miss", "from": "query_cache", "to": "quota_limiter", "label": "Miss", "variant": "emphasis" },
+    { "id": "e_quota_ok", "from": "quota_limiter", "to": "gemini_api", "label": "đủ quota", "variant": "emphasis" },
+    { "id": "e_quota_wait", "from": "quota_limiter", "to": "spam_block", "label": "hết quota", "variant": "security", "role": "error" },
+    { "id": "e_api_429", "from": "gemini_api", "to": "spam_block", "label": "HTTP 429", "variant": "security", "role": "error" },
+    { "id": "e_vec_store", "from": "gemini_api", "to": "pgvector_store", "label": "lưu vector", "variant": "default", "role": "async" },
+    { "id": "e_vec_search", "from": "gemini_api", "to": "hybrid_rag", "label": "put cache", "variant": "emphasis" },
+    { "id": "e_store_rag", "from": "pgvector_store", "to": "hybrid_rag", "label": "top-K", "variant": "default" },
+    { "id": "e_rag_answer", "from": "hybrid_rag", "to": "extractive_qa", "label": "trích dẫn", "variant": "emphasis" },
+    { "id": "e_block_fts", "from": "spam_block", "to": "fts_fallback", "label": "hạ cấp", "variant": "dashed", "role": "branch" },
+    { "id": "e_fts_answer", "from": "fts_fallback", "to": "extractive_qa", "label": "kết quả FTS", "variant": "dashed", "role": "return" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Cache & Extractive QA",
+      "items": [
+        "embedding_query_cache lưu vector câu hỏi 7 ngày (0 token)",
+        "Trả lời trích xuất từ chunk + citation (không gọi LLM)"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Chống Spam & Bảo vệ Quota",
+      "items": [
+        "QuotaLimiter chia sẻ RPM/TPM/RPD giữa API và Worker",
+        "Vượt 1.5s hoặc gặp 429 tự động hạ cấp sang FTS"
+      ]
+    }
+  ]
+}

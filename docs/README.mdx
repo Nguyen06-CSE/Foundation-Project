@@ -1,0 +1,72 @@
+---
+id: README
+title: Foundation Project
+sidebar_position: 1
+slug: /
+hide_table_of_contents: false
+---
+
+import Link from '@docusaurus/Link';
+import { HeroSection, BentoCard, CardGrid, RoleRoadmapTabs, TechBadge, StatusPill } from '@site/src/components/DocsUI';
+
+<HeroSection
+  badgeText="FOUNDATION PROJECT / TÀI LIỆU KỸ THUẬT"
+  title="Thư viện số"
+  gradientTitle="từ kiến trúc đến vận hành"
+  subtitle="Một cổng tài liệu duy nhất cho đội phát triển, người kiểm thử và hội đồng. Bắt đầu bằng hướng dẫn chạy local, sau đó đi sâu vào kiến trúc, API và dữ liệu."
+  stats={[
+    { number: '03', label: 'Không gian lưu trữ' },
+    { number: '28', label: 'Bảng PostgreSQL' },
+    { number: '128', label: 'API endpoints' },
+    { number: '06', label: 'Use cases chính' },
+  ]}
+/>
+
+<div className="portalNotice">
+  <StatusPill label="Tài liệu đang được duy trì" />
+  <span>Ưu tiên nguồn chính trong repository; các báo cáo cũ nằm trong <Link to="/luu-tru">Khu lưu trữ</Link>.</span>
+</div>
+
+## Bắt đầu từ công việc bạn cần làm
+
+<CardGrid cols={3}>
+  <BentoCard title="Chạy hệ thống local" description="Cài môi trường, khởi động PostgreSQL, backend FastAPI và frontend React trong một luồng ngắn gọn." href="/huong-dan-local/khoi-chay-he-thong" icon="01" badge="5 phút" actionText="Mở quickstart" />
+  <BentoCard title="Đọc kiến trúc" description="Nắm các lớp hệ thống, luồng dữ liệu, lựa chọn lưu trữ và những quyết định được ghi lại bằng ADR." href="/kien-truc/tong-quan-kien-truc" icon="02" badge="C4 + ADR" actionText="Xem kiến trúc" />
+  <BentoCard title="Tra API & dữ liệu" description="Tra cứu contract REST, chuẩn xác thực, schema PostgreSQL và từ điển dữ liệu theo từng miền." href="/api" icon="03" badge="Reference" actionText="Mở tài liệu tham chiếu" />
+</CardGrid>
+
+## Những gì hệ thống giải quyết
+
+Foundation tập trung học liệu phân tán vào ba không gian có ranh giới rõ ràng: kho cá nhân, kho nhóm và kho học liệu dùng chung. Tệp được khử trùng lặp theo SHA-256; tìm kiếm toàn văn dùng PostgreSQL GIN; nội dung cộng đồng đi qua quy trình nộp và duyệt.
+
+<div className="principlesGrid">
+  <div className="principle"><span className="principleIndex">A</span><div><strong>Local-first</strong><p>Chạy được trên máy cá nhân, không phụ thuộc dịch vụ ngoài cho các luồng cốt lõi.</p></div></div>
+  <div className="principle"><span className="principleIndex">B</span><div><strong>Single instance storage</strong><p>Một nội dung vật lý được lưu một lần và tham chiếu từ nhiều ngữ cảnh.</p></div></div>
+  <div className="principle"><span className="principleIndex">C</span><div><strong>Traceable decisions</strong><p>Thiết kế quan trọng có ADR, minh chứng, kiểm thử và giới hạn được ghi nhận.</p></div></div>
+</div>
+
+## Ngăn xếp kỹ thuật
+
+<div className="techStack" aria-label="Ngăn xếp kỹ thuật">
+  <TechBadge label="FastAPI" color="indigo" /><TechBadge label="PostgreSQL 15+" color="sky" /><TechBadge label="SQLAlchemy 2" color="emerald" /><TechBadge label="React + Vite" color="purple" /><TechBadge label="Alembic" color="amber" /><TechBadge label="SHA-256" color="slate" />
+</div>
+
+## Lộ trình theo vai trò
+
+Chọn vai trò để nhận các liên kết cần thiết, thay vì đọc toàn bộ repository theo thứ tự tệp.
+
+<RoleRoadmapTabs />
+
+## Bản đồ tài liệu
+
+| Khu vực | Dùng khi | Nội dung |
+| :--- | :--- | :--- |
+| [Tổng quan](/tong-quan) | Cần hiểu phạm vi | Bối cảnh, mục tiêu, thuật ngữ và ranh giới sản phẩm |
+| [Hướng dẫn local](/huong-dan-local) | Cần chạy dự án | Cài đặt, biến môi trường, khởi động và xử lý sự cố |
+| [Kiến trúc](/kien-truc) | Cần hiểu thiết kế | C4, backend, frontend, storage và ADR |
+| [Cơ sở dữ liệu](/co-so-du-lieu) | Cần làm việc với dữ liệu | ERD, schema map, data dictionary và migration |
+| [Tính năng](/tinh-nang) | Cần hiểu nghiệp vụ | Mười luồng tính năng và quy tắc vận hành |
+| [API](/api) | Cần tích hợp | Catalog endpoint, auth, convention và error handling |
+| [Kiểm thử & giới hạn](/kiem-thu-va-han-che) | Cần xác minh chất lượng | Test strategy, test cases, baseline và các giới hạn đã biết |
+
+<div className="nextStep"><div><span className="nextStepEyebrow">GỢI Ý TIẾP THEO</span><strong>Nếu bạn mới vào dự án, hãy mở Quickstart.</strong></div><Link to="/huong-dan-local/khoi-chay-he-thong">Khởi chạy hệ thống →</Link></div>

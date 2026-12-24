@@ -1,0 +1,16 @@
+9 33 33 True
+10 38 38 True
+figures, refs, tables ok
+1 36 27.266333461739123 39.834292023442686
+5 180 26.415853993967175 53.537708008661866
+10 360 23.730083485133946 169.39166595693678
+pytest [('191', '1', '0')]
+chain [('2', '0', '0')]
+gin/results.csv 524bc1a6f7c39099
+stats/abc.csv 5fd109e9888c1689
+stats/integrated.csv f31069abba60a328
+http/load.csv cf4081410067990e
+library/flow.json 9da4f9135bc32b69
+tests/shares.csv 49ef9d349d469746
+retrieval/verified/hybrid_benchmark.json 2482c6a39435340f
+ocr/preorder.json cc658fb958d664e7

@@ -14,7 +14,7 @@ class CommunitySubmission(Base, TimestampMixin):
     __tablename__ = "community_submissions"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    source_document_id: Mapped[int] = mapped_column(Integer, ForeignKey("documents.id", ondelete="CASCADE"), nullable=False)
+    source_document_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("documents.id", ondelete="SET NULL"), nullable=True)
     published_document_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("documents.id", ondelete="SET NULL"), nullable=True)
     submitter_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     subject_id: Mapped[int] = mapped_column(Integer, ForeignKey("subjects.id", ondelete="CASCADE"), nullable=False)
@@ -27,7 +27,7 @@ class CommunitySubmission(Base, TimestampMixin):
     reject_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
     # Relationships
-    source_document: Mapped["Document"] = relationship("Document", foreign_keys=[source_document_id], lazy="selectin")
+    source_document: Mapped[Optional["Document"]] = relationship("Document", foreign_keys=[source_document_id], lazy="selectin")
     published_document: Mapped[Optional["Document"]] = relationship("Document", foreign_keys=[published_document_id], lazy="selectin")
     submitter: Mapped["User"] = relationship("User", foreign_keys=[submitter_id], lazy="selectin")
     reviewer: Mapped[Optional["User"]] = relationship("User", foreign_keys=[reviewed_by], lazy="selectin")

@@ -1,6 +1,7 @@
 // src/components/shared/documents/DocumentDetail/components/DocumentInfoCard.tsx
 
 import { Card } from "@/components/ui/Card";
+import type { TagSuggestionsResponse } from "@/types/ai";
 import type { TagType } from "../DocumentDetail.types";
 import { DocumentTagSection } from "./DocumentTagSection";
 
@@ -54,11 +55,16 @@ interface DocumentInfoCardProps {
   isCreatingTag: boolean;
   onRemoveTag: (tagId: number) => void;
   isRemovingTag: boolean;
+  tagSuggestions?: TagSuggestionsResponse | null;
+  isLoadingTagSuggestions?: boolean;
+  tagSuggestionsError?: string | null;
+  onRetryTagSuggestions?: () => void;
   viewCount?: number;
   downloadCount?: number;
   shareCount?: number;
   personalViewCount?: number;
   isPersonal?: boolean;
+  sharedBy?: { id?: number; username?: string; full_name?: string; role?: string } | null;
 }
 
 /**
@@ -79,13 +85,19 @@ export function DocumentInfoCard({
   isCreatingTag,
   onRemoveTag,
   isRemovingTag,
+  tagSuggestions,
+  isLoadingTagSuggestions,
+  tagSuggestionsError,
+  onRetryTagSuggestions,
   viewCount = 0,
   downloadCount = 0,
   shareCount = 0,
   personalViewCount = 0,
   isPersonal = true,
+  sharedBy,
 }: DocumentInfoCardProps) {
   const displayTitle = title.length > 25 ? title.slice(0, 25) + "…" : title;
+  const sharerName = sharedBy?.full_name || sharedBy?.username;
 
   return (
     <Card className="min-w-0 overflow-hidden">
@@ -98,6 +110,9 @@ export function DocumentInfoCard({
         <InfoRow label="Loại tệp" value={fileTypeLabel} />
         <InfoRow label="Dung lượng" value={sizeLabel} />
         <InfoRow label="Ngày tải lên" value={uploadedAt} />
+        {sharerName && (
+          <InfoRow label="Người chia sẻ" value={sharerName} />
+        )}
       </div>
 
       {/* Quản lý danh sách nhãn dán */}
@@ -112,6 +127,10 @@ export function DocumentInfoCard({
         isCreatingTag={isCreatingTag}
         onRemoveTag={onRemoveTag}
         isRemovingTag={isRemovingTag}
+        tagSuggestions={tagSuggestions}
+        isLoadingTagSuggestions={isLoadingTagSuggestions}
+        tagSuggestionsError={tagSuggestionsError}
+        onRetryTagSuggestions={onRetryTagSuggestions}
       />
 
       {/* Thống kê tương tác */}

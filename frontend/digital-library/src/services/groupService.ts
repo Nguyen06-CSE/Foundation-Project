@@ -1,7 +1,7 @@
 // frontend/digital-library/src/services/groupService.ts
 
 import api from "@/services/api";
-import type { Document, Folder, PaginatedDocuments } from "@/types/document";
+import type { Document, Folder, PaginatedDocuments, DocumentQueryParams } from "@/types/document";
 import type {
   GroupListItem,
   PermissionLevel,
@@ -33,10 +33,19 @@ export const groupService = {
   update: (id: number, payload: { name?: string; description?: string }) =>
     api.patch<Workspace>(`/groups/${id}`, payload).then((r) => r.data),
 
+  cancelDissolution: (id: number) => api.post(`/groups/${id}/cancel-dissolution`),
+  restoreSelected: (id: number, document_ids: number[]) =>
+    api.post(`/groups/${id}/trash/restore`, { document_ids }),
+  purgeSelected: (id: number, document_ids: number[]) =>
+    api.post(`/groups/${id}/trash/purge`, { document_ids }),
+
   dissolve: (id: number) => api.delete(`/groups/${id}`),
 
-  getDocuments: (id: number, params?: { page?: number; folder_id?: number }) =>
-    api.get<PaginatedDocuments>(`/groups/${id}/documents/`, { params }).then((r) => r.data),
+  getUploaders: (id: number) =>
+    api.get<Pick<WorkspaceMember, "user_id" | "username" | "full_name">[]>(`/groups/${id}/uploaders`).then(r => r.data),
+
+  getDocuments: (id: number, params?: DocumentQueryParams, signal?: AbortSignal) =>
+    api.get<PaginatedDocuments>(`/groups/${id}/documents/`, { params, signal }).then((r) => r.data),
 
   uploadDocument: (id: number, formData: FormData) =>
     api.post<Document>(`/groups/${id}/documents/upload`, formData, {
@@ -148,11 +157,17 @@ export const groupService = {
   restoreFromTrash: (groupId: number, docId: number) =>
     api.post(`/groups/${groupId}/trash/${docId}/restore`),
 
+  permanentDeleteFromTrash: (groupId: number, docId: number) =>
+    api.delete(`/groups/${groupId}/trash/${docId}/purge`),
+
+  emptyTrash: (groupId: number) =>
+    api.delete(`/groups/${groupId}/trash/empty`),
+
   addTagsToGroup: (groupId: number, tagIds: number[]) =>
     api.post(`/workspaces/${groupId}/tags/bulk`, { tag_ids: tagIds }).then((r) => r.data),
 
-  getDocumentById: (groupId: number, docId: number) =>
-    api.get<Document>(`/groups/${groupId}/documents/${docId}`).then((r) => r.data),
+  getDocumentById: (groupId: number, docId: number, fromSearch = false) =>
+    api.get<Document>(`/groups/${groupId}/documents/${docId}`, { params: { from_search: fromSearch } }).then((r) => r.data),
 
   updateDocument: (groupId: number, docId: number, payload: Partial<Document>) =>
     api.patch<Document>(`/groups/${groupId}/documents/${docId}`, payload).then((r) => r.data),

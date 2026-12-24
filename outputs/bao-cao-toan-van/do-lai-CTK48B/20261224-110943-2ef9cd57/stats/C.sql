@@ -1,0 +1,1 @@
+SELECT refresh_document_stats(%(at)s)

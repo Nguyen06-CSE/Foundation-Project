@@ -1,0 +1,43 @@
+PHẦN 7/7 — Tạo file 07-Vector-va-ket-qua.pptx, tổng 28 giây.
+
+Bạn là người trực tiếp dựng PowerPoint cho buổi bảo vệ đồ án bằng tiếng Việt. Hãy tạo và trả lại file .pptx thực sự, có thể mở, trình chiếu và chỉnh sửa. Thực hiện bằng công cụ hoặc mã trong môi trường của bạn. Không dừng ở dàn ý, hình minh họa hay mã nguồn. Không dùng macro, video nhúng hay ảnh chụp toàn slide. Phần này thuộc phim trình chiếu 150 giây “Từ một tài liệu đến hệ thống cơ sở dữ liệu”. Chỉ thực hiện phạm vi được giao ở đầu prompt.
+
+QUY ƯỚC CHUNG
+• PowerPoint desktop 16:9, 13⅓ × 7½ inch. Nền #F7FAF9, chữ #13283D, header bảng #086E64 chữ trắng, vùng chọn #C8F5E6, PK vàng đậm, FK xanh lam. Inter và JetBrains Mono nếu có, nếu thiếu dùng Arial và Consolas hoặc Menlo. Tiêu đề 30–34 pt, tên bảng 20–23 pt, chữ chi tiết 16–19 pt khi cận cảnh. Chừa lề 0,45 inch. Ở toàn cảnh ẩn bớt hàng, giữ tên bảng. Không thêm số cảnh, mốc giờ, nhãn mô tả hiệu ứng, watermark hay tiêu đề lặp lại lên hình.
+• Đây là một sơ đồ lớn dần. Vẽ bằng shape, text và đường nối vector chỉnh sửa được. Giữ documents làm tâm, users bên trái, document_tags và tags bên phải, kho nhóm phía trên, cộng đồng bên phải dưới, hoạt động phía dưới trái, tìm kiếm phía dưới. Khi cận cảnh chỉ lấy cụm cần thiết. Không xếp thành dashboard. Tên đầy đủ của bảng và cột phải vừa khung.
+• Mỗi S là một slide trạng thái. Nhân bản slide trước rồi thay đổi các đối tượng cần di chuyển. Đặt tên Selection Pane ổn định như !!pdf, !!titlePiece, !!bodyPiece, !!documents, !!users, !!tags, !!document_tags. Mỗi tên chỉ dùng một lần trên mỗi trang. Không gộp mảnh cần bay vào nhóm nền. Giữ cấu trúc nhóm nhất quán. Dùng Morph giữa các trạng thái liên quan, 0,6–0,9 giây. Dùng Wipe để vẽ từng đoạn dây, Fade để hiện chữ, Motion Path cho hạt sáng nếu công cụ hỗ trợ. Khi thu phóng, biến đổi bảng và đầu dây theo cùng tỉ lệ, tâm và độ dịch. Dây gấp góc bám đúng hàng khóa, ghi 1, 0..1, 0..N ở hai đầu với dấu Crow’s Foot. Không dùng mũi tên giữa khoảng trắng thay cho quan hệ.
+• Cài tự chạy, tính cả thời gian chuyển trang trong ngân sách mỗi slide. Ghi lời nói tương ứng vào Speaker Notes, chia một lần theo nhịp, không lặp nguyên lời trên mọi slide. Không tạo audio. Nếu công cụ không ghi được Morph, hãy tạo các bước trung gian bằng shape và cài Fade tự động thực sự trong PPTX. Nếu vẫn không làm được, giao bản trạng thái chỉnh sửa được và ghi rõ phần hiệu ứng chưa có. Không tuyên bố animation hoạt động chỉ vì slide tĩnh hiển thị đúng.
+• Dữ liệu minh họa nhất quán. An id 15, Bình id 22, tài liệu cá nhân 101, nhãn 7 “Cơ sở dữ liệu”, nhãn 8 “Học kỳ 1”, kho 10, tài liệu nhóm 202, bản công khai 203, lượt lập chỉ mục 502. PDF “Đề cương học phần.pdf”, trang 2 có câu “Hạn nộp báo cáo là ngày 15 tháng 5.” Các mốc trong lời đạo diễn bên dưới tính từ đầu phim. Khi làm riêng phần này, bắt đầu trình chiếu từ giây 0 của phần.
+• Nếu có file phần trước, dùng trang cuối làm mẫu cho trang đầu mới, kế thừa theme và tên đối tượng, không chèn thêm slide trùng. Nếu làm độc lập, dựng theo mô tả dưới đây. Giữ file cũ nguyên vẹn.
+• Trước khi giao, xuất ảnh xem trước từng slide, kiểm tra dấu tiếng Việt, chữ bị cắt, chồng lấn, dây hở và bội số. Kiểm tra hiệu ứng và tự chuyển trong file, chạy Slide Show nếu có thể. Trả .pptx, ảnh tổng hợp và nêu rõ đã kiểm tra đến mức nào. Không tính thời gian chỉ bằng số trang.
+
+CÁC SLIDE CẦN DỰNG
+S29 · 4s. Thay truy vấn bằng câu hỏi mới. Nối ý “gửi bài” với “nộp báo cáo” bằng cùng màu.
+S30 · 3s. Hiện nhãn “Khi lập chỉ mục”. Trang giấy tách thành đoạn. Dây dẫn từ documents qua document_index_runs tới document_chunks.
+S31 · 3s. Đoạn trang 2 đi qua dịch vụ embedding. Vector rút gọn xuất hiện cùng body, location và run_id 502.
+S32 · 4s. Về lúc truy vấn. Trên sơ đồ điểm minh họa, một điểm truy vấn hiện gần một cụm đoạn. Giới hạn dữ liệu được đọc trước khi xếp hạng. Hợp nhánh từ khóa và ngữ nghĩa.
+S33 · 3s. Khôi phục PDF trang 2 và highlight hạn nộp đúng chỗ cũ. Có tên tệp và số trang.
+S34 · 2s. Chuyển sang câu hỏi kiểm chứng và định nghĩa Hit@5.
+S35 · 6s. Ba thanh xuất phát cùng gốc. Nhãn đặt ngoài thanh, thể hiện số câu và tỉ lệ. Dùng màu nhấn cho Kết hợp. Nguồn báo cáo đặt trong Notes.
+S36 · 3s. Dùng lại ERD S22 với giấy PDF ở tâm và câu kết. Nếu chưa nhận S22, vẽ lại sơ đồ thu gọn với documents, users, document_tags, tags, workspace_members, workspaces, document_index_runs, document_chunks và dây FK phù hợp. Không dùng ô chữ thay sơ đồ.
+
+LỜI ĐẠO DIỄN VÀ LỜI ĐỌC
+CẢNH 10 | 02:02–02:19 | Khi câu hỏi dùng từ khác tài liệu
+
+122–126 giây. Thay truy vấn bằng “Khi nào phải gửi bài?”. Đặt “gửi bài” gần “nộp báo cáo” để làm rõ sự khác biệt trong cách diễn đạt.
+126–132 giây. Zoom vào documents.id (1) tới document_index_runs.document_id (0..N), rồi document_index_runs.id (1) tới document_chunks.run_id (0..N). Dùng nhãn “Khi lập chỉ mục” để cho thấy đây là dữ liệu đã chuẩn bị. Trang 2 tách thành các đoạn. Dịch vụ embedding tạo vector, lưu cùng body, location và run_id = 502 trong document_chunks. Ví dụ [0.12, -0.35, 0.81, …] phải ghi “Vector rút gọn”.
+132–136 giây. Quay lại lúc tra cứu. Chỉ dùng tài liệu An được đọc và lượt lập chỉ mục đang hoạt động, khớp nội dung hiện tại. Vector câu hỏi đi vào sơ đồ điểm minh họa. Gắn nhãn “pgvector · khoảng cách cosine <=>”. Hai nhánh từ khóa và ngữ nghĩa nhập thành danh sách kết quả kết hợp.
+136–139 giây. Mở đúng trang 2 của PDF ban đầu. Vệt bạc hà trở lại vị trí cũ. Giữ câu “Hạn nộp báo cáo là ngày 15 tháng 5.” và nguồn “Đề cương học phần.pdf · Trang 2”. Đây là trích đoạn tìm được.
+Lời đọc dự kiến — “Gửi bài và nộp báo cáo có thể cùng diễn đạt một ý. Hệ thống so sánh vector câu hỏi với các đoạn An được phép đọc, kết hợp kết quả từ khóa, rồi dẫn An về đúng câu trên trang hai.”
+
+CẢNH 11 | 02:19–02:30 | Kiểm chứng lựa chọn thiết kế
+
+139–141 giây. Từ kết quả tìm kiếm, chuyển tới câu hỏi “Tìm đúng tài liệu trong 5 kết quả đầu?”. Hiện nhãn “Hit@5 · 48 câu hỏi có đáp án”.
+141–147 giây. Biểu đồ thanh ngang chung trục 0–100%, ba thanh cùng gốc. Đặt số ở cột bên phải để nhãn 100% không tràn.
+• Từ khóa — 43/48 · 89,6%
+• Vector — 43/48 · 89,6%
+• Kết hợp — 48/48 · 100%
+Chú thích đọc được “Bộ thử nghiệm của đồ án gồm 30 tài liệu và 60 câu hỏi”. Số liệu lấy từ backend/tests/evaluation/reports/hybrid_benchmark.md, mục Hit@5. Không dùng trục cắt ngắn. Không diễn đạt thành độ chính xác 100% trên mọi câu hỏi. Đây là chỉ số tìm tài liệu trong nhóm câu có đáp án, không đánh giá khả năng từ chối khi thiếu bằng chứng.
+147–150 giây. Camera lùi về toàn cảnh ERD với PDF ở trung tâm. Dòng kết “Từ một tệp PDF đến đúng đoạn cần tìm”. Giữ hình cuối đủ lâu, không thêm logo hoặc lời kêu gọi.
+Lời đọc dự kiến — “Trong 48 câu hỏi có đáp án, tìm kiếm kết hợp đưa đúng tài liệu vào năm kết quả đầu ở cả 48 trường hợp.”
+

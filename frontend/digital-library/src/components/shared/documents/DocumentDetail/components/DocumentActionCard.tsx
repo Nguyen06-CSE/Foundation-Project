@@ -10,6 +10,8 @@ import {
   FolderInput,
   Edit2,
   Trash2,
+  Loader2,
+  Sparkles,
   Image as ImageIcon, // <-- Thêm icon Image từ lucide-react
 } from "lucide-react";
 import { Card } from "@/components/ui/Card";
@@ -19,6 +21,7 @@ import { activityService } from "@/services/activityService";
 interface DocumentActionCardProps {
   documentId?: number;
   fileTitle: string;
+  groupId?: number | null;
   fileDownloadUrl: string;
   markdownDownloadUrl: string | null;
   fileTypeLabel: string;
@@ -29,13 +32,18 @@ interface DocumentActionCardProps {
   onStartRename: () => void;
   onDelete: () => void;
   onSetCover: () => void; // <-- Thêm prop để xử lý khi bấm nút "Cài ảnh bìa"
+  onShare?: () => void;
+  canShare?: boolean;
   onDownloadSuccess?: () => void;
+  onGenerateSummary?: () => void;
+  isSummaryLoading?: boolean;
 }
 
 export function DocumentActionCard({
   documentId,
   fileTitle,
   fileDownloadUrl,
+  groupId,
   markdownDownloadUrl,
   fileTypeLabel,
   canEdit,
@@ -45,7 +53,11 @@ export function DocumentActionCard({
   onStartRename,
   onDelete,
   onSetCover, // <-- Nhận prop
+  onShare,
+  canShare = true,
   onDownloadSuccess,
+  onGenerateSummary,
+  isSummaryLoading = false,
 }: DocumentActionCardProps) {
   const [isDownloadMenuOpen, setIsDownloadMenuOpen] = useState(false);
   const downloadMenuRef = useRef<HTMLDivElement>(null);
@@ -65,21 +77,13 @@ export function DocumentActionCard({
   }, [isDownloadMenuOpen]);
 
   const handleDownloadOriginal = async () => {
-    if (documentId) {
-      try {
-        await activityService.downloadDocumentFile(documentId, fileTitle);
-        onDownloadSuccess?.();
-        return;
-      } catch (err) {
-        console.error("Lỗi khi tải file qua API, dùng fallback link:", err);
-      }
+    if (!documentId) return;
+    try {
+      await activityService.downloadDocumentFile(documentId, fileTitle, groupId);
+      onDownloadSuccess?.();
+    } catch {
+      alert("Không thể tải tài liệu. Vui lòng kiểm tra lại quyền truy cập.");
     }
-    const link = window.document.createElement("a");
-    link.href = fileDownloadUrl;
-    link.download = fileTitle;
-    link.target = "_blank";
-    link.click();
-    onDownloadSuccess?.();
   };
 
   const handleDeleteClick = () => {
@@ -156,22 +160,40 @@ export function DocumentActionCard({
               </span>
             </button>
 
-            <a
-              href={markdownDownloadUrl}
-              download={`${fileTitle}.md`}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => setIsDownloadMenuOpen(false)}
+            <button
+              onClick={() => {
+                setIsDownloadMenuOpen(false);
+                if (documentId) void activityService.downloadDocumentFile(documentId, fileTitle, groupId, true)
+                  .catch(() => alert("Không thể tải bản Markdown."));
+              }}
               className="flex items-center justify-between px-3 py-2 text-sm font-medium text-primary-600 hover:bg-primary-50 rounded-lg transition-colors border-t border-gray-100"
             >
               <span>Tải về định dạng Markdown</span>
               <span className="text-xs font-bold bg-primary-100 text-primary-700 px-1.5 py-0.5 rounded">
                 .MD
               </span>
-            </a>
+            </button>
           </div>
         )}
       </div>
+
+      {onGenerateSummary && (
+        <button
+          type="button"
+          onClick={onGenerateSummary}
+          disabled={isSummaryLoading}
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-primary-200 bg-primary-50 px-3 py-2 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-100 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isSummaryLoading ? (
+            <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+          ) : (
+            <Sparkles className="h-4 w-4 shrink-0" />
+          )}
+          <span className="truncate">
+            {isSummaryLoading ? "Đang tóm tắt..." : "Tóm tắt AI"}
+          </span>
+        </button>
+      )}
 
       {/* Danh sách hành động khác */}
       <div className="flex flex-col mt-1">
@@ -185,7 +207,14 @@ export function DocumentActionCard({
           {
             icon: Share2,
             label: "Chia sẻ tài liệu",
-            onClick: () => console.log("Chia sẻ"),
+            onClick: () => {
+              if (!canShare) return;
+              onShare?.();
+            },
+            disabled: !canShare,
+            tooltip: !canShare
+              ? "Bạn chỉ có quyền xem trong nhóm này, không thể chia sẻ tài liệu."
+              : undefined,
             show: true,
           },
           {
@@ -220,12 +249,13 @@ export function DocumentActionCard({
             : []),
         ]
           .filter((item) => item.show)
-          .map(({ icon: Icon, label, onClick, disabled }) => (
+          .map(({ icon: Icon, label, onClick, disabled, tooltip }: any) => (
             <button
               key={label}
               type="button"
               disabled={disabled}
-              className="flex items-center gap-3 px-1 py-2.5 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-colors disabled:opacity-50"
+              title={tooltip}
+              className="flex items-center gap-3 px-1 py-2.5 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               onClick={onClick}
             >
               <Icon className="h-4 w-4 text-gray-500 shrink-0" />

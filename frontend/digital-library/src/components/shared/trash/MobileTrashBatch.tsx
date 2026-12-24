@@ -90,8 +90,8 @@ export function MobileTrashBatch({
           <div className="mt-3 flex items-center gap-2">
             <button
               type="button"
-              disabled={isProcessing}
-              onClick={() => onRestoreDocs(batch.docIds)}
+              disabled={isProcessing || !batch.documents.some(doc => doc.remainingDays > 0)}
+              onClick={() => onRestoreDocs(batch.documents.filter(doc => doc.remainingDays > 0).map(doc => doc.id))}
               className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50/50 px-2.5 py-1 text-xs font-medium text-emerald-700"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -152,7 +152,7 @@ export function MobileTrashBatch({
                       </button>
                       <button
                         type="button"
-                        onClick={() => onRestoreDocs([doc.id])}
+                        disabled={isProcessing || doc.remainingDays === 0} onClick={() => onRestoreDocs([doc.id])}
                         className="rounded border border-emerald-200 bg-white px-2 py-1 text-[11px] font-medium text-emerald-700"
                       >
                         Khôi phục
